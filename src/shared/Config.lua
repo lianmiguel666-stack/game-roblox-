@@ -1,0 +1,182 @@
+-- Config.lua  (ReplicatedStorage.Shared.Config)
+-- TODOS os números do jogo ficam aqui. Servidor e cliente leem este arquivo.
+-- ▶ Para ligar os GAME PASSES e PRODUTOS, troque os "id = 0" pelos ids criados no Creator Hub (veja o README).
+
+local Config = {}
+
+Config.NOME_JOGO = "Ilhas Brainrot"
+Config.VERSAO_DADOS = "IlhasBrainrot_v1" -- mude para zerar o progresso de todos (cuidado!)
+
+---------------------------------------------------------------------
+-- CLIQUE / EVOLUÇÃO
+---------------------------------------------------------------------
+Config.CLIQUES_POR_SEGUNDO_MAX = 16      -- anti auto-clicker externo
+Config.MOEDAS_BASE_CLIQUE = 1
+Config.XP_BASE_CLIQUE = 1
+Config.XP_EQUIPE_FRACAO = 0.4            -- monstros equipados (não-líder) ganham 40% do XP
+Config.NIVEL_MAX = 100
+Config.EVOLUCAO_PADRAO = { [2] = 15, [3] = 35 } -- usado se o módulo Monstros não definir
+
+function Config.xpParaNivel(nivel: number): number
+	return math.floor(12 * 1.13 ^ (nivel - 1) + nivel * 4)
+end
+
+Config.CRITICO_BASE = 0.05   -- 5%
+Config.CRITICO_MULT = 5
+
+---------------------------------------------------------------------
+-- EQUIPE
+---------------------------------------------------------------------
+Config.EQUIPE_MAX = 3
+Config.EQUIPE_MAX_PASSE = 5
+Config.INVENTARIO_MAX = 150
+
+---------------------------------------------------------------------
+-- UPGRADES (custo no nível N = base * mult ^ N)
+---------------------------------------------------------------------
+Config.UPGRADES = {
+	{ chave = "Forca",   nome = "Clique Forte",   icone = "👆", moeda = "Moedas", base = 25,  mult = 1.42, max = 60, desc = "+1 moeda base por clique" },
+	{ chave = "Treino",  nome = "Treino Pesado",  icone = "🏋️", moeda = "Moedas", base = 40,  mult = 1.45, max = 50, desc = "+1 XP por clique (evolui mais rápido)" },
+	{ chave = "Critico", nome = "Golpe Crítico",  icone = "💥", moeda = "Moedas", base = 120, mult = 1.55, max = 25, desc = "+1% de chance de clique 5x" },
+	{ chave = "Auto",    nome = "Auto-clique",    icone = "🤖", moeda = "Gemas",  base = 5,   mult = 1.6,  max = 15, desc = "+1 clique automático por segundo" },
+	{ chave = "Sorte",   nome = "Sorte",          icone = "🍀", moeda = "Gemas",  base = 8,   mult = 1.7,  max = 10, desc = "+5% de chance de captura e ovos melhores" },
+	{ chave = "Garra",   nome = "Garra de Batalha", icone = "⚔️", moeda = "Gemas", base = 6,  mult = 1.65, max = 20, desc = "+5% de dano nas batalhas" },
+}
+
+function Config.upgrade(chave: string)
+	for _, u in ipairs(Config.UPGRADES) do
+		if u.chave == chave then return u end
+	end
+	return nil
+end
+
+function Config.custoUpgrade(u, nivelAtual: number): number
+	return math.floor(u.base * u.mult ^ nivelAtual)
+end
+
+---------------------------------------------------------------------
+-- RENASCER (rebirth)
+---------------------------------------------------------------------
+Config.RENASCER_CUSTO_BASE = 100000
+Config.RENASCER_CUSTO_MULT = 3
+Config.RENASCER_BONUS = 0.5 -- +50% moedas por renascimento
+function Config.custoRenascer(renascimentos: number): number
+	return math.floor(Config.RENASCER_CUSTO_BASE * Config.RENASCER_CUSTO_MULT ^ renascimentos)
+end
+function Config.gemasRenascer(renascimentos: number): number
+	return 15 + renascimentos * 10
+end
+
+---------------------------------------------------------------------
+-- OVOS (um por ilha; custo cresce por ilha)
+---------------------------------------------------------------------
+Config.OVO_CUSTO_BASE = 150
+Config.OVO_CUSTO_MULT = 3.2
+Config.CHANCE_BRILHANTE = 1 / 80   -- monstro brilhante (shiny)
+
+---------------------------------------------------------------------
+-- CAPTURA
+---------------------------------------------------------------------
+Config.CAPTURA_DISTANCIA = 22
+Config.CAPTURA_PADRAO = {        -- usado se o módulo Monstros não informar
+	Comum    = { pontos = 4, tempo = 1.4, tamanho = 90, minimo = 3 },
+	Incomum  = { pontos = 5, tempo = 1.25, tamanho = 80, minimo = 4 },
+	Raro     = { pontos = 6, tempo = 1.1, tamanho = 72, minimo = 5 },
+	Epico    = { pontos = 7, tempo = 0.95, tamanho = 64, minimo = 6 },
+	Lendario = { pontos = 8, tempo = 0.85, tamanho = 56, minimo = 7 },
+	Mitico   = { pontos = 10, tempo = 0.75, tamanho = 50, minimo = 9 },
+}
+
+Config.RARIDADES = {
+	Comum    = { nome = "Comum",    cor = Color3.fromRGB(190, 190, 200), ordem = 1 },
+	Incomum  = { nome = "Incomum",  cor = Color3.fromRGB(90, 220, 110),  ordem = 2 },
+	Raro     = { nome = "Raro",     cor = Color3.fromRGB(70, 160, 255),  ordem = 3 },
+	Epico    = { nome = "Épico",    cor = Color3.fromRGB(190, 90, 255),  ordem = 4 },
+	Lendario = { nome = "Lendário", cor = Color3.fromRGB(255, 190, 40),  ordem = 5 },
+	Mitico   = { nome = "Mítico",   cor = Color3.fromRGB(255, 70, 120),  ordem = 6 },
+}
+
+Config.ELEMENTOS = {
+	Fogo     = { icone = "🔥", cor = Color3.fromRGB(255, 110, 40) },
+	Agua     = { icone = "💧", cor = Color3.fromRGB(60, 160, 255) },
+	Planta   = { icone = "🌿", cor = Color3.fromRGB(80, 210, 90) },
+	Gelo     = { icone = "❄️", cor = Color3.fromRGB(150, 230, 255) },
+	Eletrico = { icone = "⚡", cor = Color3.fromRGB(255, 225, 50) },
+	Sombra   = { icone = "🌑", cor = Color3.fromRGB(140, 80, 200) },
+	Terra    = { icone = "🪨", cor = Color3.fromRGB(170, 120, 70) },
+	Normal   = { icone = "⭐", cor = Color3.fromRGB(230, 230, 230) },
+}
+
+---------------------------------------------------------------------
+-- BATALHA
+---------------------------------------------------------------------
+Config.BATALHA = {
+	TICK = 0.1,
+	DURACAO_MAX = 150,
+	CLIQUES_SEG_MAX = 12,
+	ENERGIA_POR_CLIQUE = 2,
+	DANO_CLIQUE = 0.10,      -- cada clique = 10% do ataque
+	DANO_ESPECIAL = 3.2,     -- especial = 320% do ataque
+	COOLDOWN_TREINADOR = 60,
+	COOLDOWN_CHEFE = 120,
+	CONVITE_PVP_TEMPO = 15,
+}
+
+---------------------------------------------------------------------
+-- BAÚS e DIÁRIO
+---------------------------------------------------------------------
+Config.BAU_INTERVALO = 90     -- segundos entre baús novos por ilha
+Config.BAU_MAX_POR_ILHA = 2
+Config.DIARIO = { -- recompensa por dia seguido (repete o último)
+	{ moedas = 200,  gemas = 5 },
+	{ moedas = 500,  gemas = 8 },
+	{ moedas = 1000, gemas = 12 },
+	{ moedas = 2500, gemas = 15 },
+	{ moedas = 5000, gemas = 20 },
+	{ moedas = 8000, gemas = 25 },
+	{ moedas = 15000, gemas = 50 },
+}
+
+---------------------------------------------------------------------
+-- BARCO
+---------------------------------------------------------------------
+Config.BARCO_VELOCIDADE = 70
+Config.BARCO_VELOCIDADE_VIP = 110
+
+---------------------------------------------------------------------
+-- GAME PASSES  ▶ troque id = 0 pelo id do passe (Creator Hub > seu jogo > Monetização > Passes)
+---------------------------------------------------------------------
+Config.PASSES = {
+	{ chave = "VIP",          id = 0, nome = "VIP",             icone = "👑", preco = 299, desc = "+50% moedas, +25% gemas, barco turbo e tag VIP" },
+	{ chave = "Cliques2x",    id = 0, nome = "2x Cliques",      icone = "✌️", preco = 149, desc = "Todo clique vale o dobro de moedas e XP" },
+	{ chave = "AutoClique",   id = 0, nome = "Auto-clique Pro", icone = "🤖", preco = 199, desc = "+4 cliques automáticos por segundo" },
+	{ chave = "EquipeExtra",  id = 0, nome = "+2 na Equipe",    icone = "🧩", preco = 249, desc = "Leve 5 monstros na equipe em vez de 3" },
+	{ chave = "CapturaFacil", id = 0, nome = "Captura Fácil",   icone = "🎯", preco = 179, desc = "Alvos maiores e mais tempo na captura" },
+	{ chave = "SorteDupla",   id = 0, nome = "Sorte Dupla",     icone = "🍀", preco = 229, desc = "2x chance de brilhante e raros nos ovos" },
+}
+
+function Config.passe(chave: string)
+	for _, p in ipairs(Config.PASSES) do
+		if p.chave == chave then return p end
+	end
+	return nil
+end
+
+---------------------------------------------------------------------
+-- PRODUTOS (compras repetíveis) ▶ troque id = 0 pelo id do Developer Product
+---------------------------------------------------------------------
+Config.PRODUTOS = {
+	{ chave = "Gemas100",  id = 0, nome = "Punhado de Gemas", icone = "💎", gemas = 100,  preco = 49 },
+	{ chave = "Gemas550",  id = 0, nome = "Saco de Gemas",    icone = "💎", gemas = 550,  preco = 199 },
+	{ chave = "Gemas1500", id = 0, nome = "Baú de Gemas",     icone = "💎", gemas = 1500, preco = 449 },
+	{ chave = "Boost2x",   id = 0, nome = "2x Moedas (30 min)", icone = "⚡", boost = "Moedas2x", minutos = 30, preco = 79 },
+}
+
+function Config.produtoPorId(id: number)
+	for _, p in ipairs(Config.PRODUTOS) do
+		if p.id == id and id ~= 0 then return p end
+	end
+	return nil
+end
+
+return Config

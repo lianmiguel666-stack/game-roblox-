@@ -1,0 +1,184 @@
+-- Selvagens.lua — monstros selvagens andando pelas ilhas (para capturar)
+local CollectionService = game:GetService("CollectionService")
+local TweenService = game:GetService("TweenService")
+local RS = game:GetService("ReplicatedStorage")
+local Shared = RS:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Ilhas = require(Shared.Ilhas)
+local Monstros = require(Shared.MonstrosAdapter)
+local Mapa = require(script.Parent.Mapa)
+
+local Selvagens = {}
+local MAX_POR_ILHA = 8
+local VIDA_MAXIMA = 240 -- segundos até sumir sozinho
+local pasta
+local porIlha = {}
+
+local function etiqueta(m, info, nivel, brilhante)
+	local raiz = m.PrimaryPart
+	local bb = Instance.new("BillboardGui")
+	bb.Name = "Etiqueta"
+	bb.Size = UDim2.fromOffset(200, 52)
+	bb.StudsOffset = Vector3.new(0, (m:GetAttribute("Altura") or 8) - raiz.Size.Y / 2 + 2.5, 0)
+	bb.MaxDistance = 90
+	bb.LightInfluence = 0
+	local nome = Instance.new("TextLabel")
+	nome.Size = UDim2.fromScale(1, 0.55)
+	nome.BackgroundTransparency = 1
+	nome.Font = Enum.Font.FredokaOne
+	nome.TextScaled = true
+	nome.Text = (brilhante and "✨ " or "") .. Monstros.nome(info.id, Monstros.estagioPorNivel(nivel))
+	nome.TextColor3 = brilhante and Color3.fromRGB(255, 230, 100) or Color3.new(1, 1, 1)
+	nome.TextStrokeTransparency = 0
+	nome.Parent = bb
+	local rar = Instance.new("TextLabel")
+	rar.Size = UDim2.fromScale(1, 0.45)
+	rar.Position = UDim2.fromScale(0, 0.55)
+	rar.BackgroundTransparency = 1
+	rar.Font = Enum.Font.FredokaOne
+	rar.TextScaled = true
+	local el = Config.ELEMENTOS[info.elemento]
+	rar.Text = ("%s %s · Nv. %d"):format(el and el.icone or "", Config.RARIDADES[info.raridade].nome, nivel)
+	rar.TextColor3 = Config.RARIDADES[info.raridade].cor
+	rar.TextStrokeTransparency = 0
+	rar.Parent = bb
+	bb.Parent = raiz
+end
+
+local function andar(m, ilha)
+	local raiz = m.PrimaryPart
+	local nascimento = os.clock()
+	while m.Parent and os.clock() - nascimento < VIDA_MAXIMA do
+		task.wait(math.random(25, 60) / 10)
+		if not m.Parent then return end
+		if m:GetAttribute("EmCaptura") then
+			repeat task.wait(0.5) until not m.Parent or not m:GetAttribute("EmCaptura")
+			if not m.Parent then return end
+		end
+		local atual = m:GetPivot()
+		local destinoX = atual.X + math.random(-18, 18)
+		local destinoZ = atual.Z + math.random(-18, 18)
+		local dx, dz = destinoX - ilha.centro.X, destinoZ - ilha.centro.Z
+		if dx * dx + dz * dz < (ilha.raio * 0.85) ^ 2 then
+			local y, mat = Mapa.chao(destinoX, destinoZ, ilha.flutuante and ilha.centro.Y + 40 or 300)
+			if y and mat ~= Enum.Material.Water then
+				local alvo = Vector3.new(destinoX, y, destinoZ)
+				local olhar = CFrame.lookAt(atual.Position, Vector3.new(alvo.X, atual.Y, alvo.Z))
+				-- gira e anda em pulinhos
+				m:SetAttribute("AnimState", "Walk")
+				local deslocAltura = m:GetAttribute("AjusteY") or 0
+				local inicio = raiz.CFrame
+				local fimCf = CFrame.lookAt(Vector3.new(alvo.X, alvo.Y + deslocAltura, alvo.Z), Vector3.new(alvo.X, alvo.Y + deslocAltura, alvo.Z) + olhar.LookVector)
+				local dist = (alvo - atual.Position).Magnitude
+				local passos = math.max(2, math.floor(dist / 4))
+				for i = 1, passos do
+					if not m.Parent or m:GetAttribute("EmCaptura") then break end
+					local cf = inicio:Lerp(fimCf, i / passos)
+					local tw = TweenService:Create(raiz, TweenInfo.new(0.22, Enum.EasingStyle.Quad), { CFrame = cf * CFrame.new(0, 0.8, 0) })
+					tw:Play(); tw.Completed:Wait()
+					if not m.Parent then return end
+					TweenService:Create(raiz, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = cf }):Play()
+					task.wait(0.12)
+				end
+				if m.Parent then m:SetAttribute("AnimState", "Idle") end
+			end
+		end
+	end
+	if m.Parent and not m:GetAttribute("EmCaptura") then
+		Selvagens.remover(m, true)
+	end
+end
+
+function Selvagens.remover(m, efeito)
+	if not m or not m.Parent then return end
+	local ilha = m:GetAttribute("Ilha")
+	if efeito and m.PrimaryPart then
+		local poof = Instance.new("Part")
+		poof.Anchored = true
+		poof.CanCollide = false
+		poof.Transparency = 1
+		poof.CFrame = m.PrimaryPart.CFrame
+		poof.Parent = workspace
+		local pe = Instance.new("ParticleEmitter")
+		pe.Rate = 0
+		pe.Speed = NumberRange.new(6, 12)
+		pe.Lifetime = NumberRange.new(0.4, 0.8)
+		pe.Size = NumberSequence.new(2, 0)
+		pe.SpreadAngle = Vector2.new(180, 180)
+		pe.Parent = poof
+		pe:Emit(25)
+		game:GetService("Debris"):AddItem(poof, 1.5)
+	end
+	if ilha and porIlha[ilha] then porIlha[ilha][m] = nil end
+	m:Destroy()
+end
+
+local function contar(ilha)
+	local n = 0
+	for m in pairs(porIlha[ilha.id]) do
+		if m.Parent then n += 1 else porIlha[ilha.id][m] = nil end
+	end
+	return n
+end
+
+local function nascer(ilha)
+	local pos = Mapa.pontoAleatorio(ilha, 0.3, 0.85)
+	if not pos then return end
+	local id = Monstros.sortearSpawn(ilha.id)
+	local info = Monstros.info(id)
+	local nivel = ilha.nivel + math.random(0, 5)
+	local brilhante = math.random() < Config.CHANCE_BRILHANTE
+	local estagio = Monstros.estagioPorNivel(nivel)
+	local cf = CFrame.new(pos) * CFrame.Angles(0, math.random() * math.pi * 2, 0)
+	local ok, m = pcall(Monstros.construir, id, estagio, cf, { brilhante = brilhante })
+	if not ok or not m then
+		warn("[Selvagens] falha ao construir " .. tostring(id) .. ": " .. tostring(m))
+		return
+	end
+	m.Name = "Selvagem_" .. id
+	m:SetAttribute("AjusteY", m.PrimaryPart.Position.Y - pos.Y)
+	m:SetAttribute("Selvagem", true)
+	m:SetAttribute("Especie", id)
+	m:SetAttribute("Nivel", nivel)
+	m:SetAttribute("Brilhante", brilhante)
+	m:SetAttribute("Ilha", ilha.id)
+	m:SetAttribute("Raridade", info.raridade)
+	m:SetAttribute("AnimState", "Idle")
+	for _, p in ipairs(m:GetDescendants()) do
+		if p:IsA("BasePart") then p.CanQuery = true end
+	end
+	etiqueta(m, info, nivel, brilhante)
+	local pp = Instance.new("ProximityPrompt")
+	pp.ActionText = "Capturar"
+	pp.ObjectText = Monstros.nome(id, estagio)
+	pp.MaxActivationDistance = Config.CAPTURA_DISTANCIA
+	pp.RequiresLineOfSight = false
+	pp.KeyboardKeyCode = Enum.KeyCode.E
+	pp:SetAttribute("Acao", "Capturar")
+	pp.Parent = m.PrimaryPart
+	m.Parent = pasta
+	CollectionService:AddTag(m, "Selvagem")
+	porIlha[ilha.id][m] = true
+	task.spawn(andar, m, ilha)
+end
+
+function Selvagens.iniciar()
+	pasta = Instance.new("Folder")
+	pasta.Name = "Selvagens"
+	pasta.Parent = workspace
+	for _, ilha in ipairs(Ilhas.lista) do porIlha[ilha.id] = {} end
+	task.spawn(function()
+		Mapa.esperarPronto()
+		while true do
+			for _, ilha in ipairs(Ilhas.lista) do
+				if contar(ilha) < MAX_POR_ILHA then
+					local ok, err = pcall(nascer, ilha)
+					if not ok then warn("[Selvagens] " .. tostring(err)) end
+				end
+			end
+			task.wait(3)
+		end
+	end)
+end
+
+return Selvagens

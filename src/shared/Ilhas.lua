@@ -1,0 +1,71 @@
+-- Ilhas.lua (ReplicatedStorage.Shared.Ilhas)
+-- As 10 áreas do mapa. Os ids são os mesmos usados pelo módulo Monstros.
+-- centro = posição do meio da ilha (Y = nível do mar, que é 0). raio = tamanho.
+
+local Ilhas = {}
+
+Ilhas.NIVEL_MAR = 0
+Ilhas.TAMANHO_OCEANO = 3600
+
+Ilhas.lista = {
+	{ id = "Prado",    nome = "Prado Bobeira",       icone = "🌼", centro = Vector3.new(0, 0, 0),       raio = 240, nivel = 1,
+		chao = "Grass", beira = "Sand", morro = "Grass", cor = Color3.fromRGB(110, 200, 90), ceu = "dia",
+		desc = "A ilha inicial. Loja, ovos e o porto." },
+	{ id = "Praia",    nome = "Praia do Chinelo Voador", icone = "🏖️", centro = Vector3.new(820, 0, -120),  raio = 210, nivel = 5,
+		chao = "Sand", beira = "Sand", morro = "Sandstone", cor = Color3.fromRGB(245, 220, 140), ceu = "dia" },
+	{ id = "Floresta", nome = "Floresta Bananeira",  icone = "🌳", centro = Vector3.new(-780, 0, -260), raio = 250, nivel = 10,
+		chao = "LeafyGrass", beira = "Mud", morro = "Grass", cor = Color3.fromRGB(50, 150, 60), ceu = "dia" },
+	{ id = "Deserto",  nome = "Deserto Torradinho",  icone = "🌵", centro = Vector3.new(320, 0, 860),   raio = 240, nivel = 18,
+		chao = "Sand", beira = "Sand", morro = "Sandstone", cor = Color3.fromRGB(230, 180, 100), ceu = "tarde" },
+	{ id = "Pantano",  nome = "Pântano Gosmento",    icone = "🐸", centro = Vector3.new(-520, 0, 760),  raio = 210, nivel = 25,
+		chao = "Mud", beira = "Mud", morro = "Ground", cor = Color3.fromRGB(90, 110, 60), ceu = "nublado" },
+	{ id = "Gelo",     nome = "Pico Picolé",         icone = "❄️", centro = Vector3.new(-340, 0, -980), raio = 240, nivel = 32,
+		chao = "Snow", beira = "Glacier", morro = "Ice", cor = Color3.fromRGB(230, 245, 255), ceu = "frio" },
+	{ id = "Vulcao",   nome = "Vulcão Pipocão",      icone = "🌋", centro = Vector3.new(560, 0, -940),  raio = 230, nivel = 40,
+		chao = "Basalt", beira = "Rock", morro = "CrackedLava", cor = Color3.fromRGB(80, 50, 45), ceu = "fogo" },
+	{ id = "Cidade",   nome = "Cidade Wi-Fi",        icone = "🏙️", centro = Vector3.new(1380, 0, 520),  raio = 250, nivel = 50,
+		chao = "Pavement", beira = "Concrete", morro = "Concrete", cor = Color3.fromRGB(150, 150, 160), ceu = "noite" },
+	{ id = "Abismo",   nome = "Abismo do Bocejo",    icone = "🕳️", centro = Vector3.new(-1380, 0, 320), raio = 230, nivel = 65,
+		chao = "Slate", beira = "Basalt", morro = "Slate", cor = Color3.fromRGB(60, 40, 80), ceu = "sombrio" },
+	{ id = "Ceu",      nome = "Céu de Algodão",      icone = "☁️", centro = Vector3.new(160, 520, -220), raio = 170, nivel = 80,
+		chao = "Cloud", beira = "Cloud", morro = "Cloud", cor = Color3.fromRGB(255, 255, 255), ceu = "ceu", flutuante = true,
+		desc = "Só dá para chegar pelo Lançador no Prado." },
+}
+
+Ilhas.porId = {}
+for i, ilha in ipairs(Ilhas.lista) do
+	ilha.indice = i
+	Ilhas.porId[ilha.id] = ilha
+end
+
+-- Em qual ilha está esta posição? (nil = mar aberto)
+function Ilhas.naPosicao(pos: Vector3)
+	for _, ilha in ipairs(Ilhas.lista) do
+		local c = ilha.centro
+		local dx, dz = pos.X - c.X, pos.Z - c.Z
+		local dentro = dx * dx + dz * dz <= (ilha.raio * 1.1) ^ 2
+		if dentro then
+			if ilha.flutuante then
+				if pos.Y > c.Y - 80 then return ilha end
+			elseif pos.Y < 300 then
+				return ilha
+			end
+		end
+	end
+	return nil
+end
+
+-- Ponto do porto (doca) de cada ilha: na beira, virado para o Prado
+function Ilhas.porto(ilha)
+	local c = ilha.centro
+	local dir
+	if ilha.id == "Prado" then
+		dir = Vector3.new(1, 0, 0)
+	else
+		local v = Vector3.new(-c.X, 0, -c.Z)
+		dir = v.Magnitude > 1 and v.Unit or Vector3.new(1, 0, 0)
+	end
+	return c + dir * (ilha.raio + 10), dir
+end
+
+return Ilhas

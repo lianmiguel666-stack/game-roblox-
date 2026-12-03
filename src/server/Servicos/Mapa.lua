@@ -1,0 +1,1028 @@
+-- Mapa.lua — gera o mapa inteiro por script quando o servidor liga:
+-- oceano de verdade (água do Terrain), 9 ilhas de terreno + 1 ilha no céu,
+-- portos, arenas de chefe, treinadores, ovos, decoração de cada bioma e iluminação.
+
+local Lighting = game:GetService("Lighting")
+local CollectionService = game:GetService("CollectionService")
+local RS = game:GetService("ReplicatedStorage")
+local Shared = RS:WaitForChild("Shared")
+local Ilhas = require(Shared.Ilhas)
+local Monstros = require(Shared.MonstrosAdapter)
+
+local Mapa = {}
+Mapa.dados = {}         -- [ilhaId] = { arena = CFrame, treinadores = {...}, ovo = CFrame, porto = CFrame }
+Mapa.pronto = false
+Mapa.aoFicarPronto = Instance.new("BindableEvent")
+
+local terrain = workspace.Terrain
+local pasta, pastaChao
+local M = Enum.Material
+
+local CORES = {
+	madeira = Color3.fromRGB(140, 95, 55),
+	madeiraEscura = Color3.fromRGB(95, 62, 36),
+	pedra = Color3.fromRGB(150, 150, 160),
+	pedraEscura = Color3.fromRGB(90, 90, 100),
+	branco = Color3.fromRGB(250, 248, 245),
+	ouro = Color3.fromRGB(255, 205, 60),
+	rosa = Color3.fromRGB(255, 105, 180),
+}
+
+---------------------------------------------------------------------
+-- AJUDANTES
+---------------------------------------------------------------------
+local function parte(pai, props)
+	local p = Instance.new(props.Classe or "Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Material = M.SmoothPlastic
+	for k, v in pairs(props) do
+		if k ~= "Classe" then p[k] = v end
+	end
+	p.Parent = pai
+	return p
+end
+
+local function bloco(pai, tam, cf, cor, mat, nome)
+	return parte(pai, { Size = tam, CFrame = cf, Color = cor, Material = mat or M.SmoothPlastic, Name = nome or "Bloco" })
+end
+
+local function cilindro(pai, altura, raio, cf, cor, mat)
+	-- cilindro "em pé": o eixo do cilindro do Roblox é X, então giramos
+	return parte(pai, { Shape = Enum.PartType.Cylinder, Size = Vector3.new(altura, raio * 2, raio * 2),
+		CFrame = cf * CFrame.Angles(0, 0, math.rad(90)), Color = cor, Material = mat or M.SmoothPlastic, Name = "Cilindro" })
+end
+
+local function modelo(pai, nome)
+	local m = Instance.new("Model")
+	m.Name = nome
+	m.Parent = pai
+	return m
+end
+
+local function placa(parteAlvo, texto, cor, tamanho, offset, distancia)
+	local bb = Instance.new("BillboardGui")
+	bb.Size = tamanho or UDim2.fromOffset(260, 60)
+	bb.StudsOffset = offset or Vector3.new(0, 4, 0)
+	bb.MaxDistance = distancia or 150
+	bb.LightInfluence = 0
+	local l = Instance.new("TextLabel")
+	l.Size = UDim2.fromScale(1, 1)
+	l.BackgroundTransparency = 1
+	l.Text = texto
+	l.TextScaled = true
+	l.Font = Enum.Font.FredokaOne
+	l.TextColor3 = cor or Color3.new(1, 1, 1)
+	l.TextStrokeTransparency = 0
+	l.TextStrokeColor3 = Color3.fromRGB(20, 10, 30)
+	l.Parent = bb
+	bb.Parent = parteAlvo
+	return bb, l
+end
+
+local function prompt(parteAlvo, acao, objeto, texto, extra)
+	local pp = Instance.new("ProximityPrompt")
+	pp.ActionText = texto
+	pp.ObjectText = objeto
+	pp.MaxActivationDistance = 14
+	pp.RequiresLineOfSight = false
+	pp.HoldDuration = 0
+	pp.KeyboardKeyCode = Enum.KeyCode.E
+	pp:SetAttribute("Acao", acao)
+	if extra then
+		for k, v in pairs(extra) do pp:SetAttribute(k, v) end
+	end
+	pp.Parent = parteAlvo
+	return pp
+end
+Mapa.prompt = prompt
+Mapa.placa = placa
+
+local function luz(parteAlvo, cor, alcance, brilho)
+	local l = Instance.new("PointLight")
+	l.Color = cor
+	l.Range = alcance or 16
+	l.Brightness = brilho or 1.5
+	l.Parent = parteAlvo
+	return l
+end
+
+local function particulas(parteAlvo, props)
+	local pe = Instance.new("ParticleEmitter")
+	for k, v in pairs(props) do pe[k] = v end
+	pe.Parent = parteAlvo
+	return pe
+end
+
+local raycastParams = RaycastParams.new()
+raycastParams.FilterType = Enum.RaycastFilterType.Include
+
+-- altura do chão (terreno ou partes de chão) numa posição X/Z
+function Mapa.chao(x, z, yInicio)
+	local r = workspace:Raycast(Vector3.new(x, yInicio or 400, z), Vector3.new(0, -800, 0), raycastParams)
+	if r then return r.Position.Y, r.Material, r.Instance end
+	return nil
+end
+
+local function noChao(x, z, yInicio)
+	local y, mat = Mapa.chao(x, z, yInicio)
+	if not y or mat == M.Water then return nil end
+	return Vector3.new(x, y, z)
+end
+
+---------------------------------------------------------------------
+-- ILUMINAÇÃO
+---------------------------------------------------------------------
+local function iluminacao()
+	Lighting.ClockTime = 14
+	Lighting.Brightness = 2.2
+	Lighting.Ambient = Color3.fromRGB(90, 85, 110)
+	Lighting.OutdoorAmbient = Color3.fromRGB(140, 135, 150)
+	Lighting.EnvironmentDiffuseScale = 0.6
+	Lighting.EnvironmentSpecularScale = 0.6
+	Lighting.GlobalShadows = true
+	pcall(function() Lighting.Technology = Enum.Technology.Future end)
+	local function efeito(classe, props)
+		local o = Lighting:FindFirstChildOfClass(classe) or Instance.new(classe)
+		for k, v in pairs(props) do o[k] = v end
+		o.Parent = Lighting
+		return o
+	end
+	efeito("Atmosphere", { Density = 0.28, Offset = 0.15, Color = Color3.fromRGB(200, 220, 255), Decay = Color3.fromRGB(120, 140, 200), Glare = 0.2, Haze = 1.2 })
+	efeito("BloomEffect", { Intensity = 0.6, Size = 30, Threshold = 1.4 })
+	efeito("ColorCorrectionEffect", { Saturation = 0.18, Contrast = 0.08, Brightness = 0.02 })
+	efeito("SunRaysEffect", { Intensity = 0.06, Spread = 0.6 })
+	efeito("DepthOfFieldEffect", { FarIntensity = 0.12, FocusDistance = 120, InFocusRadius = 90, NearIntensity = 0 })
+	local ceu = Lighting:FindFirstChildOfClass("Sky") or Instance.new("Sky")
+	ceu.CelestialBodiesShown = true
+	ceu.SunAngularSize = 14
+	ceu.MoonAngularSize = 9
+	ceu.StarCount = 3000
+	ceu.Parent = Lighting
+	local clouds = terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+	clouds.Cover = 0.55
+	clouds.Density = 0.6
+	clouds.Parent = terrain
+	terrain.WaterColor = Color3.fromRGB(30, 160, 210)
+	terrain.WaterReflectance = 0.5
+	terrain.WaterTransparency = 0.6
+	terrain.WaterWaveSize = 0.25
+	terrain.WaterWaveSpeed = 12
+	-- ciclo dia/noite (1 dia = 16 minutos)
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			Lighting.ClockTime = (Lighting.ClockTime + 24 / (16 * 60)) % 24
+		end
+	end)
+end
+
+---------------------------------------------------------------------
+-- OCEANO
+---------------------------------------------------------------------
+local function oceano()
+	local T = Ilhas.TAMANHO_OCEANO
+	local passo = 600
+	for x = -T / 2, T / 2 - passo, passo do
+		for z = -T / 2, T / 2 - passo, passo do
+			terrain:FillBlock(CFrame.new(x + passo / 2, -40, z + passo / 2), Vector3.new(passo, 16, passo), M.Sand)
+			terrain:FillBlock(CFrame.new(x + passo / 2, -16, z + passo / 2), Vector3.new(passo, 32, passo), M.Water)
+		end
+		task.wait()
+	end
+	-- bordas invisíveis bem longe para ninguém sair do mapa
+	local borda = modelo(pasta, "Bordas")
+	for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+		local pos = Vector3.new(d[1] * T / 2, 150, d[2] * T / 2)
+		local tam = d[1] ~= 0 and Vector3.new(4, 400, T) or Vector3.new(T, 400, 4)
+		bloco(borda, tam, CFrame.new(pos), Color3.new(1, 1, 1)).Transparency = 1
+	end
+end
+
+---------------------------------------------------------------------
+-- DECORAÇÃO (tudo quadradão, combinando com os monstros)
+---------------------------------------------------------------------
+local Deco = {}
+
+function Deco.arvore(pai, pos, rng, corFolha)
+	local m = modelo(pai, "Arvore")
+	local h = rng:NextNumber(7, 13)
+	bloco(m, Vector3.new(1.8, h, 1.8), CFrame.new(pos + Vector3.new(0, h / 2, 0)), CORES.madeira, M.Wood)
+	corFolha = corFolha or Color3.fromRGB(70, 180, 70)
+	local s = rng:NextNumber(7, 10)
+	bloco(m, Vector3.new(s, s * 0.7, s), CFrame.new(pos + Vector3.new(0, h + s * 0.25, 0)) * CFrame.Angles(0, rng:NextNumber(0, 1.5), 0), corFolha, M.Grass)
+	bloco(m, Vector3.new(s * 0.6, s * 0.5, s * 0.6), CFrame.new(pos + Vector3.new(0, h + s * 0.75, 0)) * CFrame.Angles(0, rng:NextNumber(0, 1.5), 0), corFolha:Lerp(Color3.new(1, 1, 1), 0.15), M.Grass)
+	return m
+end
+
+function Deco.bananeira(pai, pos, rng)
+	local m = modelo(pai, "Bananeira")
+	local h = rng:NextNumber(12, 18)
+	bloco(m, Vector3.new(1.6, h, 1.6), CFrame.new(pos + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, 0, rng:NextNumber(-0.1, 0.1)), Color3.fromRGB(120, 140, 60), M.Wood)
+	for i = 1, 5 do
+		local a = i / 5 * math.pi * 2
+		bloco(m, Vector3.new(1.4, 0.4, 7), CFrame.new(pos + Vector3.new(0, h, 0)) * CFrame.Angles(0, a, 0) * CFrame.new(0, 0, -3.2) * CFrame.Angles(-0.35, 0, 0), Color3.fromRGB(60, 170, 60), M.Grass)
+	end
+	for i = 1, 3 do
+		bloco(m, Vector3.new(0.8, 2.2, 0.8), CFrame.new(pos + Vector3.new(math.cos(i * 2) * 1.2, h - 1.5, math.sin(i * 2) * 1.2)) * CFrame.Angles(0, 0, 0.3), Color3.fromRGB(255, 225, 60))
+	end
+	return m
+end
+
+function Deco.palmeira(pai, pos, rng)
+	local m = modelo(pai, "Palmeira")
+	local h = rng:NextNumber(10, 16)
+	local inc = rng:NextNumber(-0.25, 0.25)
+	local topo = CFrame.new(pos) * CFrame.Angles(inc, 0, inc) * CFrame.new(0, h, 0)
+	for i = 0, 3 do
+		bloco(m, Vector3.new(1.6 - i * 0.15, h / 4 + 0.3, 1.6 - i * 0.15), CFrame.new(pos) * CFrame.Angles(inc, 0, inc) * CFrame.new(0, h / 8 + i * h / 4, 0), CORES.madeira:Lerp(Color3.fromRGB(200, 170, 110), i / 4), M.Wood)
+	end
+	for i = 1, 6 do
+		bloco(m, Vector3.new(1.8, 0.4, 8), topo * CFrame.Angles(0, i / 6 * math.pi * 2, 0) * CFrame.new(0, 0, -3.6) * CFrame.Angles(-0.4, 0, 0), Color3.fromRGB(50, 190, 80), M.Grass)
+	end
+	for i = 1, 2 do
+		bloco(m, Vector3.new(1.1, 1.1, 1.1), topo * CFrame.new(i == 1 and 0.8 or -0.8, -0.8, 0.4), Color3.fromRGB(110, 70, 40))
+	end
+	return m
+end
+
+function Deco.pinheiro(pai, pos, rng)
+	local m = modelo(pai, "Pinheiro")
+	local h = rng:NextNumber(4, 6)
+	bloco(m, Vector3.new(1.6, h, 1.6), CFrame.new(pos + Vector3.new(0, h / 2, 0)), CORES.madeiraEscura, M.Wood)
+	for i = 0, 3 do
+		local s = 9 - i * 2
+		local y = h + i * 2.6
+		bloco(m, Vector3.new(s, 2.6, s), CFrame.new(pos + Vector3.new(0, y, 0)) * CFrame.Angles(0, i * 0.4, 0), Color3.fromRGB(40, 110, 70), M.Grass)
+		bloco(m, Vector3.new(s * 0.9, 0.6, s * 0.9), CFrame.new(pos + Vector3.new(0, y + 1.5, 0)) * CFrame.Angles(0, i * 0.4, 0), Color3.fromRGB(245, 250, 255), M.Snow)
+	end
+	return m
+end
+
+function Deco.cacto(pai, pos, rng)
+	local m = modelo(pai, "Cacto")
+	local verde = Color3.fromRGB(70, 160, 70)
+	local h = rng:NextNumber(6, 11)
+	bloco(m, Vector3.new(2, h, 2), CFrame.new(pos + Vector3.new(0, h / 2, 0)), verde, M.Grass)
+	for _, lado in ipairs({ -1, 1 }) do
+		if rng:NextNumber() > 0.3 then
+			local y = rng:NextNumber(h * 0.35, h * 0.65)
+			bloco(m, Vector3.new(2, 1.4, 1.4), CFrame.new(pos + Vector3.new(lado * 1.8, y, 0)), verde, M.Grass)
+			bloco(m, Vector3.new(1.4, 3, 1.4), CFrame.new(pos + Vector3.new(lado * 2.5, y + 1.6, 0)), verde, M.Grass)
+		end
+	end
+	bloco(m, Vector3.new(1, 1, 1), CFrame.new(pos + Vector3.new(0, h + 0.4, 0)), Color3.fromRGB(255, 120, 180), M.Neon)
+	return m
+end
+
+function Deco.pedra(pai, pos, rng, cor, mat)
+	local s = rng:NextNumber(3, 8)
+	return bloco(pai, Vector3.new(s, s * rng:NextNumber(0.5, 0.9), s * rng:NextNumber(0.7, 1.2)),
+		CFrame.new(pos + Vector3.new(0, s * 0.3, 0)) * CFrame.Angles(rng:NextNumber(-0.2, 0.2), rng:NextNumber(0, 3), rng:NextNumber(-0.2, 0.2)),
+		cor or CORES.pedra, mat or M.Rock, "Pedra")
+end
+
+function Deco.cogumelo(pai, pos, rng, gigante)
+	local m = modelo(pai, "Cogumelo")
+	local e = gigante and rng:NextNumber(2.5, 4) or 1
+	local h = 4 * e
+	bloco(m, Vector3.new(1.6 * e, h, 1.6 * e), CFrame.new(pos + Vector3.new(0, h / 2, 0)), Color3.fromRGB(240, 230, 210))
+	local cor = ({ Color3.fromRGB(220, 50, 70), Color3.fromRGB(150, 80, 220), Color3.fromRGB(80, 200, 160) })[rng:NextInteger(1, 3)]
+	local chapeu = bloco(m, Vector3.new(6 * e, 2 * e, 6 * e), CFrame.new(pos + Vector3.new(0, h + e, 0)), cor)
+	for i = 1, 4 do
+		bloco(m, Vector3.new(1, 0.4, 1) * e, chapeu.CFrame * CFrame.new(math.cos(i * 1.6) * 1.8 * e, e + 0.1, math.sin(i * 1.6) * 1.8 * e), Color3.new(1, 1, 1))
+	end
+	if gigante then
+		chapeu.Material = M.Neon
+		chapeu.Transparency = 0.15
+		luz(chapeu, cor, 30, 2)
+	end
+	return m
+end
+
+function Deco.espinhoGelo(pai, pos, rng)
+	local h = rng:NextNumber(6, 16)
+	local p = parte(pai, { Classe = "WedgePart", Size = Vector3.new(2.5, h, 3), CFrame = CFrame.new(pos + Vector3.new(0, h / 2 - 0.5, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6), rng:NextNumber(-0.2, 0.2)),
+		Color = Color3.fromRGB(170, 225, 255), Material = M.Ice, Transparency = 0.15, Name = "EspinhoGelo" })
+	return p
+end
+
+function Deco.cristal(pai, pos, rng, cor)
+	local h = rng:NextNumber(5, 14)
+	local p = bloco(pai, Vector3.new(2.2, h, 2.2), CFrame.new(pos + Vector3.new(0, h / 2 - 1, 0)) * CFrame.Angles(rng:NextNumber(-0.3, 0.3), rng:NextNumber(0, 3), rng:NextNumber(-0.3, 0.3)) * CFrame.Angles(0, math.rad(45), 0),
+		cor or Color3.fromRGB(170, 90, 255), M.Neon, "Cristal")
+	p.Transparency = 0.1
+	if rng:NextNumber() < 0.3 then luz(p, p.Color, 22, 1.5) end
+	return p
+end
+
+function Deco.rochaLava(pai, pos, rng)
+	local m = modelo(pai, "RochaLava")
+	local s = rng:NextNumber(4, 9)
+	local r = bloco(m, Vector3.new(s, s * 0.7, s), CFrame.new(pos + Vector3.new(0, s * 0.3, 0)) * CFrame.Angles(0, rng:NextNumber(0, 3), 0), Color3.fromRGB(45, 35, 35), M.Basalt)
+	bloco(m, Vector3.new(s * 1.02, 0.3, 0.5), r.CFrame * CFrame.new(0, 0.1, 0), Color3.fromRGB(255, 110, 30), M.Neon)
+	return m
+end
+
+function Deco.predio(pai, pos, rng)
+	local m = modelo(pai, "Predio")
+	local w, d = rng:NextNumber(14, 24), rng:NextNumber(14, 24)
+	local h = rng:NextNumber(25, 80)
+	local cor = ({ Color3.fromRGB(90, 100, 130), Color3.fromRGB(130, 90, 120), Color3.fromRGB(70, 120, 130), Color3.fromRGB(150, 140, 120) })[rng:NextInteger(1, 4)]
+	local corpo = bloco(m, Vector3.new(w, h, d), CFrame.new(pos + Vector3.new(0, h / 2, 0)), cor, M.Concrete, "Predio")
+	local neon = ({ Color3.fromRGB(0, 255, 230), Color3.fromRGB(255, 60, 200), Color3.fromRGB(255, 220, 60) })[rng:NextInteger(1, 3)]
+	for y = 6, h - 4, 7 do
+		bloco(m, Vector3.new(w + 0.2, 1.2, d + 0.2), corpo.CFrame * CFrame.new(0, y - h / 2, 0), neon:Lerp(Color3.new(0, 0, 0), 0.25), M.Neon, "Janelas")
+	end
+	bloco(m, Vector3.new(1, 10, 1), corpo.CFrame * CFrame.new(w / 4, h / 2 + 5, 0), CORES.pedraEscura, M.Metal)
+	local topo = bloco(m, Vector3.new(1.5, 1.5, 1.5), corpo.CFrame * CFrame.new(w / 4, h / 2 + 10.5, 0), Color3.fromRGB(255, 50, 50), M.Neon)
+	luz(topo, Color3.fromRGB(255, 50, 50), 20, 2)
+	return m
+end
+
+function Deco.nuvem(pai, pos, rng, chao)
+	local m = modelo(pai, "Nuvem")
+	for i = 1, rng:NextInteger(3, 6) do
+		local s = rng:NextNumber(8, 18)
+		local p = bloco(m, Vector3.new(s, s * 0.6, s), CFrame.new(pos + Vector3.new(rng:NextNumber(-10, 10), rng:NextNumber(-2, 3), rng:NextNumber(-10, 10))), Color3.fromRGB(255, 255, 255), M.SmoothPlastic, "Nuvem")
+		p.CanCollide = chao or false
+		if not chao then p.Transparency = 0.15 end
+		if chao then p.Parent = pastaChao end
+	end
+	return m
+end
+
+function Deco.casa(pai, cf, rng, corParede)
+	local m = modelo(pai, "Casa")
+	local w, d, h = 16, 14, 10
+	corParede = corParede or ({ Color3.fromRGB(255, 230, 200), Color3.fromRGB(200, 230, 255), Color3.fromRGB(255, 210, 230), Color3.fromRGB(220, 255, 210) })[rng:NextInteger(1, 4)]
+	bloco(m, Vector3.new(w, h, d), cf * CFrame.new(0, h / 2, 0), corParede, M.SmoothPlastic, "Parede")
+	local telhado = ({ Color3.fromRGB(220, 70, 70), Color3.fromRGB(70, 120, 220), Color3.fromRGB(240, 150, 40) })[rng:NextInteger(1, 3)]
+	parte(m, { Classe = "WedgePart", Size = Vector3.new(w + 2, 6, d / 2 + 1), CFrame = cf * CFrame.new(0, h + 3, -d / 4 - 0.5) * CFrame.Angles(0, math.pi, 0), Color = telhado, Name = "Telhado" })
+	parte(m, { Classe = "WedgePart", Size = Vector3.new(w + 2, 6, d / 2 + 1), CFrame = cf * CFrame.new(0, h + 3, d / 4 + 0.5), Color = telhado, Name = "Telhado" })
+	bloco(m, Vector3.new(4, 7, 0.4), cf * CFrame.new(0, 3.5, -d / 2 - 0.1), CORES.madeiraEscura, M.Wood, "Porta")
+	for _, x in ipairs({ -5, 5 }) do
+		local jan = bloco(m, Vector3.new(3, 3, 0.4), cf * CFrame.new(x, 6, -d / 2 - 0.1), Color3.fromRGB(255, 235, 150), M.Neon, "Janela")
+		jan.Transparency = 0.2
+	end
+	return m
+end
+
+function Deco.poste(pai, pos, cor)
+	local m = modelo(pai, "Poste")
+	bloco(m, Vector3.new(0.8, 10, 0.8), CFrame.new(pos + Vector3.new(0, 5, 0)), CORES.pedraEscura, M.Metal)
+	local l = bloco(m, Vector3.new(1.8, 1.8, 1.8), CFrame.new(pos + Vector3.new(0, 10.6, 0)), cor or Color3.fromRGB(255, 220, 140), M.Neon)
+	luz(l, l.Color, 24, 1.6)
+	return m
+end
+
+---------------------------------------------------------------------
+-- NPC quadradão (treinadores, vendedores)
+---------------------------------------------------------------------
+function Mapa.npc(pai, cf, nome, corRoupa, corCabelo, chapeu)
+	local m = modelo(pai, nome)
+	local pele = Color3.fromRGB(255, 205, 160)
+	local function b(tam, off, cor, n)
+		return bloco(m, tam, cf * CFrame.new(off), cor, M.SmoothPlastic, n)
+	end
+	b(Vector3.new(1, 2, 1), Vector3.new(-0.5, 1, 0), Color3.fromRGB(40, 50, 90), "PernaE")
+	b(Vector3.new(1, 2, 1), Vector3.new(0.5, 1, 0), Color3.fromRGB(40, 50, 90), "PernaD")
+	local torso = b(Vector3.new(2, 2, 1), Vector3.new(0, 3, 0), corRoupa, "Torso")
+	b(Vector3.new(1, 2, 1), Vector3.new(-1.5, 3, 0), corRoupa, "BracoE")
+	b(Vector3.new(1, 2, 1), Vector3.new(1.5, 3, 0), corRoupa, "BracoD")
+	local cabeca = b(Vector3.new(1.8, 1.8, 1.8), Vector3.new(0, 4.9, 0), pele, "Cabeca")
+	b(Vector3.new(1.9, 0.6, 1.9), Vector3.new(0, 5.7, 0.05), corCabelo, "Cabelo")
+	b(Vector3.new(0.3, 0.4, 0.1), Vector3.new(-0.4, 5, -0.92), Color3.fromRGB(20, 20, 30), "Olho")
+	b(Vector3.new(0.3, 0.4, 0.1), Vector3.new(0.4, 5, -0.92), Color3.fromRGB(20, 20, 30), "Olho")
+	b(Vector3.new(0.8, 0.15, 0.1), Vector3.new(0, 4.5, -0.92), Color3.fromRGB(150, 60, 60), "Boca")
+	if chapeu == "pirata" then
+		b(Vector3.new(2.6, 0.5, 2.2), Vector3.new(0, 6.1, 0), Color3.fromRGB(30, 30, 35), "Chapeu")
+		b(Vector3.new(1.6, 0.8, 1.6), Vector3.new(0, 6.6, 0), Color3.fromRGB(30, 30, 35), "Chapeu")
+		b(Vector3.new(0.5, 0.4, 0.1), Vector3.new(0, 6.6, -0.82), Color3.new(1, 1, 1), "Caveira")
+	elseif chapeu == "palha" then
+		b(Vector3.new(3, 0.25, 3), Vector3.new(0, 6, 0), Color3.fromRGB(240, 210, 120), "Chapeu")
+		b(Vector3.new(1.8, 0.7, 1.8), Vector3.new(0, 6.4, 0), Color3.fromRGB(240, 210, 120), "Chapeu")
+		b(Vector3.new(1.85, 0.2, 1.85), Vector3.new(0, 6.15, 0), Color3.fromRGB(220, 50, 50), "Fita")
+	elseif chapeu == "coroa" then
+		b(Vector3.new(2, 0.7, 2), Vector3.new(0, 6.2, 0), CORES.ouro, "Coroa").Material = M.Neon
+	end
+	m.PrimaryPart = torso
+	placa(cabeca, nome, Color3.fromRGB(255, 240, 200), UDim2.fromOffset(200, 40), Vector3.new(0, 2.4, 0), 60)
+	return m, torso, cabeca
+end
+
+---------------------------------------------------------------------
+-- ESTRUTURAS COMUNS DE CADA ILHA
+---------------------------------------------------------------------
+local NOMES_TREINADORES = {
+	{ "Capitã Bolacha", "Marujo Pudim" }, { "Surfista Chinelão", "Tia do Picolé" }, { "Mateiro Zé Banana", "Escoteira Lili" },
+	{ "Xerife Torrada", "Nômade Areião" }, { "Bruxa Gosminha", "Pescador Lodo" }, { "Esquiador Brrr", "Vovó Iglu" },
+	{ "Ferreiro Faísca", "Bombeira Pipoca" }, { "Hacker Bit", "Motoboy Turbo" }, { "Sombra Silenciosa", "Monge Bocejo" },
+	{ "Piloto Nimbus", "Anjinho Algodão" },
+}
+local CORES_TREINADOR = {
+	Color3.fromRGB(220, 60, 60), Color3.fromRGB(60, 120, 220), Color3.fromRGB(60, 170, 80), Color3.fromRGB(240, 170, 40),
+	Color3.fromRGB(150, 70, 200), Color3.fromRGB(240, 240, 250), Color3.fromRGB(255, 110, 40), Color3.fromRGB(40, 220, 210),
+	Color3.fromRGB(70, 40, 100), Color3.fromRGB(255, 190, 230),
+}
+
+local function praca(pai, ilha, topo)
+	local c = Vector3.new(ilha.centro.X, topo, ilha.centro.Z)
+	local chao = cilindro(pastaChao, 1, 44, CFrame.new(c + Vector3.new(0, 0.3, 0)), CORES.pedra, M.Cobblestone)
+	chao.Name = "Praca"
+	cilindro(pai, 1.2, 46, CFrame.new(c + Vector3.new(0, 0.1, 0)), CORES.pedraEscura, M.Slate)
+	-- totem central com o nome da ilha
+	local base = bloco(pai, Vector3.new(8, 3, 8), CFrame.new(c + Vector3.new(0, 2, 0)), CORES.pedraEscura, M.Slate)
+	local pilar = bloco(pai, Vector3.new(4, 12, 4), CFrame.new(c + Vector3.new(0, 9.5, 0)) * CFrame.Angles(0, math.rad(45), 0), ilha.cor, M.SmoothPlastic, "Totem")
+	local gema = bloco(pai, Vector3.new(3, 3, 3), CFrame.new(c + Vector3.new(0, 18, 0)) * CFrame.Angles(math.rad(45), math.rad(45), 0), CORES.ouro, M.Neon, "GemaTotem")
+	CollectionService:AddTag(gema, "Girar")
+	luz(gema, CORES.ouro, 30, 2)
+	placa(pilar, ilha.icone .. " " .. ilha.nome, Color3.new(1, 1, 1), UDim2.fromOffset(420, 70), Vector3.new(0, 13, 0), 250)
+	placa(base, "Nível recomendado: " .. ilha.nivel, Color3.fromRGB(255, 230, 120), UDim2.fromOffset(260, 34), Vector3.new(0, 4, 0), 80)
+	-- postes em volta
+	for i = 1, 8 do
+		local a = i / 8 * math.pi * 2
+		Deco.poste(pai, c + Vector3.new(math.cos(a) * 42, 0.8, math.sin(a) * 42), ilha.cor:Lerp(Color3.new(1, 1, 1), 0.5))
+	end
+	return c
+end
+
+local function porto(pai, ilha)
+	local pos, dir = Ilhas.porto(ilha)
+	local cf = CFrame.lookAt(Vector3.new(pos.X, 3, pos.Z), Vector3.new(pos.X, 3, pos.Z) + dir)
+	local m = modelo(pai, "Porto")
+	local comprimento = 70
+	-- píer começa na areia e entra no mar
+	local piso = bloco(pastaChao, Vector3.new(12, 1, comprimento), cf * CFrame.new(0, 0, -comprimento / 2 + 30), CORES.madeira, M.WoodPlanks, "Pier")
+	for z = -comprimento + 34, 28, 8 do
+		for _, x in ipairs({ -5.5, 5.5 }) do
+			bloco(m, Vector3.new(1.4, 14, 1.4), cf * CFrame.new(x, -6, z), CORES.madeiraEscura, M.Wood, "Estaca")
+		end
+	end
+	local ponta = cf * CFrame.new(0, 0, -comprimento + 32)
+	local placaP = bloco(m, Vector3.new(6, 4, 0.5), ponta * CFrame.new(0, 5, 2), CORES.madeira, M.WoodPlanks, "PlacaPorto")
+	bloco(m, Vector3.new(0.6, 5, 0.6), ponta * CFrame.new(0, 2, 2.2), CORES.madeiraEscura, M.Wood)
+	placa(placaP, "⚓ Porto", Color3.fromRGB(255, 240, 200), UDim2.fromOffset(160, 40), Vector3.new(0, 3, 0), 120)
+	prompt(placaP, "Barco", "Porto", "Pegar barco", { Ilha = ilha.id }).KeyboardKeyCode = Enum.KeyCode.E
+	local pp2 = prompt(placaP, "Viagem", "Porto", "Viagem rápida", { Ilha = ilha.id })
+	pp2.KeyboardKeyCode = Enum.KeyCode.F
+	pp2.UIOffset = Vector2.new(0, 70)
+	-- barqueiro
+	Mapa.npc(m, ponta * CFrame.new(4, 0.5, 4) * CFrame.Angles(0, math.pi, 0), "Barqueiro Remo", Color3.fromRGB(40, 90, 160), Color3.fromRGB(90, 60, 30), "pirata")
+	Deco.poste(m, (ponta * CFrame.new(-5, 0.5, 6)).Position, Color3.fromRGB(255, 200, 120))
+	-- onde o barco aparece (água ao lado do píer)
+	local spawnBarco = ponta * CFrame.new(16, -2.5, 0)
+	return { cf = ponta, barco = spawnBarco }
+end
+
+local function arena(pai, ilha, topo, rng)
+	local a = math.rad(200 + ilha.indice * 23)
+	ilha._anguloArena = a
+	local dist = ilha.flutuante and ilha.raio * 0.3 or ilha.raio * 0.5
+	local c = Vector3.new(ilha.centro.X + math.cos(a) * dist, 0, ilha.centro.Z + math.sin(a) * dist)
+	local y = topo
+	if not ilha.flutuante then
+		-- aplaina o chão da arena
+		terrain:FillCylinder(CFrame.new(c.X, topo - 20, c.Z), 40, 36, Enum.Material[ilha.chao] or M.Grass)
+		terrain:FillCylinder(CFrame.new(c.X, topo + 15, c.Z), 30, 34, M.Air)
+	end
+	local centro = Vector3.new(c.X, y, c.Z)
+	local m = modelo(pai, "ArenaChefe")
+	local chao = cilindro(pastaChao, 2, 30, CFrame.new(centro + Vector3.new(0, 1, 0)), Color3.fromRGB(70, 60, 90), M.Slate)
+	chao.Name = "ArenaChao"
+	cilindro(m, 0.2, 22, CFrame.new(centro + Vector3.new(0, 2.05, 0)), ilha.cor, M.Neon).Transparency = 0.5
+	cilindro(m, 0.25, 20, CFrame.new(centro + Vector3.new(0, 2.1, 0)), Color3.fromRGB(70, 60, 90), M.Slate)
+	for i = 1, 8 do
+		local ang = i / 8 * math.pi * 2
+		local pp = centro + Vector3.new(math.cos(ang) * 29, 0, math.sin(ang) * 29)
+		bloco(m, Vector3.new(3, 14, 3), CFrame.new(pp + Vector3.new(0, 8, 0)), CORES.pedraEscura, M.Slate, "Pilar")
+		local f = bloco(m, Vector3.new(2, 2, 2), CFrame.new(pp + Vector3.new(0, 16, 0)) * CFrame.Angles(0.6, 0.6, 0), ilha.cor:Lerp(Color3.fromRGB(255, 80, 60), 0.4), M.Neon, "Chama")
+		luz(f, f.Color, 18, 2)
+		particulas(f, { Rate = 12, Lifetime = NumberRange.new(0.5, 1), Speed = NumberRange.new(2, 4), Size = NumberSequence.new(1.2, 0), Color = ColorSequence.new(f.Color), LightEmission = 1, SpreadAngle = Vector2.new(20, 20) })
+	end
+	-- chefe parado no meio da arena (decoração; a luta acontece na batalha)
+	local olhar = CFrame.lookAt(centro + Vector3.new(0, 2.2, 0), Vector3.new(ilha.centro.X, centro.Y + 2.2, ilha.centro.Z))
+	local okChefe, chefe = pcall(Monstros.construirChefe, ilha.id, olhar * CFrame.new(0, 0, 8))
+	if okChefe and chefe then
+		chefe.Name = "ChefeEstatua"
+		chefe.Parent = m
+		CollectionService:AddTag(chefe, "MonstroDecor")
+	end
+	local info = Monstros.chefe(ilha.id)
+	local pedestal = bloco(m, Vector3.new(5, 3, 5), olhar * CFrame.new(0, 1.5, -14), CORES.pedraEscura, M.Slate, "PedestalChefe")
+	local orbe = bloco(m, Vector3.new(2.5, 2.5, 2.5), pedestal.CFrame * CFrame.new(0, 3, 0), Color3.fromRGB(255, 60, 90), M.Neon, "OrbeChefe")
+	CollectionService:AddTag(orbe, "Girar")
+	luz(orbe, orbe.Color, 20, 3)
+	placa(orbe, "☠️ CHEFE: " .. info.nome .. " (Nv. " .. info.nivel .. ")", Color3.fromRGB(255, 120, 120), UDim2.fromOffset(380, 50), Vector3.new(0, 4, 0), 160)
+	prompt(orbe, "Chefe", info.nome, "Desafiar chefe", { Ilha = ilha.id }).HoldDuration = 0.5
+	return olhar
+end
+
+local function treinadores(pai, ilha, topo)
+	local lista = {}
+	local nomes = NOMES_TREINADORES[ilha.indice] or { "Treinador", "Treinadora" }
+	for i, ang in ipairs({ 55, 305 }) do
+		local a = math.rad(ang)
+		local pos = Vector3.new(ilha.centro.X + math.cos(a) * 34, topo + 0.8, ilha.centro.Z + math.sin(a) * 34)
+		local cf = CFrame.lookAt(pos, Vector3.new(ilha.centro.X, pos.Y, ilha.centro.Z))
+		local m, torso = Mapa.npc(pai, cf, nomes[i], CORES_TREINADOR[ilha.indice], Color3.fromRGB(60, 40, 30), i == 1 and "palha" or nil)
+		local pp = prompt(torso, "Treinador", nomes[i], "Batalhar!", { Ilha = ilha.id, Indice = i })
+		pp.HoldDuration = 0.3
+		table.insert(lista, { nome = nomes[i], cf = cf, indice = i, modelo = m })
+	end
+	return lista
+end
+
+local function barracaOvo(pai, ilha, topo)
+	local a = math.rad(125)
+	local pos = Vector3.new(ilha.centro.X + math.cos(a) * 34, topo + 0.8, ilha.centro.Z + math.sin(a) * 34)
+	local cf = CFrame.lookAt(pos, Vector3.new(ilha.centro.X, pos.Y, ilha.centro.Z))
+	local m = modelo(pai, "Ovo_" .. ilha.id)
+	bloco(m, Vector3.new(8, 2, 8), cf * CFrame.new(0, 1, 0), CORES.pedraEscura, M.Slate)
+	local ovo = bloco(m, Vector3.new(4.5, 6, 4.5), cf * CFrame.new(0, 5.2, 0), ilha.cor:Lerp(Color3.new(1, 1, 1), 0.3), M.SmoothPlastic, "OvoGigante")
+	bloco(m, Vector3.new(4.6, 1, 4.6), ovo.CFrame * CFrame.new(0, 0.5, 0), CORES.ouro, M.Neon, "FaixaOvo")
+	bloco(m, Vector3.new(3.4, 1, 3.4), ovo.CFrame * CFrame.new(0, 3.4, 0), ilha.cor:Lerp(Color3.new(1, 1, 1), 0.3))
+	CollectionService:AddTag(ovo, "Flutuar")
+	luz(ovo, ilha.cor, 18, 1.5)
+	particulas(ovo, { Rate = 4, Lifetime = NumberRange.new(1, 2), Speed = NumberRange.new(1, 2), Size = NumberSequence.new(0.5, 0), LightEmission = 1, Texture = "rbxasset://textures/particles/sparkles_main.dds" })
+	placa(ovo, "🥚 Ovo " .. ilha.nome, Color3.fromRGB(255, 250, 200), UDim2.fromOffset(300, 44), Vector3.new(0, 5, 0), 100)
+	prompt(ovo, "Ovo", "Ovo " .. ilha.nome, "Abrir ovo", { Ilha = ilha.id })
+	return cf
+end
+
+---------------------------------------------------------------------
+-- BIOMAS
+---------------------------------------------------------------------
+local function pontoAnel(ilha, rng, rMin, rMax)
+	local a = rng:NextNumber(0, math.pi * 2)
+	local d = rng:NextNumber(rMin, rMax) * ilha.raio
+	return ilha.centro.X + math.cos(a) * d, ilha.centro.Z + math.sin(a) * d
+end
+
+-- ponto do lado oposto da arena (para montanhas/vulcões não taparem nada)
+local function pontoLivre(ilha, rng)
+	local a = (ilha._anguloArena or 0) + math.pi + rng:NextNumber(-0.4, 0.4)
+	local d = ilha.raio * rng:NextNumber(0.55, 0.6)
+	return ilha.centro.X + math.cos(a) * d, ilha.centro.Z + math.sin(a) * d
+end
+
+local function espalhar(pai, ilha, rng, quantidade, rMin, rMax, func, ...)
+	local n = 0
+	local tent = 0
+	while n < quantidade and tent < quantidade * 4 do
+		tent += 1
+		local x, z = pontoAnel(ilha, rng, rMin, rMax)
+		local p = noChao(x, z)
+		if p and p.Y > 1.5 then
+			func(pai, p, rng, ...)
+			n += 1
+		end
+	end
+end
+
+local BIOMAS = {}
+
+function BIOMAS.Prado(pai, ilha, rng, topo)
+	espalhar(pai, ilha, rng, 45, 0.3, 0.92, Deco.arvore)
+	espalhar(pai, ilha, rng, 25, 0.3, 0.95, Deco.pedra)
+	espalhar(pai, ilha, rng, 18, 0.3, 0.9, Deco.cogumelo, false)
+	-- vila de casinhas
+	for i = 1, 6 do
+		local a = math.rad(150 + i * 14)
+		local pos = Vector3.new(ilha.centro.X + math.cos(a) * 75, 0, ilha.centro.Z + math.sin(a) * 75)
+		local p = noChao(pos.X, pos.Z)
+		if p then Deco.casa(pai, CFrame.lookAt(p, Vector3.new(ilha.centro.X, p.Y, ilha.centro.Z)), rng) end
+	end
+	-- flores
+	for _ = 1, 120 do
+		local x, z = pontoAnel(ilha, rng, 0.25, 0.85)
+		local p = noChao(x, z)
+		if p and p.Y > 2 then
+			local cor = ({ Color3.fromRGB(255, 90, 120), Color3.fromRGB(255, 230, 80), Color3.fromRGB(150, 120, 255), Color3.new(1, 1, 1) })[rng:NextInteger(1, 4)]
+			bloco(pai, Vector3.new(0.8, 0.8, 0.8), CFrame.new(p + Vector3.new(0, 0.6, 0)), cor, M.SmoothPlastic, "Flor").CanCollide = false
+		end
+	end
+end
+
+function BIOMAS.Praia(pai, ilha, rng)
+	espalhar(pai, ilha, rng, 40, 0.25, 0.95, Deco.palmeira)
+	espalhar(pai, ilha, rng, 15, 0.3, 0.95, Deco.pedra, Color3.fromRGB(220, 200, 160), M.Sandstone)
+	for _ = 1, 10 do -- guarda-sóis
+		local x, z = pontoAnel(ilha, rng, 0.6, 0.9)
+		local p = noChao(x, z)
+		if p then
+			local m = modelo(pai, "GuardaSol")
+			bloco(m, Vector3.new(0.4, 7, 0.4), CFrame.new(p + Vector3.new(0, 3.5, 0)), Color3.new(1, 1, 1))
+			local cor = ({ Color3.fromRGB(255, 80, 80), Color3.fromRGB(80, 160, 255), Color3.fromRGB(255, 220, 60) })[rng:NextInteger(1, 3)]
+			cilindro(m, 0.6, 5, CFrame.new(p + Vector3.new(0, 7, 0)), cor)
+			bloco(m, Vector3.new(3, 0.3, 6), CFrame.new(p + Vector3.new(3, 0.4, 0)), cor:Lerp(Color3.new(1, 1, 1), 0.5)).Name = "Toalha"
+		end
+	end
+	for _ = 1, 6 do -- castelos de areia
+		local x, z = pontoAnel(ilha, rng, 0.4, 0.8)
+		local p = noChao(x, z)
+		if p then
+			local m = modelo(pai, "CasteloAreia")
+			local areia = Color3.fromRGB(235, 210, 150)
+			bloco(m, Vector3.new(8, 3, 8), CFrame.new(p + Vector3.new(0, 1.5, 0)), areia, M.Sand)
+			for _, o in ipairs({ { -3, -3 }, { 3, -3 }, { -3, 3 }, { 3, 3 } }) do
+				bloco(m, Vector3.new(2, 5, 2), CFrame.new(p + Vector3.new(o[1], 2.5, o[2])), areia, M.Sand)
+			end
+		end
+	end
+end
+
+function BIOMAS.Floresta(pai, ilha, rng)
+	espalhar(pai, ilha, rng, 70, 0.28, 0.95, Deco.arvore, Color3.fromRGB(40, 140, 50))
+	espalhar(pai, ilha, rng, 25, 0.28, 0.95, Deco.bananeira)
+	espalhar(pai, ilha, rng, 15, 0.3, 0.9, Deco.cogumelo, false)
+	-- bananeira gigante
+	local x, z = pontoLivre(ilha, rng)
+	local p = noChao(x, z)
+	if p then
+		local m = modelo(pai, "BananeiraGigante")
+		bloco(m, Vector3.new(8, 60, 8), CFrame.new(p + Vector3.new(0, 30, 0)), Color3.fromRGB(120, 140, 60), M.Wood)
+		for i = 1, 8 do
+			bloco(m, Vector3.new(6, 1.4, 34), CFrame.new(p + Vector3.new(0, 60, 0)) * CFrame.Angles(0, i / 8 * math.pi * 2, 0) * CFrame.new(0, 0, -15) * CFrame.Angles(-0.3, 0, 0), Color3.fromRGB(60, 170, 60), M.Grass).Parent = pastaChao
+		end
+		for i = 1, 5 do
+			bloco(m, Vector3.new(3, 9, 3), CFrame.new(p + Vector3.new(math.cos(i) * 5, 54, math.sin(i) * 5)) * CFrame.Angles(0, 0, 0.3), Color3.fromRGB(255, 225, 60))
+		end
+		-- escada em espiral para subir
+		for i = 0, 28 do
+			local a = i * 0.45
+			bloco(pastaChao, Vector3.new(6, 1, 4), CFrame.new(p + Vector3.new(math.cos(a) * 8, 1 + i * 2.1, math.sin(a) * 8)) * CFrame.Angles(0, -a, 0), CORES.madeira, M.WoodPlanks, "Degrau")
+		end
+	end
+end
+
+function BIOMAS.Deserto(pai, ilha, rng)
+	espalhar(pai, ilha, rng, 40, 0.25, 0.95, Deco.cacto)
+	espalhar(pai, ilha, rng, 20, 0.3, 0.95, Deco.pedra, Color3.fromRGB(200, 150, 90), M.Sandstone)
+	-- pirâmide de degraus
+	local x, z = pontoLivre(ilha, rng)
+	local p = noChao(x, z)
+	if p then
+		local m = modelo(pai, "Piramide")
+		for i = 0, 9 do
+			local s = 60 - i * 6
+			bloco(pastaChao, Vector3.new(s, 4, s), CFrame.new(p + Vector3.new(0, 2 + i * 4, 0)), Color3.fromRGB(230, 190, 110):Lerp(Color3.fromRGB(200, 150, 80), i / 10), M.Sandstone, "Piramide")
+		end
+		local topo = bloco(m, Vector3.new(4, 4, 4), CFrame.new(p + Vector3.new(0, 44, 0)) * CFrame.Angles(0.6, 0.6, 0), CORES.ouro, M.Neon)
+		CollectionService:AddTag(topo, "Girar")
+		luz(topo, CORES.ouro, 40, 3)
+	end
+end
+
+function BIOMAS.Pantano(pai, ilha, rng)
+	espalhar(pai, ilha, rng, 18, 0.3, 0.95, Deco.cogumelo, true)
+	espalhar(pai, ilha, rng, 30, 0.3, 0.95, Deco.arvore, Color3.fromRGB(80, 110, 50))
+	-- poças de água do pântano
+	for _ = 1, 10 do
+		local x, z = pontoAnel(ilha, rng, 0.35, 0.85)
+		local y = Mapa.chao(x, z)
+		if y and y > 2 then
+			terrain:FillCylinder(CFrame.new(x, y - 2, z), 4, rng:NextNumber(8, 16), M.Water)
+		end
+	end
+	-- névoa
+	local nevoa = bloco(pai, Vector3.new(4, 4, 4), CFrame.new(ilha.centro + Vector3.new(0, 10, 0)), Color3.new(1, 1, 1))
+	nevoa.Transparency = 1
+	nevoa.CanCollide = false
+	particulas(nevoa, { Rate = 8, Lifetime = NumberRange.new(8, 12), Speed = NumberRange.new(2, 5), Size = NumberSequence.new(30, 40),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.75), NumberSequenceKeypoint.new(1, 1) }),
+		Color = ColorSequence.new(Color3.fromRGB(170, 200, 150)), SpreadAngle = Vector2.new(180, 180) })
+end
+
+function BIOMAS.Gelo(pai, ilha, rng)
+	-- montanha de neve
+	local x, z = pontoLivre(ilha, rng)
+	terrain:FillBall(Vector3.new(x, -30, z), 95, M.Snow)
+	terrain:FillBall(Vector3.new(x, 20, z), 55, M.Glacier)
+	terrain:FillBall(Vector3.new(x, 48, z), 30, M.Snow)
+	espalhar(pai, ilha, rng, 50, 0.28, 0.95, Deco.pinheiro)
+	espalhar(pai, ilha, rng, 35, 0.3, 0.95, Deco.espinhoGelo)
+	local neve = bloco(pai, Vector3.new(ilha.raio * 2, 1, ilha.raio * 2), CFrame.new(ilha.centro + Vector3.new(0, 90, 0)), Color3.new(1, 1, 1))
+	neve.Transparency = 1
+	neve.CanCollide = false
+	neve.CanQuery = false
+	particulas(neve, { Rate = 60, Lifetime = NumberRange.new(8, 10), Speed = NumberRange.new(8, 12), EmissionDirection = Enum.NormalId.Bottom,
+		Size = NumberSequence.new(0.5), Color = ColorSequence.new(Color3.new(1, 1, 1)), SpreadAngle = Vector2.new(15, 15) })
+end
+
+function BIOMAS.Vulcao(pai, ilha, rng)
+	local x, z = pontoLivre(ilha, rng)
+	for i = 0, 6 do
+		terrain:FillCylinder(CFrame.new(x, 4 + i * 12, z), 12, 80 - i * 10, i < 4 and M.Basalt or M.CrackedLava)
+	end
+	terrain:FillCylinder(CFrame.new(x, 82, z), 14, 14, M.Air)
+	local lava = cilindro(pai, 2, 13, CFrame.new(x, 76, z), Color3.fromRGB(255, 100, 20), M.Neon)
+	luz(lava, Color3.fromRGB(255, 120, 30), 60, 4)
+	particulas(lava, { Rate = 15, Lifetime = NumberRange.new(4, 6), Speed = NumberRange.new(10, 20), Size = NumberSequence.new(8, 20),
+		Color = ColorSequence.new(Color3.fromRGB(80, 70, 70)), Transparency = NumberSequence.new(0.3, 1), SpreadAngle = Vector2.new(20, 20), EmissionDirection = Enum.NormalId.Right })
+	particulas(lava, { Rate = 25, Lifetime = NumberRange.new(1, 2), Speed = NumberRange.new(20, 35), Size = NumberSequence.new(1, 0),
+		Color = ColorSequence.new(Color3.fromRGB(255, 160, 40)), LightEmission = 1, SpreadAngle = Vector2.new(30, 30), Acceleration = Vector3.new(0, -30, 0), EmissionDirection = Enum.NormalId.Right })
+	espalhar(pai, ilha, rng, 40, 0.28, 0.95, Deco.rochaLava)
+	-- rios de lava
+	for _ = 1, 6 do
+		local x2, z2 = pontoAnel(ilha, rng, 0.3, 0.85)
+		local p = noChao(x2, z2)
+		if p then
+			local l = bloco(pai, Vector3.new(rng:NextNumber(6, 10), 0.6, rng:NextNumber(20, 40)), CFrame.new(p + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, rng:NextNumber(0, 3), 0), Color3.fromRGB(255, 90, 20), M.Neon, "Lava")
+			l.CanCollide = false
+		end
+	end
+end
+
+function BIOMAS.Cidade(pai, ilha, rng)
+	-- grade de ruas e prédios
+	local c = ilha.centro
+	for gx = -4, 4 do
+		for gz = -4, 4 do
+			local px, pz = c.X + gx * 42, c.Z + gz * 42
+			local d = math.sqrt((gx * 42) ^ 2 + (gz * 42) ^ 2)
+			if d > 70 and d < ilha.raio * 0.85 then
+				local p = noChao(px, pz)
+				if p and rng:NextNumber() < 0.75 then Deco.predio(pai, p, rng) end
+			end
+		end
+	end
+	for i = -4, 4 do
+		for _, horizontal in ipairs({ true, false }) do
+			local off = i * 42 + 21
+			local cf = horizontal and CFrame.new(c.X, 6.5, c.Z + off) or CFrame.new(c.X + off, 6.5, c.Z)
+			local tam = horizontal and Vector3.new(ilha.raio * 1.6, 0.2, 2) or Vector3.new(2, 0.2, ilha.raio * 1.6)
+			local faixa = bloco(pai, tam, cf, Color3.fromRGB(255, 220, 60), M.Neon, "Faixa")
+			faixa.CanCollide = false
+			faixa.Transparency = 0.4
+		end
+	end
+	espalhar(pai, ilha, rng, 20, 0.3, 0.9, function(p2, pos) Deco.poste(p2, pos, Color3.fromRGB(0, 255, 230)) end)
+end
+
+function BIOMAS.Abismo(pai, ilha, rng)
+	-- buraco sem fundo (com água bem lá embaixo)
+	local x, z = pontoLivre(ilha, rng)
+	terrain:FillCylinder(CFrame.new(x, -5, z), 80, 40, M.Air)
+	terrain:FillCylinder(CFrame.new(x, -42, z), 6, 40, M.Water)
+	local brilho = cilindro(pai, 1, 38, CFrame.new(x, -36, z), Color3.fromRGB(150, 60, 255), M.Neon)
+	brilho.Transparency = 0.3
+	brilho.CanCollide = false
+	luz(brilho, Color3.fromRGB(150, 60, 255), 60, 5)
+	espalhar(pai, ilha, rng, 50, 0.28, 0.95, Deco.cristal)
+	espalhar(pai, ilha, rng, 25, 0.28, 0.95, Deco.pedra, Color3.fromRGB(50, 40, 60), M.Slate)
+	local nevoa = bloco(pai, Vector3.new(4, 4, 4), CFrame.new(ilha.centro + Vector3.new(0, 12, 0)), Color3.new(1, 1, 1))
+	nevoa.Transparency = 1
+	nevoa.CanCollide = false
+	particulas(nevoa, { Rate = 10, Lifetime = NumberRange.new(8, 12), Speed = NumberRange.new(3, 6), Size = NumberSequence.new(30, 45),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.7), NumberSequenceKeypoint.new(1, 1) }),
+		Color = ColorSequence.new(Color3.fromRGB(110, 60, 160)), SpreadAngle = Vector2.new(180, 180) })
+end
+
+---------------------------------------------------------------------
+-- GERAÇÃO DE UMA ILHA DE TERRENO
+---------------------------------------------------------------------
+local TOPO = 6 -- altura do platô central
+
+local function gerarIlha(ilha)
+	local rng = Random.new(1000 + ilha.indice * 77)
+	local c = ilha.centro
+	local R = ilha.raio
+	local matChao = Enum.Material[ilha.chao] or M.Grass
+	local matBeira = Enum.Material[ilha.beira] or M.Sand
+	local matMorro = Enum.Material[ilha.morro] or M.Rock
+	local pai = modelo(pasta, "Ilha_" .. ilha.id)
+
+	-- praia (bordas irregulares)
+	terrain:FillCylinder(CFrame.new(c.X, -16, c.Z), 36, R, matBeira)
+	for i = 1, 16 do
+		local a = i / 16 * math.pi * 2 + rng:NextNumber(-0.2, 0.2)
+		local r = R * rng:NextNumber(0.12, 0.22)
+		local d = R * rng:NextNumber(0.88, 1.02)
+		terrain:FillBall(Vector3.new(c.X + math.cos(a) * d, 2 - r * 0.92, c.Z + math.sin(a) * d), r, matBeira)
+	end
+	task.wait()
+	-- platô principal
+	terrain:FillCylinder(CFrame.new(c.X, TOPO - 20, c.Z), 40, R * 0.78, matChao)
+	-- morros
+	for _ = 1, 16 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local d = R * rng:NextNumber(0.5, 0.8)
+		local r = R * rng:NextNumber(0.1, 0.2)
+		local altura = rng:NextNumber(6, 28)
+		terrain:FillBall(Vector3.new(c.X + math.cos(a) * d, TOPO + altura - r, c.Z + math.sin(a) * d), r, rng:NextNumber() < 0.5 and matMorro or matChao)
+	end
+	-- garante a praça plana no meio
+	terrain:FillCylinder(CFrame.new(c.X, TOPO - 10, c.Z), 20, 55, matChao)
+	terrain:FillCylinder(CFrame.new(c.X, TOPO + 25, c.Z), 50, 55, M.Air)
+	task.wait()
+
+	praca(pai, ilha, TOPO)
+	local d = {}
+	d.porto = porto(pai, ilha)
+	d.arena = arena(pai, ilha, TOPO, rng)
+	d.treinadores = treinadores(pai, ilha, TOPO)
+	d.ovo = barracaOvo(pai, ilha, TOPO)
+	local bioma = BIOMAS[ilha.id]
+	if bioma then bioma(pai, ilha, rng, TOPO) end
+	Mapa.dados[ilha.id] = d
+end
+
+---------------------------------------------------------------------
+-- ILHA DO CÉU (feita de nuvens)
+---------------------------------------------------------------------
+local function gerarCeu(ilha)
+	local rng = Random.new(4242)
+	local c = ilha.centro
+	local pai = modelo(pasta, "Ilha_" .. ilha.id)
+	local topo = c.Y
+	-- plataforma central de nuvem
+	local base = cilindro(pastaChao, 6, ilha.raio * 0.55, CFrame.new(c + Vector3.new(0, -3, 0)), Color3.fromRGB(255, 255, 255), M.SmoothPlastic)
+	base.Name = "NuvemBase"
+	for i = 1, 26 do
+		local a = i / 26 * math.pi * 2
+		local d = ilha.raio * rng:NextNumber(0.45, 0.6)
+		local s = rng:NextNumber(18, 34)
+		bloco(pastaChao, Vector3.new(s, s * 0.45, s), CFrame.new(c + Vector3.new(math.cos(a) * d, -s * 0.2, math.sin(a) * d)) * CFrame.Angles(0, a, 0), Color3.fromRGB(250, 250, 255), M.SmoothPlastic, "Nuvem")
+	end
+	-- ilhotas flutuantes ao redor ligadas por pontes de arco-íris
+	local cores = { Color3.fromRGB(255, 80, 80), Color3.fromRGB(255, 170, 40), Color3.fromRGB(255, 240, 60), Color3.fromRGB(80, 220, 90), Color3.fromRGB(60, 160, 255), Color3.fromRGB(170, 90, 255) }
+	for i = 1, 5 do
+		local a = i / 5 * math.pi * 2 + 0.3
+		local alvo = c + Vector3.new(math.cos(a) * ilha.raio * 0.95, rng:NextNumber(-10, 25), math.sin(a) * ilha.raio * 0.95)
+		cilindro(pastaChao, 4, 22, CFrame.new(alvo - Vector3.new(0, 2, 0)), Color3.fromRGB(255, 255, 255)).Name = "NuvemIlhota"
+		Deco.nuvem(pai, alvo - Vector3.new(0, 8, 0), rng, false)
+		Deco.cristal(pai, alvo + Vector3.new(6, 0, 0), rng, Color3.fromRGB(255, 200, 255))
+		local inicio = c + Vector3.new(math.cos(a) * ilha.raio * 0.5, 0, math.sin(a) * ilha.raio * 0.5)
+		local fim = alvo
+		local dist = (fim - inicio).Magnitude
+		for k, cor in ipairs(cores) do
+			local p = bloco(pastaChao, Vector3.new(1.5, 0.6, dist), CFrame.lookAt((inicio + fim) / 2, fim) * CFrame.new((k - 3.5) * 1.5, 0, 0), cor, M.Neon, "ArcoIris")
+			p.Transparency = 0.1
+		end
+	end
+	for _ = 1, 25 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local d = rng:NextNumber(ilha.raio, ilha.raio * 2.2)
+		Deco.nuvem(pai, c + Vector3.new(math.cos(a) * d, rng:NextNumber(-60, 30), math.sin(a) * d), rng, false)
+	end
+	-- templo de ouro
+	local t = modelo(pai, "Templo")
+	for _, o in ipairs({ { -12, -12 }, { 12, -12 }, { -12, 12 }, { 12, 12 } }) do
+		bloco(t, Vector3.new(3, 16, 3), CFrame.new(c + Vector3.new(o[1] + 50, 8, o[2])), CORES.branco, M.Marble)
+	end
+	bloco(t, Vector3.new(30, 2, 30), CFrame.new(c + Vector3.new(50, 17, 0)), CORES.ouro, M.Neon)
+	-- lançador de volta
+	local volta = cilindro(pai, 1, 6, CFrame.new(c + Vector3.new(-40, 0.6, 0)), Color3.fromRGB(80, 200, 255), M.Neon)
+	volta.Name = "LancadorVolta"
+	CollectionService:AddTag(volta, "Lancador")
+	volta:SetAttribute("Destino", "Prado")
+	placa(volta, "⬇️ Voltar ao Prado", Color3.new(1, 1, 1), UDim2.fromOffset(240, 40), Vector3.new(0, 4, 0), 100)
+
+	praca(pai, ilha, topo)
+	local d = {}
+	d.arena = arena(pai, ilha, topo, rng)
+	d.treinadores = treinadores(pai, ilha, topo)
+	d.ovo = barracaOvo(pai, ilha, topo)
+	Mapa.dados[ilha.id] = d
+end
+
+---------------------------------------------------------------------
+-- EXTRAS DO PRADO (ilha inicial)
+---------------------------------------------------------------------
+local function extrasPrado()
+	local ilha = Ilhas.porId.Prado
+	local c = Vector3.new(ilha.centro.X, TOPO, ilha.centro.Z)
+	local pai = pasta:FindFirstChild("Ilha_Prado")
+	-- spawn
+	local sp = Instance.new("SpawnLocation")
+	sp.Size = Vector3.new(12, 1, 12)
+	sp.CFrame = CFrame.new(c + Vector3.new(0, 0.9, 22))
+	sp.Anchored = true
+	sp.Neutral = true
+	sp.Duration = 0
+	sp.Color = Color3.fromRGB(255, 220, 90)
+	sp.Material = M.Neon
+	sp.Transparency = 0.3
+	sp.Parent = pai
+	local decal = sp:FindFirstChildOfClass("Decal")
+	if decal then decal:Destroy() end
+	-- barracas: loja, passes, renascer
+	local function barraca(ang, nome, cor, acao, texto)
+		local a = math.rad(ang)
+		local pos = c + Vector3.new(math.cos(a) * 36, 0.8, math.sin(a) * 36)
+		local cf = CFrame.lookAt(pos, Vector3.new(c.X, pos.Y, c.Z))
+		local m = modelo(pai, nome)
+		bloco(m, Vector3.new(12, 4, 6), cf * CFrame.new(0, 2, 0), CORES.madeira, M.WoodPlanks, "Balcao")
+		for _, x in ipairs({ -5.5, 5.5 }) do
+			bloco(m, Vector3.new(1, 10, 1), cf * CFrame.new(x, 5, 2.5), CORES.madeiraEscura, M.Wood)
+		end
+		for i = -3, 2 do
+			bloco(m, Vector3.new(2, 0.6, 8), cf * CFrame.new(i * 2 + 1, 10.2, 0) * CFrame.Angles(0.2, 0, 0), i % 2 == 0 and cor or CORES.branco, M.Fabric, "Toldo")
+		end
+		local vendedor, torso = Mapa.npc(m, cf * CFrame.new(0, 0, 4.5) * CFrame.Angles(0, math.pi, 0), nome, cor, Color3.fromRGB(50, 30, 20), "palha")
+		local pp = prompt(m.Balcao, acao, nome, texto)
+		pp.MaxActivationDistance = 12
+		return m
+	end
+	barraca(90, "Loja do Seu Clique", Color3.fromRGB(80, 170, 255), "Loja", "Abrir loja")
+	barraca(160, "Barraca VIP", Color3.fromRGB(255, 200, 40), "Passes", "Ver passes")
+	barraca(20, "Altar do Renascer", Color3.fromRGB(200, 80, 255), "Renascer", "Renascer")
+	-- lançador para o Céu
+	local a = math.rad(280)
+	local pos = c + Vector3.new(math.cos(a) * 85, 0, math.sin(a) * 85)
+	local p = noChao(pos.X, pos.Z) or pos
+	local plataforma = cilindro(pastaChao, 2, 12, CFrame.new(p + Vector3.new(0, 1, 0)), CORES.pedraEscura, M.Slate)
+	local pad = cilindro(pai, 0.6, 8, CFrame.new(p + Vector3.new(0, 2.2, 0)), Color3.fromRGB(80, 220, 255), M.Neon)
+	pad.Name = "LancadorCeu"
+	pad.CanCollide = false
+	CollectionService:AddTag(pad, "Lancador")
+	pad:SetAttribute("Destino", "Ceu")
+	luz(pad, pad.Color, 30, 3)
+	particulas(pad, { Rate = 30, Lifetime = NumberRange.new(1, 1.5), Speed = NumberRange.new(20, 30), Size = NumberSequence.new(1, 0), EmissionDirection = Enum.NormalId.Right,
+		Color = ColorSequence.new(Color3.fromRGB(150, 240, 255)), LightEmission = 1, SpreadAngle = Vector2.new(8, 8) })
+	placa(pad, "🚀 LANÇADOR PARA O CÉU (Nv. 80 recomendado)", Color3.fromRGB(200, 250, 255), UDim2.fromOffset(420, 46), Vector3.new(0, 7, 0), 160)
+	plataforma.Name = "BaseLancador"
+end
+
+---------------------------------------------------------------------
+-- ANIMAÇÕES SIMPLES DO MAPA (gira/flutua)
+---------------------------------------------------------------------
+local function animarMapa()
+	local RunService = game:GetService("RunService")
+	local bases = {}
+	RunService.Heartbeat:Connect(function()
+		local t = os.clock()
+		for _, p in ipairs(CollectionService:GetTagged("Girar")) do
+			if not bases[p] then bases[p] = p.CFrame end
+			p.CFrame = bases[p] * CFrame.Angles(0, t * 1.2 % (math.pi * 2), 0)
+		end
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(1 / 15)
+			local t = os.clock()
+			for _, p in ipairs(CollectionService:GetTagged("Flutuar")) do
+				if not bases[p] then bases[p] = p.CFrame end
+				p.CFrame = bases[p] * CFrame.new(0, math.sin(t * 2) * 0.6, 0) * CFrame.Angles(0, math.sin(t) * 0.3, 0)
+			end
+		end
+	end)
+end
+
+---------------------------------------------------------------------
+function Mapa.gerar()
+	local t0 = os.clock()
+	local antigo = workspace:FindFirstChild("Mapa")
+	if antigo then antigo:Destroy() end
+	pasta = Instance.new("Folder")
+	pasta.Name = "Mapa"
+	pasta.Parent = workspace
+	pastaChao = Instance.new("Folder")
+	pastaChao.Name = "Chao"
+	pastaChao.Parent = pasta
+	raycastParams.FilterDescendantsInstances = { terrain, pastaChao }
+	-- remove a Baseplate padrão se existir
+	local bp = workspace:FindFirstChild("Baseplate")
+	if bp then bp:Destroy() end
+	for _, o in ipairs(workspace:GetChildren()) do
+		if o:IsA("SpawnLocation") then o:Destroy() end
+	end
+
+	iluminacao()
+	oceano()
+	for _, ilha in ipairs(Ilhas.lista) do
+		local ok, err = pcall(function()
+			if ilha.flutuante then gerarCeu(ilha) else gerarIlha(ilha) end
+		end)
+		if not ok then warn("[Mapa] erro na ilha " .. ilha.id .. ": " .. tostring(err)) end
+		task.wait()
+	end
+	local ok, err = pcall(extrasPrado)
+	if not ok then warn("[Mapa] extras do Prado: " .. tostring(err)) end
+	animarMapa()
+	Mapa.pronto = true
+	Mapa.aoFicarPronto:Fire()
+	print(("[Mapa] gerado em %.1fs"):format(os.clock() - t0))
+end
+
+function Mapa.esperarPronto()
+	if not Mapa.pronto then Mapa.aoFicarPronto.Event:Wait() end
+end
+
+-- ponto aleatório no chão de uma ilha (para monstros e baús)
+function Mapa.pontoAleatorio(ilha, rMin, rMax)
+	local rng = Random.new()
+	for _ = 1, 12 do
+		local x, z = pontoAnel(ilha, rng, rMin or 0.3, rMax or 0.85)
+		local inicio = ilha.flutuante and (ilha.centro.Y + 60) or 300
+		local y, mat = Mapa.chao(x, z, inicio)
+		if y and mat ~= M.Water and y > (ilha.flutuante and ilha.centro.Y - 30 or 1.5) then
+			return Vector3.new(x, y, z)
+		end
+	end
+	return nil
+end
+
+return Mapa
