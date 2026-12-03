@@ -21,6 +21,7 @@ function Economia.multMoedas(player)
 	if not p then return 1 end
 	local m = 1 + p.renascimentos * Config.RENASCER_BONUS
 	if Economia.temPasse(player, "VIP") then m *= 1.5 end
+	if Economia.temPasse(player, "Apoiador") then m *= 1.2 end
 	if Economia.boostAtivo(player, "Moedas2x") then m *= 2 end
 	return m
 end
@@ -28,6 +29,7 @@ end
 function Economia.multGemas(player)
 	local m = 1
 	if Economia.temPasse(player, "VIP") then m += 0.25 end
+	if Economia.temPasse(player, "Apoiador") then m += 0.1 end
 	return m
 end
 

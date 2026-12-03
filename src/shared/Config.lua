@@ -144,8 +144,8 @@ Config.DIARIO = { -- recompensa por dia seguido (repete o último)
 ---------------------------------------------------------------------
 -- BARCO
 ---------------------------------------------------------------------
-Config.BARCO_VELOCIDADE = 70
-Config.BARCO_VELOCIDADE_VIP = 110
+Config.BARCO_VELOCIDADE = 90
+Config.BARCO_VELOCIDADE_VIP = 135
 
 ---------------------------------------------------------------------
 -- GAME PASSES  ▶ troque id = 0 pelo id do passe (Creator Hub > seu jogo > Monetização > Passes)
@@ -158,6 +158,7 @@ Config.PASSES = {
 	{ chave = "CapturaFacil", id = 0, nome = "Captura Fácil",   icone = "🎯", preco = 179, desc = "Alvos maiores e mais tempo na captura" },
 	{ chave = "SorteDupla",   id = 0, nome = "Sorte Dupla",     icone = "🍀", preco = 229, desc = "2x chance de brilhante e raros nos ovos" },
 	{ chave = "AsaDelta",     id = 0, nome = "Asa Delta Arco-íris", icone = "🪂", preco = 129, desc = "Ganha a asa delta na hora, colorida e 40% mais rápida" },
+	{ chave = "Apoiador",     id = 0, nome = "Apoie os Criadores", icone = "💖", preco = 49, desc = "Ajuda quem faz o jogo! Tag 💖 Apoiador, +20% moedas e +10% gemas" },
 	{ chave = "Velocidade",   id = 0, nome = "Tênis Turbo",     icone = "👟", preco = 99,  desc = "Corre 35% mais rápido e pula mais alto" },
 }
 

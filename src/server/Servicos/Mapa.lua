@@ -573,7 +573,7 @@ local function pontoLivre(ilha, rng)
 	return ilha.centro.X + math.cos(a) * d, ilha.centro.Z + math.sin(a) * d
 end
 
-local DENSIDADE = 1.9 -- ilhas maiores => mais decoração
+local DENSIDADE = 2.8 -- ilhas maiores => mais decoração
 
 local function espalhar(pai, ilha, rng, quantidade, rMin, rMax, func, ...)
 	local n = 0
@@ -747,8 +747,8 @@ end
 function BIOMAS.Cidade(pai, ilha, rng)
 	-- grade de ruas e prédios
 	local c = ilha.centro
-	for gx = -7, 7 do
-		for gz = -7, 7 do
+	for gx = -9, 9 do
+		for gz = -9, 9 do
 			local px, pz = c.X + gx * 42, c.Z + gz * 42
 			local d = math.sqrt((gx * 42) ^ 2 + (gz * 42) ^ 2)
 			if d > 70 and d < ilha.raio * 0.85 then
@@ -757,7 +757,7 @@ function BIOMAS.Cidade(pai, ilha, rng)
 			end
 		end
 	end
-	for i = -7, 6 do
+	for i = -9, 8 do
 		for _, horizontal in ipairs({ true, false }) do
 			local off = i * 42 + 21
 			local cf = horizontal and CFrame.new(c.X, 6.5, c.Z + off) or CFrame.new(c.X + off, 6.5, c.Z)
@@ -924,7 +924,7 @@ local function gerarIlha(ilha)
 	-- platô principal
 	terrain:FillCylinder(CFrame.new(c.X, TOPO - 20, c.Z), 40, R * 0.78, matChao)
 	-- morros
-	for _ = 1, 28 do
+	for _ = 1, 40 do
 		local a = rng:NextNumber(0, math.pi * 2)
 		local d = R * rng:NextNumber(0.5, 0.8)
 		local r = R * rng:NextNumber(0.1, 0.2)

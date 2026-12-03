@@ -95,6 +95,7 @@ Passes que já existem no código:
 | `CapturaFacil` | Alvos maiores e mais tempo na captura |
 | `SorteDupla` | 2x chance de brilhante e de raros nos ovos |
 | `AsaDelta` | Ganha a asa delta na hora, colorida e 40% mais rápida |
+| `Apoiador` | Apoie os Criadores: tag 💖 Apoiador, +20% moedas e +10% gemas (o "obrigado" para quem ajuda o jogo) |
 | `Velocidade` | Tênis Turbo: corre 35% mais rápido e pula mais alto |
 
 ### Criar um produto (gemas, boost)
@@ -141,7 +142,7 @@ Só funcionam para o **dono do jogo** (e para quem você colocar em `Config.ADMI
 | `/dar <jogador> moedas <qtd>` | Dá moedas |
 | `/dar <jogador> gemas <qtd>` | Dá gemas |
 | `/dar <jogador> monstro <nome> [nível] [brilhante]` | Dá um monstro (ex.: `/dar eu monstro torradinho 30 brilhante`) |
-| `/dar <jogador> passe <nome ou todos>` | Dá um game pass de presente (fica salvo). Nomes: VIP, Cliques2x, AutoClique, EquipeExtra, CapturaFacil, SorteDupla, AsaDelta, Velocidade |
+| `/dar <jogador> passe <nome ou todos>` | Dá um game pass de presente (fica salvo). Nomes: VIP, Cliques2x, AutoClique, EquipeExtra, CapturaFacil, SorteDupla, AsaDelta, Apoiador, Velocidade |
 | `/dar <jogador> asa` | Dá a asa delta |
 | `/dar <jogador> boost <minutos>` | Dá 2x moedas por X minutos |
 | `/tirar <jogador> moedas\|gemas <qtd>` | Tira moedas ou gemas |

@@ -204,7 +204,7 @@ function comandos.dar(admin, args)
 					lista = Config.PASSES
 				else
 					local passe = acharPasse(nome)
-					if not passe then return responder(admin, "Passe não encontrado. Nomes: VIP, Cliques2x, AutoClique, EquipeExtra, CapturaFacil, SorteDupla, AsaDelta, Velocidade", "erro") end
+					if not passe then return responder(admin, "Passe não encontrado. Nomes: VIP, Cliques2x, AutoClique, EquipeExtra, CapturaFacil, SorteDupla, AsaDelta, Apoiador, Velocidade", "erro") end
 					lista = { passe }
 				end
 				for _, passe in ipairs(lista) do

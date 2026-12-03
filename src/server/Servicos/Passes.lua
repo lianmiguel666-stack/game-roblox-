@@ -14,28 +14,35 @@ local Passes = {}
 local function aplicarPasse(player, chave)
 	if player:GetAttribute("Passe_" .. chave) then return end
 	player:SetAttribute("Passe_" .. chave, true)
-	if chave == "VIP" then
+	if chave == "VIP" or chave == "Apoiador" then
 		local char = player.Character
-		if char then Passes.tagVIP(char) end
+		if char then Passes.tagVIP(char, player) end
 	end
 end
 
-function Passes.tagVIP(char)
+-- etiqueta em cima da cabeça: 👑 VIP e/ou 💖 Apoiador
+function Passes.tagVIP(char, player)
 	local cabeca = char:FindFirstChild("Head")
-	if not cabeca or cabeca:FindFirstChild("TagVIP") then return end
+	if not cabeca then return end
+	local antiga = cabeca:FindFirstChild("TagVIP")
+	if antiga then antiga:Destroy() end
+	player = player or game:GetService("Players"):GetPlayerFromCharacter(char)
+	local vip = player and player:GetAttribute("Passe_VIP")
+	local apoiador = player and player:GetAttribute("Passe_Apoiador")
+	if not vip and not apoiador then return end
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "TagVIP"
-	bb.Size = UDim2.fromOffset(90, 26)
+	bb.Size = UDim2.fromOffset((vip and apoiador) and 190 or 110, 26)
 	bb.StudsOffset = Vector3.new(0, 2.6, 0)
 	bb.AlwaysOnTop = false
 	bb.MaxDistance = 80
 	local l = Instance.new("TextLabel")
 	l.Size = UDim2.fromScale(1, 1)
 	l.BackgroundTransparency = 1
-	l.Text = "👑 VIP"
+	l.Text = (vip and "👑 VIP" or "") .. ((vip and apoiador) and "  " or "") .. (apoiador and "💖 Apoiador" or "")
 	l.Font = Enum.Font.FredokaOne
 	l.TextScaled = true
-	l.TextColor3 = Color3.fromRGB(255, 215, 60)
+	l.TextColor3 = vip and Color3.fromRGB(255, 215, 60) or Color3.fromRGB(255, 130, 200)
 	l.TextStrokeTransparency = 0
 	l.Parent = bb
 	bb.Parent = cabeca
@@ -80,9 +87,9 @@ function Passes.iniciar()
 	Players.PlayerAdded:Connect(function(player)
 		task.spawn(verificarPasses, player)
 		player.CharacterAdded:Connect(function(char)
-			if player:GetAttribute("Passe_VIP") then
+			if player:GetAttribute("Passe_VIP") or player:GetAttribute("Passe_Apoiador") then
 				char:WaitForChild("Head", 10)
-				Passes.tagVIP(char)
+				Passes.tagVIP(char, player)
 			end
 		end)
 	end)

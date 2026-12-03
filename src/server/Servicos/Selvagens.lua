@@ -9,7 +9,7 @@ local Monstros = require(Shared.MonstrosAdapter)
 local Mapa = require(script.Parent.Mapa)
 
 local Selvagens = {}
-local MAX_POR_ILHA = 10
+local MAX_POR_ILHA = 12
 local VIDA_MAXIMA = 240 -- segundos até sumir sozinho
 local pasta
 local porIlha = {}
