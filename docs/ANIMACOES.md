@@ -152,3 +152,43 @@ Para usar só no cliente (sem servidor): `MonsterAnimator.new(modelo):Attack("gi
 - No máximo 450 partículas vivas ao mesmo tempo.
 - Com StreamingEnabled, use `ModelStreamingMode = Atomic` nos monstros para as juntas
   chegarem junto com a Raiz.
+
+## Mundo (automático)
+
+O script `src/client/Animations/WorldAnimations.client.lua` liga o `WorldAnimator` quando o
+mapa fica pronto (atributo `MapaPronto` do Workspace). Tudo roda só no cliente:
+
+- **Árvores**: os modelos do mapa `Arvore`, `Bananeira`, `BananeiraGigante`, `Palmeira`,
+  `Pinheiro` e `Cogumelo` balançam com o vento. O tronco mexe pouco e a copa mais, com
+  rajadas. Só as árvores a menos de 280 studs da câmera são animadas. Para balançar
+  qualquer outro modelo, use a tag `Balancar`.
+- **Nuvens**: os modelos `Nuvem` que não dá para pisar andam com o vento e dão a volta no
+  mapa. As nuvens de chão do Céu ficam paradas. Para fazer outro modelo andar como nuvem,
+  use a tag `NuvemMovel`. O vento global (`Workspace.GlobalWind`) também move as nuvens
+  dinâmicas do Terrain.
+- **Ondas**: cristas de espuma quadradinhas nascem no mar e correm até a praia das ilhas
+  perto da câmera (usando `Ilhas.lista`), e estouram em espuma na beira. No mar aberto,
+  perto da câmera, aparecem espuminhas. As ondas da água do Terrain também ficam um pouco
+  maiores.
+
+Os ajustes (distâncias, velocidade das nuvens, intervalo das ondas, direção do vento)
+ficam em `WorldAnimator.Settings`.
+
+## Asa delta
+
+A mecânica e o modelo são da thread principal. Para animar:
+
+```lua
+CharacterFx.startGlide(character, modeloAsaDelta) -- ao abrir
+CharacterFx.stopGlide(character)                  -- ao fechar ou pousar
+```
+
+- O corpo deita, os braços sobem segurando a barra e as pernas esticam para trás. O
+  personagem inclina forte nas curvas e mergulha mais quando cai rápido.
+- Aparecem rastros nas pontas das asas (Attachments `PontaE`/`PontaD` no modelo; sem eles,
+  os rastros saem das laterais do corpo) e linhas de vento passando, e o FOV aumenta com a
+  velocidade.
+- Solde o modelo da asa com WeldConstraint no `UpperTorso` (R15) ou no `Torso` (R6) para ele
+  inclinar junto com o corpo.
+- Para os **outros jogadores** também verem, o servidor pode marcar o atributo
+  `Planando = true` no personagem. Se a asa se chamar `AsaDelta`, ela é achada sozinha.

@@ -130,6 +130,19 @@ function CharacterAnimator.new(character, isLocal)
 		self:_bindInput()
 	end
 
+	-- Asa delta vista pelos outros jogadores: o servidor marca o atributo "Planando" no personagem
+	local function syncGlide()
+		if character:GetAttribute("Planando") then
+			self:StartGlide(character:FindFirstChild("AsaDelta", true))
+		else
+			self:StopGlide()
+		end
+	end
+	table.insert(self.conns, character:GetAttributeChangedSignal("Planando"):Connect(syncGlide))
+	if character:GetAttribute("Planando") then
+		task.defer(syncGlide)
+	end
+
 	WaterDetector.init()
 	registry[character] = self
 	ensureLoop()
@@ -366,6 +379,202 @@ function CharacterAnimator:PlayDash(direction)
 			task.wait(0.05)
 		end
 	end)
+end
+
+--------------------------------------------------------------------------
+-- Asa delta (a mecânica e o modelo são da thread principal)
+--------------------------------------------------------------------------
+function CharacterAnimator:_limbJoints()
+	if self.limbs then
+		return self.limbs
+	end
+	local c = self.character
+	local function motor(partName, jointName)
+		local part = c:FindFirstChild(partName)
+		local m = part and part:FindFirstChild(jointName)
+		if m and m:IsA("Motor6D") then
+			return { motor = m, c0 = m.C0 }
+		end
+		return nil
+	end
+	local limbs = {}
+	if self.isR15 then
+		-- R15: girar em X para frente/cima
+		limbs.armL = motor("LeftUpperArm", "LeftShoulder")
+		limbs.armR = motor("RightUpperArm", "RightShoulder")
+		limbs.legL = motor("LeftUpperLeg", "LeftHip")
+		limbs.legR = motor("RightUpperLeg", "RightHip")
+		limbs.poses = {
+			armL = CFrame.Angles(2.75, 0, -0.25),
+			armR = CFrame.Angles(2.75, 0, 0.25),
+			legL = CFrame.Angles(-0.2, 0, -0.08),
+			legR = CFrame.Angles(-0.2, 0, 0.08),
+		}
+	else
+		-- R6: as juntas giram em Z
+		limbs.armL = motor("Torso", "Left Shoulder")
+		limbs.armR = motor("Torso", "Right Shoulder")
+		limbs.legL = motor("Torso", "Left Hip")
+		limbs.legR = motor("Torso", "Right Hip")
+		limbs.poses = {
+			armL = CFrame.Angles(0, 0, -2.75),
+			armR = CFrame.Angles(0, 0, 2.75),
+			legL = CFrame.Angles(0, 0, 0.2),
+			legR = CFrame.Angles(0, 0, -0.2),
+		}
+	end
+	self.limbs = limbs
+	return limbs
+end
+
+function CharacterAnimator:_gliderTrail(att)
+	local a1 = Instance.new("Attachment")
+	a1.Name = "AnimGlideTrail"
+	a1.Position = att.Position + Vector3.new(0, 0.25, 0)
+	a1.Parent = att.Parent
+	local tr = Instance.new("Trail")
+	tr.Attachment0 = att
+	tr.Attachment1 = a1
+	tr.Lifetime = 0.6
+	tr.MinLength = 0.05
+	tr.LightEmission = 0.8
+	tr.FaceCamera = true
+	tr.Color = ColorSequence.new(Color3.new(1, 1, 1))
+	tr.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
+	tr.WidthScale = NumberSequence.new(1, 0.2)
+	tr.Parent = att.Parent
+	table.insert(self.gliding.temp, a1)
+	table.insert(self.gliding.temp, tr)
+end
+
+function CharacterAnimator:StartGlide(gliderModel)
+	if self.gliding then
+		return
+	end
+	self:_stopSprint()
+	self.gliding = { model = gliderModel, temp = {}, windTimer = 0 }
+	self.glideWeight = self.glideWeight or 0
+	-- rastros nas pontas das asas (Attachments "PontaE"/"PontaD"), ou nas laterais do corpo
+	local tips = {}
+	if typeof(gliderModel) == "Instance" then
+		for _, d in ipairs(gliderModel:GetDescendants()) do
+			if d:IsA("Attachment") and (d.Name == "PontaE" or d.Name == "PontaD") then
+				table.insert(tips, d)
+			end
+		end
+	end
+	if #tips == 0 then
+		for _, x in ipairs({ -4, 4 }) do
+			local a = Instance.new("Attachment")
+			a.Name = "AnimGlideTip"
+			a.Position = Vector3.new(x, 1.5, 0)
+			a.Parent = self.hrp
+			table.insert(self.gliding.temp, a)
+			table.insert(tips, a)
+		end
+	end
+	for _, a in ipairs(tips) do
+		self:_gliderTrail(a)
+	end
+	if self:_effectsAllowed() then
+		local pos = self.hrp.Position
+		Effects.ring(
+			CFrame.new(pos + Vector3.new(0, 1, 0)),
+			{ color = Color3.new(1, 1, 1), from = 2, to = 12, life = 0.4, thickness = 0.15 }
+		)
+		Effects.burst(pos + Vector3.new(0, 2, 0), {
+			count = 10,
+			color = { Color3.new(1, 1, 1), Color3.fromRGB(190, 230, 255) },
+			speed = 14,
+			up = 0.4,
+			size = 0.4,
+			life = 0.5,
+			gravity = 5,
+		})
+	end
+	local cam = Workspace.CurrentCamera
+	if self.isLocal and cam then
+		self.baseFov = self.baseFov or cam.FieldOfView
+	end
+end
+
+function CharacterAnimator:StopGlide()
+	local g = self.gliding
+	if not g then
+		return
+	end
+	self.gliding = nil
+	for _, inst in ipairs(g.temp) do
+		inst:Destroy()
+	end
+	local cam = Workspace.CurrentCamera
+	if self.isLocal and cam and self.baseFov then
+		TweenService:Create(cam, TweenInfo.new(0.5, Enum.EasingStyle.Quad), { FieldOfView = self.baseFov }):Play()
+	end
+	if self:_effectsAllowed() and not self.destroyed then
+		Effects.burst(
+			self.hrp.Position + Vector3.new(0, 2, 0),
+			{ count = 6, color = Color3.new(1, 1, 1), speed = 8, size = 0.35, life = 0.4, gravity = 5 }
+		)
+	end
+end
+
+function CharacterAnimator:_updateGlide(dt, vel)
+	local target = self.gliding and 1 or 0
+	local w = self.glideWeight or 0
+	if w == 0 and target == 0 then
+		return
+	end
+	w += (target - w) * math.min(1, dt * 8)
+	if math.abs(w - target) < 0.01 then
+		w = target
+	end
+	self.glideWeight = w
+
+	-- braços erguidos segurando a barra, pernas esticadas para trás
+	local limbs = self:_limbJoints()
+	for _, key in ipairs({ "armL", "armR", "legL", "legR" }) do
+		local j = limbs[key]
+		if j and j.motor.Parent then
+			if j.last and not Util.cfEqual(j.motor.C0, j.last) then
+				j.c0 = j.motor.C0
+			end
+			local new = j.c0 * CFrame.identity:Lerp(limbs.poses[key], w)
+			j.motor.C0 = new
+			j.last = new
+		end
+	end
+
+	local g = self.gliding
+	if not g then
+		return
+	end
+	local speed = vel.Magnitude
+	-- FOV aumenta com a velocidade (só jogador local)
+	local cam = Workspace.CurrentCamera
+	if self.isLocal and cam and self.baseFov then
+		local want = self.baseFov + math.clamp((speed - 20) / 3, 0, 16)
+		cam.FieldOfView += (want - cam.FieldOfView) * math.min(1, dt * 3)
+	end
+	-- linhas de vento passando
+	if self.isLocal and speed > 15 then
+		g.windTimer -= dt
+		if g.windTimer <= 0 then
+			g.windTimer = math.clamp(0.12 - speed / 800, 0.03, 0.12)
+			local dir = vel.Unit
+			local r = Random.new()
+			local pos = self.hrp.Position
+				+ dir * r:NextNumber(6, 14)
+				+ Vector3.new(r:NextNumber(-6, 6), r:NextNumber(-3, 5), r:NextNumber(-6, 6))
+			local len = math.clamp(speed / 6, 2, 8)
+			local p = Effects.newPart(Vector3.new(0.08, 0.08, len), Color3.new(1, 1, 1))
+			p.Transparency = 0.5
+			p.CFrame = CFrame.lookAt(pos, pos + dir)
+			p.Parent = Effects.getFolder()
+			Effects.tween(p, 0.35, { Transparency = 1, CFrame = p.CFrame - dir * len * 1.5 }, Enum.EasingStyle.Linear)
+			game:GetService("Debris"):AddItem(p, 0.4)
+		end
+	end
 end
 
 function CharacterAnimator:PlayLanding(intensity)
@@ -666,7 +875,11 @@ function CharacterAnimator:_update(dt)
 	local fwd, side = -lv.Z, lv.X
 	local speedK = math.clamp(hSpeed / 16, 0, 1.8)
 	local pitchT, rollT = 0, 0
-	if inSwim then
+	if self.gliding then
+		-- deitado na asa delta: mergulha mais quando cai rápido, inclina forte nas curvas
+		pitchT = -1.25 + math.clamp(vel.Y / 80, -0.35, 0.25)
+		rollT = math.clamp(dyaw * 0.35, -0.75, 0.75)
+	elseif inSwim then
 		pitchT, rollT = 0, math.clamp(dyaw * 0.05, -0.2, 0.2)
 	elseif grounded then
 		pitchT = -math.clamp(fwd / 16, -0.6, 1.8) * C.LeanForward
@@ -727,6 +940,9 @@ function CharacterAnimator:_update(dt)
 		self.trail.Enabled = wantTrail
 	end
 
+	-- Asa delta: braços, pernas, rastros, vento e FOV
+	self:_updateGlide(dt, vel)
+
 	-- Aplica no RootJoint (C0 pré-multiplicado = no espaço do HumanoidRootPart)
 	local joint = self.rootJoint
 	if self.lastC0 and not Util.cfEqual(joint.C0, self.lastC0) then
@@ -754,6 +970,8 @@ function CharacterAnimator:Destroy()
 	end
 	self:_stopSprint()
 	self:_stopSwim()
+	self:StopGlide()
+	self:_updateGlide(1, Vector3.zero) -- devolve braços e pernas
 	if self.rootJoint and self.rootJoint.Parent and self.rootC0 then
 		self.rootJoint.C0 = self.rootC0
 	end

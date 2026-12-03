@@ -6,6 +6,8 @@
 --   CharacterFx.playDoubleJump(character)
 --   CharacterFx.playDash(character, direcaoOpcional)   -- Vector3 no mundo
 --   CharacterFx.playLanding(character, intensidade)    -- 1 = normal, 2+ = forte
+--   CharacterFx.startGlide(character, modeloAsaDelta)  -- abriu a asa delta
+--   CharacterFx.stopGlide(character)                   -- fechou / pousou
 
 local CharacterAnimator = require(script.Parent.CharacterAnimator)
 local Players = game:GetService("Players")
@@ -42,6 +44,20 @@ function CharacterFx.playLanding(character, intensity)
 	local anim = getAnimator(character)
 	if anim then
 		anim:PlayLanding(intensity)
+	end
+end
+
+function CharacterFx.startGlide(character, gliderModel)
+	local anim = getAnimator(character)
+	if anim then
+		anim:StartGlide(gliderModel)
+	end
+end
+
+function CharacterFx.stopGlide(character)
+	local anim = CharacterAnimator.get(character)
+	if anim then
+		anim:StopGlide()
 	end
 end
 
