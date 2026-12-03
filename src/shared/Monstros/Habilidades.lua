@@ -216,6 +216,25 @@ local L = {
 	Verdade = { "Verdade Dolorosa", "Normal", 2, "grito", "debuffDefesa" },
 	XoteSupremo = { "Xote Supremo", "Agua", 4, "danca", "atordoar" },
 	Zumbido = { "Zumbido", "Sombra", 2, "grito", "lentidao" },
+	-- leva 2
+	Cavar = { "Cavar", "Terra", 3, "pulo_esmagador", "esquiva" },
+	Cocorico = { "Cocoricó", "Normal", 2, "grito", "atordoar" },
+	AlarmeInfinito = { "Alarme Infinito", "Eletrico", 4, "grito", "atordoar" },
+	RoubarBatata = { "Roubar Batata", "Normal", 2, "investida", "roubarVida" },
+	Quack = { "Quack Sônico", "Agua", 1, "grito" },
+	Strike = { "Strike", "Terra", 2, "investida", "atordoar" },
+	Grudar = { "Grudar", "Fogo", 2, "soco", "lentidao" },
+	SinalAmarelo = { "Sinal Amarelo", "Eletrico", 2, "rajada", "lentidao" },
+	Estouro = { "Estouro", "Normal", 3, "pulo_esmagador", "atordoar" },
+	Queijada = { "Queijada", "Terra", 1, "rajada" },
+	GravidadeZero = { "Gravidade Zero", "Sombra", 2, "giro", "esquiva" },
+	ChuvaDeMeteoros = { "Chuva de Meteoros", "Fogo", 4, "rajada", "queimar" },
+	ContagemRegressiva = { "Contagem Regressiva", "Fogo", 3, "cura", "buffAtaque" },
+	Supernova = { "Supernova", "Fogo", 4, "grito", "queimar" },
+	Abducao = { "Abdução", "Eletrico", 3, "rajada", "atordoar" },
+	RaioLunar = { "Raio Lunar", "Eletrico", 1, "rajada" },
+	PedidoDeDesejo = { "Pedido de Desejo", "Normal", 3, "cura", "curar" },
+	BuracoNegro = { "Buraco Negro", "Sombra", 4, "giro", "roubarVida" },
 }
 
 ---------------------------------------------------------------------

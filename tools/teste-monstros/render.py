@@ -92,3 +92,9 @@ if __name__ == '__main__':
     sheet([(i + '_3', i + ' (est.3)') for i in ids[:metade]], 6, os.path.join(pasta, 'estagio3-a.png'), 260)
     sheet([(i + '_3', i + ' (est.3)') for i in ids[metade:]], 6, os.path.join(pasta, 'estagio3-b.png'), 260)
     sheet([(k, k[6:]) for k in D if k.startswith('chefe_')], 5, os.path.join(pasta, 'chefes.png'), 300)
+    novos = ['Minhocao', 'Galinha', 'Gaivota', 'EstrelaMar', 'Joaninha', 'Pato', 'Tatu', 'Marshmallow', 'Urso', 'Semaforo', 'Balao',
+             'QueijoLunar', 'AstroBatata', 'ETFofoqueiro', 'Foguete', 'Satelite', 'Estrelinha', 'Cometa', 'PolvoGalactico', 'Ovni',
+             'BuracoNegro', 'Planetinha', 'MiniLua', 'MiniVacuo']
+    novos = [i for i in novos if i + '_1' in D]
+    sheet([(i + '_1', i + ' (est.1)') for i in novos], 6, os.path.join(pasta, 'novos-estagio1.png'), 260)
+    sheet([(i + '_3', i + ' (est.3)') for i in novos], 6, os.path.join(pasta, 'novos-estagio3.png'), 260)

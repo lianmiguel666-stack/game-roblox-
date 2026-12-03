@@ -23,6 +23,7 @@ function BossBuilder.build(bossId, cframe, opts)
 	opts.semAura = true
 	local spec = table.clone(chefe)
 	spec.nomeModelo = "Chefe_" .. chefe.id
+	spec.estagioVisual = 3 -- chefes ganham listras, ombreiras e emblema
 	-- chefes usam a escala própria; o estágio fica 1 para não multiplicar de novo
 	local model, partes = Builder.buildSpec(spec, 1, cframe or CFrame.new(), opts)
 	model:SetAttribute("BossId", chefe.id)
@@ -61,7 +62,7 @@ function BossBuilder.aplicarFase(model, fase)
 	local cabeca = model:FindFirstChild("Cabeca")
 
 	-- olhos brilhando na cor da fase
-	for _, nome in ipairs({ "PupilaE", "PupilaD", "PupilaTopo" }) do
+	for _, nome in ipairs({ "PupilaE", "PupilaD", "PupilaCorE", "PupilaCorD", "PupilaTopo" }) do
 		local p = model:FindFirstChild(nome)
 		if p then
 			p.Color = def.corOlhos or p.Color
