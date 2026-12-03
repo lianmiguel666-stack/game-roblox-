@@ -17,7 +17,7 @@
 --   anim:SetState("Idle" | "Walk" | "Run" | "Battle" | nil)   -- nil = automático pelo movimento
 --   anim:SetBattle(true/false)                    -- parado vira pose de luta
 --   anim:Attack(tipo, alvo, opts)                 -- tipo: soco, investida, sopro, giro,
---                                                 --       pulo_esmagador, grito, rajada
+--                                                 --       pulo_esmagador, grito, rajada, cura, danca
 --                                                 -- alvo: Model | BasePart | Vector3 | nil
 --                                                 -- opts: onImpact(), onComplete(), autoHit (padrão true)
 --   anim:Hit(origem, {strong = bool})             -- tomar dano (origem = Vector3 / Model)
@@ -67,6 +67,8 @@ MonsterAnimator.Timings = {
 	pulo_esmagador = { impact = 0.8, total = 1.5 },
 	grito = { impact = 0.55, total = 1.4 },
 	rajada = { impact = 0.5, total = 1.7 },
+	cura = { impact = 0.8, total = 1.4 },
+	danca = { impact = 1.0, total = 1.6 },
 }
 MonsterAnimator.EVOLVE_SWAP_TIME = 2.2
 MonsterAnimator.EVOLVE_TOTAL = 3.0
@@ -82,6 +84,8 @@ local ALIASES = {
 	Slam = "pulo_esmagador",
 	Roar = "grito",
 	Barrage = "rajada",
+	Heal = "cura",
+	Dance = "danca",
 }
 MonsterAnimator.Aliases = ALIASES
 
@@ -123,6 +127,15 @@ function MonsterAnimator.new(model)
 			table.insert(self.extras, { motor = d, c0 = d.C0, seed = rng:NextNumber(0, 50) })
 		end
 	end
+
+	-- olhos para piscar (OlhoE/OlhoD/PupilaE/PupilaD soldados)
+	self.eyes = {}
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") and (string.sub(d.Name, 1, 4) == "Olho" or string.sub(d.Name, 1, 6) == "Pupila") then
+			table.insert(self.eyes, { part = d, size = d.Size })
+		end
+	end
+	self.nextBlink = rng:NextNumber(1, 4)
 
 	if self.joints.Body then
 		self.bodyMode = "motor"
@@ -309,9 +322,16 @@ function MonsterAnimator:_setScaleFactor(f)
 	if self.bodyMode == "root" and self.baseCF then
 		self.root.CFrame = self.baseCF
 	end
+	for _, e in ipairs(self.eyes) do
+		e.part.Size = e.size -- abre os olhos antes de escalar
+	end
+	self.eyesClosed = false
 	pcall(function()
 		model:ScaleTo(target)
 	end)
+	for _, e in ipairs(self.eyes) do
+		e.size = e.part.Size
+	end
 	for _, j in pairs(self.joints) do
 		j.c0 = j.motor.C0
 		j.last = nil
@@ -874,6 +894,110 @@ ATTACKS.rajada = function(self, ctx, opts)
 				LegL = ang(0.3 * on, 0, -0.1),
 				LegR = ang(-0.3 * on, 0, 0.1),
 				Head = ang(-0.1 * on, 0, 0),
+			},
+				body
+		end,
+	}
+end
+
+-- Cura: brilho verde subindo (alvo = aliado ou nil para si mesmo)
+ATTACKS.cura = function(self, ctx, opts)
+	local s = self.scale
+	local T = MonsterAnimator.Timings.cura
+	local green = Color3.fromRGB(110, 255, 140)
+	local events = {
+		{
+			at = T.impact,
+			fn = function()
+				local tm = ctx.targetModel
+				local ta = tm and MonsterAnimator.get(tm)
+				local who = (ta and ta ~= self) and ta or self
+				if who:_near() then
+					local c = who:_bodyWorld()
+					Effects.flash(who.model, green, 0.4)
+					Effects.glow(c, { color = green, from = 2 * who.scale, to = 9 * who.scale, life = 0.4 })
+					Effects.sparkles(c, green, 18, 3 * who.scale)
+					Effects.ring(
+						who:_feetWorld() + Vector3.new(0, 0.2, 0),
+						{ color = green, from = 2, to = 10 * who.scale, life = 0.6 }
+					)
+				end
+				if opts.onImpact then
+					task.spawn(opts.onImpact)
+				end
+			end,
+		},
+	}
+	local tt = 0.1
+	while tt < T.impact do
+		table.insert(events, {
+			at = tt,
+			fn = function()
+				if self:_near() then
+					Effects.sparkles(self:_feetWorld() + Vector3.new(0, 0.5, 0), green, 3, 2.5 * s)
+				end
+			end,
+		})
+		tt += 0.1
+	end
+	return {
+		dur = T.total,
+		events = events,
+		fn = function(a, t)
+			local up = Util.pulse(a, 0, 0.3, 0.75, 1)
+			local float = math.sin(t * 4) * 0.15 * s * up
+			local body = CFrame.new(0, 0.6 * s * up + float, 0) * ang(0.15 * up, ctx.yaw * up * 0.5, 0)
+			return {
+				ArmL = ang(2.4 * up, 0, -0.5 * up),
+				ArmR = ang(2.4 * up, 0, 0.5 * up),
+				Head = ang(0.4 * up, 0, 0),
+				WingL = ang(0, 0, -0.6 * up),
+				WingR = ang(0, 0, 0.6 * up),
+			},
+				body
+		end,
+	}
+end
+
+-- Dança: rebola, gira e solta notas/brilhos (buff)
+ATTACKS.danca = function(self, ctx, opts)
+	local s = self.scale
+	local T = MonsterAnimator.Timings.danca
+	local events = {
+		{
+			at = T.impact,
+			fn = function()
+				if self:_near() then
+					Effects.sparkles(self:_bodyWorld(), Color3.fromRGB(255, 120, 220), 16, 3 * s)
+					Effects.ring(
+						self:_feetWorld() + Vector3.new(0, 0.2, 0),
+						{ color = Color3.fromRGB(255, 120, 220), from = 2, to = 9 * s, life = 0.5 }
+					)
+				end
+				if opts.onImpact then
+					task.spawn(opts.onImpact)
+				end
+			end,
+		},
+	}
+	return {
+		dur = T.total,
+		events = events,
+		fn = function(a, t)
+			local on = EO(P(a, 0, 0.1)) * (1 - EIO(P(a, 0.85, 1)))
+			local beat = math.sin(t * 12)
+			local spin = TAU * EIO(P(a, 0.45, 0.7))
+			local hop = math.abs(math.sin(t * 12)) * 0.4 * s * on
+			local body = CFrame.new(beat * 0.5 * s * on, hop, 0) * ang(0, spin, beat * 0.2 * on)
+			return {
+				ArmL = ang((1.5 + beat) * on, 0, -0.8 * on),
+				ArmR = ang((1.5 - beat) * on, 0, 0.8 * on),
+				LegL = ang(0.4 * beat * on, 0, 0),
+				LegR = ang(-0.4 * beat * on, 0, 0),
+				Head = ang(0, 0, -beat * 0.3 * on),
+				Tail = ang(0, beat * 0.8 * on, 0),
+				WingL = ang(0, 0, (-0.4 - beat * 0.4) * on),
+				WingR = ang(0, 0, (0.4 + beat * 0.4) * on),
 			},
 				body
 		end,
@@ -1461,6 +1585,27 @@ function MonsterAnimator:_update(dt)
 
 	if near then
 		self:_apply(pose, body)
+		self:_blink(dt)
+	end
+end
+
+function MonsterAnimator:_blink(dt)
+	if #self.eyes == 0 or self.held then
+		return
+	end
+	self.nextBlink -= dt
+	local closed = self.nextBlink < 0 and self.nextBlink > -0.12
+	if self.nextBlink <= -0.12 then
+		self.nextBlink = rng:NextNumber(2, 5)
+	end
+	if closed ~= self.eyesClosed then
+		self.eyesClosed = closed
+		for _, e in ipairs(self.eyes) do
+			if e.part.Parent then
+				local sz = e.size
+				e.part.Size = closed and Vector3.new(sz.X, math.max(sz.Y * 0.12, 0.05), sz.Z) or sz
+			end
+		end
 	end
 end
 

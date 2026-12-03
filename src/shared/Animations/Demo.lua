@@ -274,7 +274,7 @@ function Demo.run()
 		task.wait(4)
 		AnimationNet.monster(a, "SetBattle", true)
 		AnimationNet.monster(b, "SetBattle", true)
-		local attacks = { "soco", "investida", "sopro", "giro", "pulo_esmagador", "grito", "rajada" }
+		local attacks = { "soco", "investida", "sopro", "giro", "pulo_esmagador", "grito", "rajada", "cura", "danca" }
 		local round = 0
 		while a.Parent and b.Parent do
 			round += 1

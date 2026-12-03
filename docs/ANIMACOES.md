@@ -119,7 +119,7 @@ AnimationNet.monster(novo, "PopIn")
 chefe:SetAttribute("Fase", 2)
 ```
 
-### Ataques (`animacao`) e tempos
+### Golpes (`animacao`) e tempos
 
 | Tipo | O que faz | Impacto (s) | Total (s) |
 |---|---|---|---|
@@ -130,8 +130,12 @@ chefe:SetAttribute("Fase", 2)
 | `pulo_esmagador` | pulo em arco e esmagada com onda de choque e tremida | 0,80 | 1,50 |
 | `grito` | rugido com anéis de som e tremida (sem dano visual) | 0,55 | 1,40 |
 | `rajada` | socos alternados disparando várias esferas | 0,50 | 1,70 |
+| `cura` | flutua de braços erguidos e brilho verde no alvo (ou em si mesmo) | 0,80 | 1,40 |
+| `danca` | rebola, gira e solta brilhos (buff) | 1,00 | 1,60 |
 
-Os nomes em inglês também funcionam: Punch, Bash, Breath, Spin, Slam, Roar, Barrage.
+Os nomes em inglês também funcionam: Punch, Bash, Breath, Spin, Slam, Roar, Barrage, Heal, Dance.
+
+Os monstros também piscam sozinhos se tiverem as partes `OlhoE`/`OlhoD`/`PupilaE`/`PupilaD`.
 
 ### Outros métodos
 
