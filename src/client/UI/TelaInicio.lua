@@ -25,6 +25,8 @@ local CORES_LETRAS = {
 }
 
 local gui = T.gui("TelaInicio", 90)
+-- o HUD fica escondido enquanto a tela de início está aberta (volta animado ao jogar)
+pcall(function() require(script.Parent.Hud).gui.Enabled = false end)
 local raiz = T.novo("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = gui })
 
 -- céu claro por cima do mapa (o Prado aparece atrás, bem suave)
@@ -173,7 +175,7 @@ ola.Position = UDim2.fromOffset(16, -90)
 ---------------------------------------------------------------------
 -- BOTÕES
 ---------------------------------------------------------------------
-local base = T.novo("Frame", { Size = UDim2.fromScale(0.5, 0.2), Position = UDim2.fromScale(0.5, 0.86), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 7, Parent = raiz })
+local base = T.novo("Frame", { Size = UDim2.fromScale(0.5, 0.2), Position = UDim2.fromScale(0.5, 0.835), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 7, Parent = raiz })
 local limB = Instance.new("UISizeConstraint"); limB.MaxSize = Vector2.new(560, 170); limB.Parent = base
 
 local cortina -- definida mais abaixo
@@ -189,7 +191,11 @@ local function fechar(depois)
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		if hum then camera.CameraSubject = hum end
 		pcall(function() require(player.PlayerScripts:WaitForChild("PlayerModule")):GetControls():Enable() end)
-		pcall(function() require(script.Parent.Hud).entrada() end)
+		pcall(function()
+			local Hud = require(script.Parent.Hud)
+			Hud.gui.Enabled = true
+			Hud.entrada()
+		end)
 	end, function()
 		gui:Destroy()
 		Tela.aoFechar:Fire()
