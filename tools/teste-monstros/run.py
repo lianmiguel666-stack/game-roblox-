@@ -10,7 +10,7 @@ def luau2lua(code):
 L = lua54.LuaRuntime(unpack_returned_tuples=True)
 L.execute(open(os.path.join(os.path.dirname(__file__),'mock.lua')).read())
 mods = {}
-files = {'init':'init.lua','MonsterData':'MonsterData.lua','Habilidades':'Habilidades.lua','BossData':'BossData.lua','MonsterBuilder':'MonsterBuilder.lua','BossBuilder':'BossBuilder.lua'}
+files = {'init':'init.lua','MonsterData':'MonsterData.lua','Habilidades':'Habilidades.lua','BossData':'BossData.lua','MonsterBuilder':'MonsterBuilder.lua','BossBuilder':'BossBuilder.lua','MonstrosNovos':'MonstrosNovos.lua'}
 loaders = {}
 for name, f in files.items():
     code = luau2lua(open(os.path.join(SRC,f)).read())
@@ -27,7 +27,7 @@ local function mk(name)
      return scripts[k] end})
   return s
 end
-for _,n in ipairs({"MonsterData","Habilidades","BossData","MonsterBuilder","BossBuilder"}) do scripts[n]=mk(n) end
+for _,n in ipairs({"MonsterData","Habilidades","BossData","MonsterBuilder","BossBuilder","MonstrosNovos"}) do scripts[n]=mk(n) end
 setmetatable(parent, {__index=function(t,k) return scripts[k] end})
 local initScript = setmetatable({_name="init"}, {__index=function(t,k) return scripts[k] end})
 local realrequire = require

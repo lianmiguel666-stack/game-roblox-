@@ -9,15 +9,16 @@ local Monstros = require(game.ReplicatedStorage.Shared.Monstros)
 | Arquivo | O que tem |
 |---|---|
 | `init.lua` | API (funções abaixo) e validação automática dos dados |
-| `MonsterData.lua` | 76 monstros, raridades, elementos, 12 ilhas (2 no espaço), evolução |
+| `MonsterData.lua` | 90 monstros, raridades, elementos, 14 ilhas (2 no espaço), evolução |
+| `MonstrosNovos.lua` | Monstros, chefes e enfeites das ilhas Baía Banguela e Vale Brigadeiro (entram sozinhos no MonsterData/BossData) |
 | `Habilidades.lua` | 172 golpes de batalha com efeitos (queimar, congelar, cura...) |
-| `BossData.lua` | 12 chefes (1 por ilha), 3 fases cada, ataques de área |
+| `BossData.lua` | 14 chefes (1 por ilha), 3 fases cada, ataques de área |
 | `MonsterBuilder.lua` | Monta o modelo quadrado do monstro com juntas para animação |
 | `BossBuilder.lua` | Monta o chefe gigante e troca o visual a cada fase |
 
 ## Monstros
 
-- **64 monstros selvagens** (4 a 7 por ilha) + **12 exclusivos de chefe** (`spawnavel = false`, só caem como prêmio).
+- **76 monstros selvagens** (4 a 7 por ilha) + **14 exclusivos de chefe** (`spawnavel = false`, só caem como prêmio).
 - Cada um tem **3 estágios de evolução** com nome próprio. Evolui no nível 15 (estágio 2) e 35 (estágio 3), pagando moedas/gemas (`Monstros.podeEvoluir`).
 - Ao evoluir: status x1,6 / x2,5, o modelo cresce (x1,35 / x1,8), ganha enfeites novos e libera golpes novos.
 - **Raridades**: Comum, Incomum, Raro, Épico, Lendário, Mítico, Secreto. Lendário pra cima tem aura brilhante.
@@ -38,6 +39,8 @@ local Monstros = require(game.ReplicatedStorage.Shared.Monstros)
 | Abismo | Lula Lanterna (R), Peixe Boleto (E), Cubo Infinito (M), Errinho 404 (Secreto) | O Grande Bug |
 | Lua (espaço) | Queijinho Lunar (C), Astro-Batata (I), ET Fofoqueiro (R), Foguete Apressado (E), Satélite Fofoqueiro (L) | Imperatriz do Queijo |
 | Nebulosa (espaço) | Estrelinha Cadente (C), Cometa Atrasado (R), Polvo Galáctico (E), Ovni Taxista (L), Buraco Negro (M), Planetinha Anelado (Secreto) | O Grande Vácuo |
+| Baía Banguela (Pirata) | Peixe Tapa-Olho (C), Papagaio Fofoqueiro (C), Rato Mão-de-Vaca (I), Âncora Ranzinza (R), Tartaruga Canhão (E), Baú Mordedor (L) | Capitão Barba-Coral |
+| Vale Brigadeiro (Doce) | Brigadeirinho (C), Jujuba Pula-Pula (C), Pirulito Tonto (I), Cupcake Vulcânico (R), Donut Xerife (E), Chiclete Esticadão (L) | Rainha Confeita |
 
 ## Captura (clicar nos pontos certos)
 
@@ -79,6 +82,7 @@ Monstros.BossBuilder.aplicarFase(chefe, fase)
 - `Raiz` (invisível, ancorada) → Motor6D `Corpo` → Motor6D `Cabeca`, `BracoE`, `BracoD`, `PernaE`, `PernaD`, e quando existir `AsaE`, `AsaD`, `Cauda`.
 - Voadores têm asas no lugar de braços; peixes têm nadadeiras (`BracoE/BracoD`) e `Cauda`, sem pernas.
 - Olhos: `OlhoE/OlhoD`, íris `PupilaCorE/D`, pupilas `PupilaE/PupilaD` e brilhos `PupilaBrilho` (tudo que começa com Olho/Pupila encolhe quando pisca).
+- **Traços de monstro** (`Builder.tracos(id)`): cada monstro sorteia, sempre igual pelo id, garras, presas, olhos de fenda, terceiro olho, espinhos nas costas, chifres, cicatriz e proporções do corpo. Ao evoluir a cabeça fica menor, os braços mais grossos, os olhos brilham e aparecem espigões nas ombreiras.
 - Visual: cabeça grande estilo chibi, bochechas, cílios, bordas claras/escuras, mãos e pés em outro tom, dedos, narinas, reflexo de brinquedo no rosto, textura em pixels nas laterais e cinto na cor da raridade (Raro pra cima; brilha do Lendário pra cima). Estágio 2 ganha listras; estágio 3 ganha ombreiras e um emblema do elemento nas costas.
 - Atributos: `MonstroId`, `Estagio`, `Raridade`, `Elemento`, `Locomocao` (anda/voa/nada/pula), `Forma`, `Brilhante`, `Tamanho`, `Escala`.
 

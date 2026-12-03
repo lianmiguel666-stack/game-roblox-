@@ -104,6 +104,7 @@ local CORPOS = {}
 
 local function corpoBase(ctx, padrao, alturaPerna)
 	local c = ctx.spec.corpo or padrao
+	if ctx.var then c = c * ctx.var.corpo end
 	ctx.alturaPerna = alturaPerna
 	local corpo = ctx.parte("Corpo", c, ctx.cores.corpo)
 	juntar("Corpo", ctx.raiz, corpo, ctx.C(0, alturaPerna + c.Y / 2, 0))
@@ -133,13 +134,16 @@ function CORPOS.bipede(ctx)
 	local corpo, cw, ch, cd = corpoBase(ctx, V3(2.6, 2.4, 2), legH)
 	-- cabeça grande (estilo chibi)
 	local hw, hh, hd = math.max(cw * 1.25, 3.2), math.max(3, ch * 0.9), math.max(cd * 1.3, 2.8)
+	local km = ctx.cabecaMult or 1
+	hw, hh, hd = hw * km, hh * km, hd * km
 	membro(ctx, "Cabeca", corpo, V3(hw, hh, hd), ctx.cores.corpo, ctx.C(0, ch / 2, 0), ctx.C(0, -hh / 2, 0))
-	local armH = ch * 0.8
+	local armH = ch * 0.8 * (ctx.bracoMult and (0.9 + ctx.bracoMult * 0.15) or 1)
+	local bw = 0.85 * (ctx.bracoMult or 1)
 	local escuro = escurecer(ctx.cores.corpo, 0.3)
 	for _, lado in ipairs({ -1, 1 }) do
 		local suf = lado < 0 and "E" or "D"
-		membro(ctx, "Braco" .. suf, corpo, V3(0.85, armH, 0.85), ctx.cores.corpo,
-			ctx.C(lado * (cw / 2 + 0.42), ch / 2 - 0.3, 0), ctx.C(0, armH / 2 - 0.3, 0))
+		membro(ctx, "Braco" .. suf, corpo, V3(bw, armH, bw), ctx.cores.corpo,
+			ctx.C(lado * (cw / 2 + bw / 2), ch / 2 - 0.3, 0), ctx.C(0, armH / 2 - 0.3, 0))
 		mao(ctx, "Braco" .. suf, clarear(ctx.cores.corpo, 0.2))
 		membro(ctx, "Perna" .. suf, corpo, V3(1, legH, 1.05), escurecer(ctx.cores.corpo, 0.15),
 			ctx.C(lado * cw / 4, -ch / 2, 0), ctx.C(0, legH / 2, 0))
@@ -177,8 +181,9 @@ function CORPOS.blob(ctx)
 	membro(ctx, "Cabeca", corpo, V3(cw * 0.88, hh, cd * 0.88), ctx.cores.corpo, ctx.C(0, ch / 2, 0), ctx.C(0, -hh / 2, 0))
 	for _, lado in ipairs({ -1, 1 }) do
 		local suf = lado < 0 and "E" or "D"
-		membro(ctx, "Braco" .. suf, corpo, V3(0.8, 1.1, 0.8), ctx.cores.corpo,
-			ctx.C(lado * (cw / 2 + 0.4), 0.2, 0), ctx.C(0, 0.4, 0))
+		local bm = ctx.bracoMult or 1
+		membro(ctx, "Braco" .. suf, corpo, V3(0.8 * bm, 1.1 * bm, 0.8 * bm), ctx.cores.corpo,
+			ctx.C(lado * (cw / 2 + 0.4 * bm), 0.2, 0), ctx.C(0, 0.4, 0))
 		mao(ctx, "Braco" .. suf, clarear(ctx.cores.corpo, 0.2))
 		membro(ctx, "Perna" .. suf, corpo, V3(1.2, legH, 1.3), escurecer(ctx.cores.corpo, 0.2),
 			ctx.C(lado * cw / 4, -ch / 2, 0), ctx.C(0, legH / 2, 0))
@@ -215,8 +220,9 @@ end
 function CORPOS.voador(ctx)
 	local legH = 0.9
 	local corpo, cw, ch, cd = corpoBase(ctx, V3(2.4, 2.2, 2.4), legH)
-	local hh = 2.8
-	membro(ctx, "Cabeca", corpo, V3(math.max(cw * 1.2, 3), hh, math.max(cd * 1.15, 2.8)), ctx.cores.corpo,
+	local km = ctx.cabecaMult or 1
+	local hh = 2.8 * km
+	membro(ctx, "Cabeca", corpo, V3(math.max(cw * 1.2, 3) * km, hh, math.max(cd * 1.15, 2.8) * km), ctx.cores.corpo,
 		ctx.C(0, ch / 2, 0), ctx.C(0, -hh / 2, 0))
 	for _, lado in ipairs({ -1, 1 }) do
 		local suf = lado < 0 and "E" or "D"
@@ -440,6 +446,170 @@ local function acabamento(ctx, estagio)
 			end
 		end
 		ctx.add("Corpo", V3(0.7, 0.7, 0.1), ctx.corElemento, V3(0, d.Y * 0.15, d.Z / 2 + 0.06), CFrame.Angles(0, 0, math.pi / 4), Enum.Material.Neon, "Emblema")
+	end
+end
+
+---------------------------------------------------------------------
+-- TRAÇOS DE MONSTRO: cada monstro sorteia (sempre igual pelo id) um conjunto
+-- de traços para ficar com cara mais forte e diferente dos outros:
+-- garras, presas, olhos de fenda/brilhantes, terceiro olho, espinhos nas costas,
+-- testa brava, cicatriz e peitoral. Quanto maior o estágio, mais forte fica.
+---------------------------------------------------------------------
+local function hashId(id)
+	local h = 7
+	for i = 1, #id do h = (h * 31 + string.byte(id, i)) % 1000003 end
+	return h
+end
+Builder.hashId = hashId
+
+-- traços escolhidos para um id (bits do hash)
+function Builder.tracos(id)
+	local h = hashId(id or "x")
+	local function bit(n) return math.floor(h / (2 ^ n)) % 2 == 1 end
+	return {
+		presas = bit(1) or bit(2),
+		fenda = bit(3) and not bit(4),
+		terceiroOlho = bit(5) and bit(6) and bit(7),
+		espinhos = bit(8) or bit(9),
+		testa = bit(10),
+		cicatriz = bit(11) and bit(12),
+		garras = true,
+		chifres = bit(13) or bit(14),
+		cabeca = 0.9 + (math.floor(h / 1357) % 16) / 100,  -- 0.90 a 1.05
+		braco = 0.95 + (math.floor(h / 977) % 26) / 100,   -- 0.95 a 1.20
+		largura = 0.85 + (h % 41) / 100,          -- 0.85 a 1.25
+		altura = 0.88 + (math.floor(h / 41) % 33) / 100, -- 0.88 a 1.20
+	}
+end
+
+local function garra(ctx, pai, pos, tam, cor)
+	-- garra = base + ponta menor inclinada para frente
+	ctx.add(pai, V3(tam, tam * 1.1, tam), cor, pos, CFrame.Angles(-0.5, 0, 0), nil, "Garra")
+	ctx.add(pai, V3(tam * 0.55, tam * 0.9, tam * 0.55), clarear(cor, 0.25), pos + V3(0, -tam * 0.55, -tam * 0.45), CFrame.Angles(-0.9, 0, 0), nil, "Garra")
+end
+
+local function tracosMonstro(ctx, estagio)
+	local spec = ctx.spec
+	local t = ctx.tracos
+	local forma = spec.forma
+	local forca = estagio -- 1, 2, 3
+	local corGarra = rgb(245, 240, 225)
+	local r = ctx.rosto
+
+	-- GARRAS nas mãos e nos pés
+	if t.garras and forma ~= "peixe" and forma ~= "objeto" then
+		local tam = 0.22 + forca * 0.07
+		for _, n in ipairs({ "BracoE", "BracoD" }) do
+			local d = ctx.dim(n)
+			if d and forma ~= "voador" then
+				for i = -1, 1, (forca >= 2) and 1 or 2 do
+					garra(ctx, n, V3(i * d.X * 0.32, -d.Y / 2 - 0.15, -d.Z * 0.42), tam, corGarra)
+				end
+			end
+		end
+		for _, n in ipairs({ "PernaE", "PernaD" }) do
+			local d = ctx.dim(n)
+			if d then
+				for i = -1, 1, 2 do
+					garra(ctx, n, V3(i * d.X * 0.3, -d.Y / 2 + tam * 0.4, -d.Z / 2 - 0.35 - tam * 0.3), tam, corGarra)
+				end
+			end
+		end
+	end
+
+	if r then
+		local fw, fh, z = r.fw, r.fh, r.z
+		local my = -fh * 0.22
+		-- PRESAS saindo da boca (todo estágio 3 tem)
+		if t.presas or forca >= 3 then
+			local pw = math.max(0.18, fw * 0.06) * (0.8 + forca * 0.2)
+			for _, lado in ipairs({ -1, 1 }) do
+				ctx.add(r.parte, V3(pw, pw * 1.6, 0.12), corGarra, V3(lado * fw * 0.12, my - pw * 0.6, z - 0.12), nil, nil, "Presa")
+				ctx.add(r.parte, V3(pw * 0.55, pw * 0.8, 0.12), corGarra, V3(lado * fw * 0.12, my - pw * 1.6, z - 0.12), nil, nil, "Presa")
+			end
+		end
+		-- OLHOS de fenda (pupila fininha em pé) ou brilhantes no estágio 3
+		if t.fenda then
+			for _, suf in ipairs({ "E", "D" }) do
+				local pup = nil
+				for _, filho in ipairs(ctx.model:GetChildren()) do
+					if filho.Name == "Pupila" .. suf then pup = filho end
+				end
+				if pup then pup.Size = V3(pup.Size.X * 0.4, pup.Size.Y * 1.25, pup.Size.Z) end
+			end
+		end
+		if forca >= 3 then
+			for _, filho in ipairs(ctx.model:GetChildren()) do
+				if string.sub(filho.Name, 1, 9) == "PupilaCor" then filho.Material = Enum.Material.Neon end
+			end
+		end
+		-- TESTA BRAVA (sobrancelhona) a partir do estágio 2, ou sempre se sorteado
+		if t.testa or forca >= 2 then
+			for _, lado in ipairs({ -1, 1 }) do
+				ctx.add(r.parte, V3(r.olho * 1.25, r.olho * 0.28, 0.16), escurecer(ctx.cores.corpo, 0.45),
+					V3(lado * r.ex, r.ey + r.olho * 0.85, z - 0.12), CFrame.Angles(0, 0, lado * 0.28), nil, "Testa")
+			end
+		end
+		-- TERCEIRO OLHO na testa
+		if t.terceiroOlho and fh > 2 then
+			local tam = r.olho * 0.7
+			ctx.add(r.parte, V3(tam, tam * 1.15, 0.12), BRANCO, V3(0, r.ey + r.olho * 1.15, z - 0.06), nil, nil, "OlhoTerceiro")
+			ctx.add(r.parte, V3(tam * 0.65, tam * 0.75, 0.06), ctx.corOlho, V3(0, r.ey + r.olho * 1.1, z - 0.14), nil, (forca >= 3) and Enum.Material.Neon or nil, "PupilaTerceiro")
+			ctx.add(r.parte, V3(tam * 0.3, tam * 0.45, 0.05), ESCURO, V3(0, r.ey + r.olho * 1.1, z - 0.18), nil, nil, "PupilaTerceiro")
+		end
+		-- CICATRIZ em X na bochecha
+		if t.cicatriz then
+			for _, a in ipairs({ 0.7, -0.7 }) do
+				ctx.add(r.parte, V3(fw * 0.16, 0.1, 0.05), escurecer(ctx.cores.corpo, 0.35), V3(fw * 0.32, my + fh * 0.12, z - 0.04), CFrame.Angles(0, 0, a), nil, "Cicatriz")
+			end
+		end
+	end
+
+	-- ESPINHOS nas costas (crescem com o estágio)
+	if t.espinhos then
+		local d = ctx.dim("Corpo")
+		local n = 2 + forca
+		local cor = escurecer(ctx.cores.detalhe, 0.15)
+		for i = 1, n do
+			local alto = 0.45 + forca * 0.2 + ((i % 2 == 0) and 0.2 or 0)
+			if forma == "quadrupede" or forma == "peixe" then
+				ctx.add("Corpo", V3(0.45, alto, 0.6), cor, V3(0, d.Y / 2 + alto / 2 - 0.05, -d.Z * 0.4 + (i - 1) * d.Z * 0.8 / math.max(1, n - 1)), CFrame.Angles(0.35, 0, 0), nil, "Espinho")
+			else
+				ctx.add("Corpo", V3(0.55, 0.55, alto), cor, V3(0, d.Y * 0.4 - (i - 1) * d.Y * 0.8 / math.max(1, n - 1), d.Z / 2 + alto / 2 - 0.05), CFrame.Angles(-0.35, 0, 0), nil, "Espinho")
+			end
+		end
+	end
+
+	-- CHIFRES nas laterais da cabeça (estágio 2+), curvando para cima
+	if t.chifres and forca >= 2 and ctx.partes.Cabeca and forma ~= "objeto" then
+		local d = ctx.dim("Cabeca")
+		local cor = rgb(250, 240, 215):Lerp(ctx.cores.detalhe, 0.25)
+		local tam = 0.35 + forca * 0.12
+		for _, lado in ipairs({ -1, 1 }) do
+			local base = V3(lado * (d.X / 2 + tam * 0.4), d.Y * 0.25, 0)
+			ctx.add("Cabeca", V3(tam * 1.6, tam, tam), cor, base, CFrame.Angles(0, 0, lado * 0.3), nil, "Chifre")
+			ctx.add("Cabeca", V3(tam * 0.8, tam * 1.5, tam * 0.8), cor, base + V3(lado * tam * 0.8, tam * 0.9, 0), CFrame.Angles(0, 0, -lado * 0.25), nil, "Chifre")
+			ctx.add("Cabeca", V3(tam * 0.45, tam * 0.9, tam * 0.45), clarear(cor, 0.2), base + V3(lado * tam * 0.6, tam * 2, 0), CFrame.Angles(0, 0, -lado * 0.5), nil, "Chifre")
+		end
+	end
+	-- ESPIGÕES nas ombreiras do estágio 3
+	if forca >= 3 then
+		for _, n in ipairs({ "BracoE", "BracoD" }) do
+			local b = ctx.dim(n)
+			if b and b.Y > 0.6 and forma ~= "voador" then
+				for i = -1, 1, 2 do
+					ctx.add(n, V3(0.3, 0.7, 0.3), rgb(230, 230, 240), V3(i * b.X * 0.3, b.Y / 2 + 0.35, 0), CFrame.Angles(0, 0, i * -0.3), Enum.Material.Metal, "Espigao")
+				end
+			end
+		end
+	end
+
+	-- PEITORAL forte no estágio 2+ (bípede)
+	if forca >= 2 and forma == "bipede" then
+		local d = ctx.dim("Corpo")
+		for _, lado in ipairs({ -1, 1 }) do
+			ctx.add("Corpo", V3(d.X * 0.36, d.Y * 0.22, 0.12), escurecer(ctx.cores.corpo, 0.12), V3(lado * d.X * 0.2, d.Y * 0.3, -d.Z / 2 - 0.08), nil, nil, "Peitoral")
+		end
 	end
 end
 
@@ -1596,9 +1766,20 @@ function Builder.buildSpec(spec, estagio, cframe, opts)
 	ctx.corElemento = elem and elem.cor or cores.extra
 	-- íris: cor própria do monstro, ou a do elemento (escurecida para contrastar com o branco)
 	ctx.corOlho = spec.corOlho or escurecer(ctx.corElemento, 0.35)
+	if opts.tracos ~= false then
+		ctx.tracos = Builder.tracos(spec.id or spec.nomeModelo or "x")
+		if not spec.corpo then
+			ctx.var = { corpo = V3(ctx.tracos.largura, ctx.tracos.altura, 1 + (ctx.tracos.largura - 1) * 0.5) }
+		end
+		-- quanto mais evoluído, cabeça proporcionalmente menor e braços mais grossos (mais forte)
+		local ev = (spec.estagioVisual or estagio) - 1
+		ctx.cabecaMult = (1 - 0.07 * ev) * ctx.tracos.cabeca
+		ctx.bracoMult = (1 + 0.22 * ev) * ctx.tracos.braco
+	end
 	local parteRosto = CORPOS[forma](ctx)
 	fazerRosto(ctx, parteRosto, spec.rosto or "feliz")
 	acabamento(ctx, spec.estagioVisual or estagio)
+	if ctx.tracos then tracosMonstro(ctx, spec.estagioVisual or estagio) end
 
 	local lista = {}
 	for _, a in ipairs(spec.acessorios or {}) do table.insert(lista, a) end
@@ -1673,5 +1854,8 @@ function Builder.build(id, estagio, cframe, opts)
 	model:SetAttribute("MonstroId", id)
 	return model, partes
 end
+
+-- enfeites novos das ilhas Doce e Pirata
+require(script.Parent.MonstrosNovos).registrarEnfeites(Builder)
 
 return Builder

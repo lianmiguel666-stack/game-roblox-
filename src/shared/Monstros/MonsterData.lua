@@ -833,4 +833,11 @@ Data.LISTA = {
 	},
 }
 
+-- Monstros e áreas das ilhas novas (Vale Brigadeiro e Baía Banguela)
+do
+	local Novos = require(script.Parent.MonstrosNovos)
+	for _, a in ipairs(Novos.AREAS) do table.insert(Data.AREAS, a) end
+	for _, m in ipairs(Novos.LISTA) do table.insert(Data.LISTA, m) end
+end
+
 return Data

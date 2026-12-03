@@ -299,6 +299,9 @@ B.LISTA = {
 	},
 }
 
+-- chefes das ilhas novas
+for _, c in ipairs(require(script.Parent.MonstrosNovos).CHEFES) do table.insert(B.LISTA, c) end
+
 B.POR_ID = {}
 B.POR_AREA = {}
 for _, chefe in ipairs(B.LISTA) do

@@ -1,5 +1,5 @@
 -- Ilhas.lua (ReplicatedStorage.Shared.Ilhas)
--- As 12 áreas do mapa (10 no planeta + 2 no espaço). Os ids são os mesmos usados pelo módulo Monstros.
+-- As 14 áreas do mapa (12 no planeta + 2 no espaço). Os ids são os mesmos usados pelo módulo Monstros.
 -- centro = posição do meio da ilha (Y = nível do mar, que é 0). raio = tamanho.
 
 local Ilhas = {}
@@ -37,6 +37,13 @@ Ilhas.lista = {
 	{ id = "Nebulosa", nome = "Nebulosa Neon",       icone = "🌌", centro = Vector3.new(1788, 1400, 2762), raio = 439, nivel = 92,
 		chao = "Glass", beira = "Glass", morro = "Glass", cor = Color3.fromRGB(200, 90, 255), ceu = "nebulosa", flutuante = true, espacial = true,
 		desc = "Só pelo portal da Lua de Queijo." },
+	-- ILHAS NOVAS (no fim da lista de propósito: o índice entra em ovos, prêmios e sementes do mapa)
+	{ id = "Pirata",   nome = "Baía Banguela",       icone = "🏴‍☠️", centro = Vector3.new(2900, 0, -1900), raio = 500, nivel = 45,
+		chao = "Grass", beira = "Sand", morro = "Rock", cor = Color3.fromRGB(150, 30, 40), ceu = "dia",
+		desc = "Navio pirata, farol e a Rocha Caveira." },
+	{ id = "Doce",     nome = "Vale Brigadeiro",     icone = "🍬", centro = Vector3.new(-3300, 0, -1500), raio = 520, nivel = 55,
+		chao = "Salt", beira = "Limestone", morro = "Brick", cor = Color3.fromRGB(255, 130, 180), ceu = "dia",
+		desc = "Tudo aqui é doce. Até os monstros (mas eles mordem)." },
 }
 
 Ilhas.porId = {}
