@@ -448,6 +448,10 @@ local CORES_TREINADOR = {
 
 local function praca(pai, ilha, topo)
 	local c = Vector3.new(ilha.centro.X, topo, ilha.centro.Z)
+	if not ilha.flutuante then
+		-- troca a grama embaixo da praça por pedra (senão a grama 3D atravessa o chão)
+		terrain:FillCylinder(CFrame.new(c.X, topo - 2, c.Z), 4, 50, M.Cobblestone)
+	end
 	local chao = cilindro(pastaChao, 1, 44, CFrame.new(c + Vector3.new(0, 0.3, 0)), CORES.pedra, M.Cobblestone)
 	chao.Name = "Praca"
 	cilindro(pai, 1.2, 46, CFrame.new(c + Vector3.new(0, 0.1, 0)), CORES.pedraEscura, M.Slate)
@@ -505,6 +509,7 @@ local function arena(pai, ilha, topo, rng)
 		-- aplaina o chão da arena
 		terrain:FillCylinder(CFrame.new(c.X, topo - 20, c.Z), 40, 36, Enum.Material[ilha.chao] or M.Grass)
 		terrain:FillCylinder(CFrame.new(c.X, topo + 15, c.Z), 30, 34, M.Air)
+		terrain:FillCylinder(CFrame.new(c.X, topo - 2, c.Z), 4, 33, M.Slate)
 	end
 	local centro = Vector3.new(c.X, y, c.Z)
 	local m = modelo(pai, "ArenaChefe")
