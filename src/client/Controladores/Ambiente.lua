@@ -19,13 +19,13 @@ local Amb = {}
 ---------------------------------------------------------------------
 local guiCarregar = T.gui("Carregando", 100)
 local fundo = T.novo("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.cores.fundo, Parent = guiCarregar })
-T.gradiente(fundo, Color3.fromRGB(255, 120, 190), Color3.fromRGB(80, 40, 160), 45)
-local tituloC = T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.18), Position = UDim2.fromScale(0.5, 0.38), AnchorPoint = Vector2.new(0.5, 0.5), Text = Config.NOME_JOGO, TextStrokeTransparency = 0, Parent = fundo })
+T.gradiente(fundo, Color3.fromRGB(120, 0, 25), Color3.fromRGB(45, 8, 80), 45)
+local tituloC = T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.18), Position = UDim2.fromScale(0.5, 0.38), AnchorPoint = Vector2.new(0.5, 0.5), Text = Config.NOME_JOGO:upper(), Font = Enum.Font.Creepster, TextColor3 = Color3.fromRGB(255, 70, 85), TextStrokeTransparency = 0, Parent = fundo })
 T.limiteTexto(tituloC, 110)
 local subC = T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.06), Position = UDim2.fromScale(0.5, 0.52), AnchorPoint = Vector2.new(0.5, 0.5), Text = "Gerando as ilhas...", Parent = fundo })
 local blocos = {}
 for i = 1, 5 do
-	local q = T.novo("Frame", { Size = UDim2.fromOffset(34, 34), Position = UDim2.new(0.5, (i - 3) * 48, 0.65, 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = T.cores.branco, Parent = fundo })
+	local q = T.novo("Frame", { Size = UDim2.fromOffset(34, 34), Position = UDim2.new(0.5, (i - 3) * 48, 0.65, 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = (i % 2 == 0) and Color3.fromRGB(170, 70, 255) or Color3.fromRGB(255, 50, 70), Parent = fundo })
 	T.canto(q, 8)
 	blocos[i] = q
 end

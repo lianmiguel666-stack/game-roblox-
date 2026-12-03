@@ -117,6 +117,8 @@ local function particulas(parteAlvo, props)
 	return pe
 end
 
+local lago, trilha -- definidas mais abaixo
+local TOPO = 6 -- altura do platô central
 local raycastParams = RaycastParams.new()
 raycastParams.FilterType = Enum.RaycastFilterType.Include
 
@@ -166,6 +168,17 @@ local function iluminacao()
 	clouds.Cover = 0.55
 	clouds.Density = 0.6
 	clouds.Parent = terrain
+	-- grama 3D balançando e cores mais vivas no terreno
+	pcall(function() terrain.Decoration = true end)
+	local coresTerreno = {
+		Grass = Color3.fromRGB(95, 185, 70), LeafyGrass = Color3.fromRGB(70, 150, 55), Sand = Color3.fromRGB(240, 215, 150),
+		Mud = Color3.fromRGB(95, 80, 55), Snow = Color3.fromRGB(240, 248, 255), Basalt = Color3.fromRGB(55, 45, 50),
+		CrackedLava = Color3.fromRGB(255, 90, 30), Slate = Color3.fromRGB(70, 60, 90), Cobblestone = Color3.fromRGB(165, 155, 145),
+		Ground = Color3.fromRGB(110, 90, 60), Sandstone = Color3.fromRGB(215, 160, 100), Glacier = Color3.fromRGB(170, 220, 245),
+	}
+	for nome, cor in pairs(coresTerreno) do
+		pcall(function() terrain:SetMaterialColor(Enum.Material[nome], cor) end)
+	end
 	terrain.WaterColor = Color3.fromRGB(30, 160, 210)
 	terrain.WaterReflectance = 0.5
 	terrain.WaterTransparency = 0.6
@@ -185,7 +198,7 @@ end
 ---------------------------------------------------------------------
 local function oceano()
 	local T = Ilhas.TAMANHO_OCEANO
-	local passo = 700
+	local passo = 700 -- 8400 / 700 = 12 pedaços por lado
 	for x = -T / 2, T / 2 - passo, passo do
 		for z = -T / 2, T / 2 - passo, passo do
 			terrain:FillBlock(CFrame.new(x + passo / 2, -40, z + passo / 2), Vector3.new(passo, 16, passo), M.Sand)
@@ -573,7 +586,7 @@ local function pontoLivre(ilha, rng)
 	return ilha.centro.X + math.cos(a) * d, ilha.centro.Z + math.sin(a) * d
 end
 
-local DENSIDADE = 2.8 -- ilhas maiores => mais decoração
+local DENSIDADE = 3.2 -- ilhas maiores => mais decoração
 
 local function espalhar(pai, ilha, rng, quantidade, rMin, rMax, func, ...)
 	local n = 0
@@ -747,19 +760,19 @@ end
 function BIOMAS.Cidade(pai, ilha, rng)
 	-- grade de ruas e prédios
 	local c = ilha.centro
-	for gx = -9, 9 do
-		for gz = -9, 9 do
-			local px, pz = c.X + gx * 42, c.Z + gz * 42
-			local d = math.sqrt((gx * 42) ^ 2 + (gz * 42) ^ 2)
+	for gx = -10, 10 do
+		for gz = -10, 10 do
+			local px, pz = c.X + gx * 50, c.Z + gz * 50
+			local d = math.sqrt((gx * 50) ^ 2 + (gz * 50) ^ 2)
 			if d > 70 and d < ilha.raio * 0.85 then
 				local p = noChao(px, pz)
 				if p and rng:NextNumber() < 0.75 then Deco.predio(pai, p, rng) end
 			end
 		end
 	end
-	for i = -9, 8 do
+	for i = -10, 9 do
 		for _, horizontal in ipairs({ true, false }) do
-			local off = i * 42 + 21
+			local off = i * 50 + 25
 			local cf = horizontal and CFrame.new(c.X, 6.5, c.Z + off) or CFrame.new(c.X + off, 6.5, c.Z)
 			local tam = horizontal and Vector3.new(ilha.raio * 1.6, 0.2, 2) or Vector3.new(2, 0.2, ilha.raio * 1.6)
 			local faixa = bloco(pai, tam, cf, Color3.fromRGB(255, 220, 60), M.Neon, "Faixa")
@@ -899,9 +912,44 @@ local function caminhoFlutuante(pai, de, ate, n, cor, ilha, rng, comMoedas)
 end
 
 ---------------------------------------------------------------------
+-- LAGOS E TRILHAS (deixam as ilhas grandes menos vazias)
+---------------------------------------------------------------------
+local ILHAS_COM_LAGO = { Prado = true, Floresta = true, Pantano = true, Praia = true, Gelo = true }
+
+function lago(ilha, rng)
+	if not ILHAS_COM_LAGO[ilha.id] then return end
+	local a = (ilha._anguloArena or 0) - math.pi / 2 + rng:NextNumber(-0.3, 0.3)
+	local d = ilha.raio * 0.42
+	local x, z = ilha.centro.X + math.cos(a) * d, ilha.centro.Z + math.sin(a) * d
+	local r = ilha.raio * 0.09
+	local agua = ilha.id == "Gelo" and M.Ice or M.Water
+	terrain:FillCylinder(CFrame.new(x, TOPO + 15, z), 34, r + 6, M.Air)
+	terrain:FillCylinder(CFrame.new(x, TOPO - 10, z), 6, r + 8, M.Sand)
+	terrain:FillCylinder(CFrame.new(x, TOPO - 4, z), 6, r, agua)
+	-- pedrinhas na beira
+	for i = 1, 14 do
+		local ang = i / 14 * math.pi * 2
+		Deco.pedra(pasta, Vector3.new(x + math.cos(ang) * (r + 3), TOPO - 1, z + math.sin(ang) * (r + 3)), rng, CORES.pedra, M.Slate)
+	end
+end
+
+-- trilha de pedra da praça até o porto
+function trilha(ilha, matChao)
+	if ilha.id == "Cidade" then return end
+	local _, dir = Ilhas.porto(ilha)
+	local mat = (ilha.id == "Gelo") and M.Glacier or M.Cobblestone
+	for dist = 50, ilha.raio * 0.98, 7 do
+		local p = ilha.centro + dir * dist
+		local y, matAqui = Mapa.chao(p.X, p.Z)
+		if y and matAqui ~= M.Water and y > 1 then
+			terrain:FillBlock(CFrame.lookAt(Vector3.new(p.X, y - 1.2, p.Z), Vector3.new(p.X, y - 1.2, p.Z) + dir), Vector3.new(11, 3, 8), mat)
+		end
+	end
+end
+
+---------------------------------------------------------------------
 -- GERAÇÃO DE UMA ILHA DE TERRENO
 ---------------------------------------------------------------------
-local TOPO = 6 -- altura do platô central
 
 local function gerarIlha(ilha)
 	local rng = Random.new(1000 + ilha.indice * 77)
@@ -942,6 +990,8 @@ local function gerarIlha(ilha)
 	d.arena = arena(pai, ilha, TOPO, rng)
 	d.treinadores = treinadores(pai, ilha, TOPO)
 	d.ovo = barracaOvo(pai, ilha, TOPO)
+	pcall(lago, ilha, rng)
+	pcall(trilha, ilha, matChao)
 	local okP, errP = pcall(parkourDaIlha, pai, ilha, rng, TOPO, matChao)
 	if not okP then warn("[Mapa] parkour " .. ilha.id .. ": " .. tostring(errP)) end
 	local bioma = BIOMAS[ilha.id]

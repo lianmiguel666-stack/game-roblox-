@@ -5,6 +5,8 @@ de ilhas para explorar de barco. Todo o código fica aqui no GitHub e vai para o
 
 ## O que tem no jogo
 
+- **Tela de início** do Monster CLICK (estilo terror vermelho e roxo) com a câmera passeando pelo Prado, monstros
+  girando e os botões **JOGAR**, **PASSES** e **COMO JOGAR**.
 - **Clicker de monstros**: aperte **TREINAR** (ou clique no seu monstro) para ganhar moedas e XP. O monstro sobe de nível e
   **evolui sozinho** no nível 15 e no 35, com uma cena de evolução animada.
 - **76 monstros originais** no estilo "brainrot" (Torradinho, Tubarão de Chinelo, Geladeira Gamer, Errinho 404...), todos
