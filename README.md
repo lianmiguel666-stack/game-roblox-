@@ -1,4 +1,4 @@
-# 🌼 Ilhas Brainrot
+# 👆 Monster CLICK
 
 Jogo de Roblox de **clicar, capturar, evoluir e batalhar com monstros quadradões e malucos**, num mundo
 de ilhas para explorar de barco. Todo o código fica aqui no GitHub e vai para o Roblox Studio pelo **Rojo**.
@@ -49,7 +49,7 @@ rojo serve
 3. Aperte **Play**. O servidor gera o mapa (leva alguns segundos, aparece uma tela "Gerando as ilhas...").
 4. Enquanto o `rojo serve` estiver rodando, qualquer mudança nos arquivos vai direto para o Studio.
 
-Para gerar um arquivo de lugar sem o Studio aberto: `rojo build -o IlhasBrainrot.rbxl`.
+Para gerar um arquivo de lugar sem o Studio aberto: `rojo build -o MonsterClick.rbxl`.
 
 ### Salvar o progresso (DataStore)
 

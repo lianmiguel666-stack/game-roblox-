@@ -49,4 +49,4 @@ Players.PlayerAdded:Connect(function(pl)
 	end
 end)
 
-print("[Ilhas Brainrot] servidor pronto!")
+print("[Monster CLICK] servidor pronto!")

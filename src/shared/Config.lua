@@ -4,7 +4,7 @@
 
 local Config = {}
 
-Config.NOME_JOGO = "Ilhas Brainrot"
+Config.NOME_JOGO = "Monster CLICK"
 Config.VERSAO_DADOS = "IlhasBrainrot_v1" -- mude para zerar o progresso de todos (cuidado!)
 
 ---------------------------------------------------------------------
