@@ -40,7 +40,24 @@ function Passes.tagVIP(char)
 	bb.Parent = cabeca
 end
 
+-- o dono do jogo (quem publicou, ou o dono do grupo) ganha todos os passes de graça
+function Passes.ehDono(player)
+	if table.find(Config.DONOS_EXTRAS, player.UserId) then return true end
+	if game.CreatorType == Enum.CreatorType.User then
+		return game.CreatorId ~= 0 and player.UserId == game.CreatorId
+	elseif game.CreatorType == Enum.CreatorType.Group then
+		local ok, rank = pcall(player.GetRankInGroup, player, game.CreatorId)
+		return ok and rank == 255
+	end
+	return false
+end
+
 local function verificarPasses(player)
+	if Passes.ehDono(player) then
+		player:SetAttribute("Dono", true)
+		for _, passe in ipairs(Config.PASSES) do aplicarPasse(player, passe.chave) end
+		return
+	end
 	for _, passe in ipairs(Config.PASSES) do
 		if passe.id ~= 0 then
 			local ok, tem = pcall(MarketplaceService.UserOwnsGamePassAsync, MarketplaceService, player.UserId, passe.id)

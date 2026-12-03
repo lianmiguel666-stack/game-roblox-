@@ -5,30 +5,30 @@
 local Ilhas = {}
 
 Ilhas.NIVEL_MAR = 0
-Ilhas.TAMANHO_OCEANO = 3600
+Ilhas.TAMANHO_OCEANO = 5600
 
 Ilhas.lista = {
-	{ id = "Prado",    nome = "Prado Pão de Queijo",       icone = "🌼", centro = Vector3.new(0, 0, 0),       raio = 240, nivel = 1,
+	{ id = "Prado",    nome = "Prado Pão de Queijo",       icone = "🌼", centro = Vector3.new(0, 0, 0),       raio = 348, nivel = 1,
 		chao = "Grass", beira = "Sand", morro = "Grass", cor = Color3.fromRGB(110, 200, 90), ceu = "dia",
 		desc = "A ilha inicial. Loja, ovos e o porto." },
-	{ id = "Praia",    nome = "Praia do Chinelo", icone = "🏖️", centro = Vector3.new(820, 0, -120),  raio = 210, nivel = 6,
+	{ id = "Praia",    nome = "Praia do Chinelo", icone = "🏖️", centro = Vector3.new(1271, 0, -186),  raio = 304, nivel = 6,
 		chao = "Sand", beira = "Sand", morro = "Sandstone", cor = Color3.fromRGB(245, 220, 140), ceu = "dia" },
-	{ id = "Floresta", nome = "Floresta Cochilo",  icone = "🌳", centro = Vector3.new(-780, 0, -260), raio = 250, nivel = 12,
+	{ id = "Floresta", nome = "Floresta Cochilo",  icone = "🌳", centro = Vector3.new(-1209, 0, -403), raio = 362, nivel = 12,
 		chao = "LeafyGrass", beira = "Mud", morro = "Grass", cor = Color3.fromRGB(50, 150, 60), ceu = "dia" },
-	{ id = "Pantano",  nome = "Pântano do Arroto",    icone = "🐸", centro = Vector3.new(-520, 0, 760),  raio = 210, nivel = 18,
+	{ id = "Pantano",  nome = "Pântano do Arroto",    icone = "🐸", centro = Vector3.new(-806, 0, 1178),  raio = 304, nivel = 18,
 		chao = "Mud", beira = "Mud", morro = "Ground", cor = Color3.fromRGB(90, 110, 60), ceu = "nublado" },
-	{ id = "Deserto",  nome = "Deserto Sem Sinal",  icone = "🌵", centro = Vector3.new(320, 0, 860),   raio = 240, nivel = 25,
+	{ id = "Deserto",  nome = "Deserto Sem Sinal",  icone = "🌵", centro = Vector3.new(496, 0, 1333),   raio = 348, nivel = 25,
 		chao = "Sand", beira = "Sand", morro = "Sandstone", cor = Color3.fromRGB(230, 180, 100), ceu = "tarde" },
-	{ id = "Vulcao",   nome = "Vulcão Churrasqueira",      icone = "🌋", centro = Vector3.new(560, 0, -940),  raio = 230, nivel = 32,
+	{ id = "Vulcao",   nome = "Vulcão Churrasqueira",      icone = "🌋", centro = Vector3.new(868, 0, -1457),  raio = 334, nivel = 32,
 		chao = "Basalt", beira = "Rock", morro = "CrackedLava", cor = Color3.fromRGB(80, 50, 45), ceu = "fogo" },
-	{ id = "Gelo",     nome = "Geleira Freezer",         icone = "❄️", centro = Vector3.new(-340, 0, -980), raio = 240, nivel = 40,
+	{ id = "Gelo",     nome = "Geleira Freezer",         icone = "❄️", centro = Vector3.new(-527, 0, -1519), raio = 348, nivel = 40,
 		chao = "Snow", beira = "Glacier", morro = "Ice", cor = Color3.fromRGB(230, 245, 255), ceu = "frio" },
-	{ id = "Cidade",   nome = "Cidade Buzina",        icone = "🏙️", centro = Vector3.new(1380, 0, 520),  raio = 250, nivel = 50,
+	{ id = "Cidade",   nome = "Cidade Buzina",        icone = "🏙️", centro = Vector3.new(2139, 0, 806),  raio = 362, nivel = 50,
 		chao = "Pavement", beira = "Concrete", morro = "Concrete", cor = Color3.fromRGB(150, 150, 160), ceu = "noite" },
-	{ id = "Ceu",      nome = "Céu de Algodão",      icone = "☁️", centro = Vector3.new(160, 520, -220), raio = 170, nivel = 60,
+	{ id = "Ceu",      nome = "Céu de Algodão",      icone = "☁️", centro = Vector3.new(248, 520, -341), raio = 246, nivel = 60,
 		chao = "Cloud", beira = "Cloud", morro = "Cloud", cor = Color3.fromRGB(255, 255, 255), ceu = "ceu", flutuante = true,
 		desc = "Só dá para chegar pelo Lançador no Prado." },
-	{ id = "Abismo",   nome = "Abismo do Bug",    icone = "🕳️", centro = Vector3.new(-1380, 0, 320), raio = 230, nivel = 75,
+	{ id = "Abismo",   nome = "Abismo do Bug",    icone = "🕳️", centro = Vector3.new(-2139, 0, 496), raio = 334, nivel = 75,
 		chao = "Slate", beira = "Basalt", morro = "Slate", cor = Color3.fromRGB(60, 40, 80), ceu = "sombrio" },
 }
 

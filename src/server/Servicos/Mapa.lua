@@ -568,6 +568,7 @@ end
 local function espalhar(pai, ilha, rng, quantidade, rMin, rMax, func, ...)
 	local n = 0
 	local tent = 0
+	quantidade = math.floor(quantidade * DENSIDADE)
 	while n < quantidade and tent < quantidade * 4 do
 		tent += 1
 		local x, z = pontoAnel(ilha, rng, rMin, rMax)
@@ -580,6 +581,7 @@ local function espalhar(pai, ilha, rng, quantidade, rMin, rMax, func, ...)
 end
 
 local BIOMAS = {}
+local DENSIDADE = 1.9 -- ilhas maiores => mais decoração
 
 function BIOMAS.Prado(pai, ilha, rng, topo)
 	espalhar(pai, ilha, rng, 45, 0.3, 0.92, Deco.arvore)
@@ -804,7 +806,7 @@ local function gerarIlha(ilha)
 	-- platô principal
 	terrain:FillCylinder(CFrame.new(c.X, TOPO - 20, c.Z), 40, R * 0.78, matChao)
 	-- morros
-	for _ = 1, 16 do
+	for _ = 1, 28 do
 		local a = rng:NextNumber(0, math.pi * 2)
 		local d = R * rng:NextNumber(0.5, 0.8)
 		local r = R * rng:NextNumber(0.1, 0.2)

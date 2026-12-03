@@ -130,7 +130,7 @@ Config.BATALHA = {
 -- BAÚS e DIÁRIO
 ---------------------------------------------------------------------
 Config.BAU_INTERVALO = 90     -- segundos entre baús novos por ilha
-Config.BAU_MAX_POR_ILHA = 2
+Config.BAU_MAX_POR_ILHA = 3
 Config.DIARIO = { -- recompensa por dia seguido (repete o último)
 	{ moedas = 200,  gemas = 5 },
 	{ moedas = 500,  gemas = 8 },
@@ -158,6 +158,10 @@ Config.PASSES = {
 	{ chave = "CapturaFacil", id = 0, nome = "Captura Fácil",   icone = "🎯", preco = 179, desc = "Alvos maiores e mais tempo na captura" },
 	{ chave = "SorteDupla",   id = 0, nome = "Sorte Dupla",     icone = "🍀", preco = 229, desc = "2x chance de brilhante e raros nos ovos" },
 }
+
+-- Contas que ganham TODOS os passes de graça. O dono do jogo (game.CreatorId) já ganha
+-- automaticamente; coloque aqui outros UserIds se quiser (ex.: { 12345678 }).
+Config.DONOS_EXTRAS = {}
 
 function Config.passe(chave: string)
 	for _, p in ipairs(Config.PASSES) do
