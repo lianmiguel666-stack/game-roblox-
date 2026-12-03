@@ -4,7 +4,7 @@ local raiz = script.Parent
 local ordem = {
 	raiz.Estado,
 	raiz.UI.Tema, raiz.UI.Notificacoes, raiz.UI.Hud, raiz.UI.Inventario, raiz.UI.Lojas, raiz.UI.Ovos,
-	raiz.UI.Captura, raiz.UI.Batalha, raiz.UI.TelaInicio,
+	raiz.UI.Captura, raiz.UI.Batalha, raiz.UI.Troca, raiz.UI.TelaInicio,
 	raiz.Controladores.Ambiente, raiz.Controladores.Pets, raiz.Controladores.Movimento,
 	raiz.Controladores.Transporte, raiz.Controladores.Efeitos, raiz.Controladores.Mundo, raiz.Controladores.Aventura,
 }

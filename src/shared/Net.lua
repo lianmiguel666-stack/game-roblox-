@@ -27,6 +27,10 @@ local EVENTOS = {
 	"IlhaNova",         -- servidor -> cliente: descobriu uma ilha
 	"AsaDelta",         -- cliente -> servidor: abrir/fechar a asa delta
 	"MoedaPega",        -- servidor -> cliente: pegou moedinha de parkour
+	"TrocaConvite",     -- servidor -> cliente: alguém quer trocar com você
+	"TrocaResponder",   -- cliente -> servidor: aceitou/recusou o convite
+	"TrocaAcao",        -- cliente -> servidor: adicionar/tirar/pronto/confirmar/cancelar
+	"TrocaEstado",      -- servidor -> cliente: como está a troca agora (ou nil = fechou)
 }
 
 local FUNCOES = {

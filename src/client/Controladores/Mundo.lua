@@ -41,6 +41,8 @@ local function esconderMeuPrompt(char)
 	if not hrp then return end
 	local pp = hrp:WaitForChild("DesafioPvP", 15)
 	if pp then pp.Enabled = false end
+	local pt = hrp:WaitForChild("TrocaPrompt", 15)
+	if pt then pt.Enabled = false end
 end
 player.CharacterAdded:Connect(esconderMeuPrompt)
 if player.Character then task.spawn(esconderMeuPrompt, player.Character) end
