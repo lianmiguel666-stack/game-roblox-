@@ -1,6 +1,7 @@
 -- Mapa.lua — gera o mapa inteiro por script quando o servidor liga:
--- oceano de verdade (água do Terrain), 9 ilhas de terreno + 1 ilha no céu,
--- portos, arenas de chefe, treinadores, ovos, decoração de cada bioma e iluminação.
+-- oceano de verdade (água do Terrain), 9 ilhas de terreno + 1 ilha no céu + 2 ilhas
+-- no espaço, portos, arenas de chefe, treinadores, ovos, torres de parkour com moedas,
+-- decoração de cada bioma e iluminação.
 
 local Lighting = game:GetService("Lighting")
 local CollectionService = game:GetService("CollectionService")
@@ -8,6 +9,7 @@ local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local Ilhas = require(Shared.Ilhas)
 local Monstros = require(Shared.MonstrosAdapter)
+local Config = require(Shared.Config)
 
 local Mapa = {}
 Mapa.dados = {}         -- [ilhaId] = { arena = CFrame, treinadores = {...}, ovo = CFrame, porto = CFrame }
@@ -183,7 +185,7 @@ end
 ---------------------------------------------------------------------
 local function oceano()
 	local T = Ilhas.TAMANHO_OCEANO
-	local passo = 600
+	local passo = 700
 	for x = -T / 2, T / 2 - passo, passo do
 		for z = -T / 2, T / 2 - passo, passo do
 			terrain:FillBlock(CFrame.new(x + passo / 2, -40, z + passo / 2), Vector3.new(passo, 16, passo), M.Sand)
@@ -193,10 +195,15 @@ local function oceano()
 	end
 	-- bordas invisíveis bem longe para ninguém sair do mapa
 	local borda = modelo(pasta, "Bordas")
+	-- (uma Part tem no máximo 2048 studs por lado, então cada borda é feita em pedaços)
+	local pedaco = 1400
 	for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
-		local pos = Vector3.new(d[1] * T / 2, 150, d[2] * T / 2)
-		local tam = d[1] ~= 0 and Vector3.new(4, 400, T) or Vector3.new(T, 400, 4)
-		bloco(borda, tam, CFrame.new(pos), Color3.new(1, 1, 1)).Transparency = 1
+		for k = -T / 2 + pedaco / 2, T / 2 - pedaco / 2, pedaco do
+			local pos = d[1] ~= 0 and Vector3.new(d[1] * T / 2, 150, k) or Vector3.new(k, 150, d[2] * T / 2)
+			local tam = d[1] ~= 0 and Vector3.new(4, 400, pedaco) or Vector3.new(pedaco, 400, 4)
+			local b = bloco(borda, tam, CFrame.new(pos), Color3.new(1, 1, 1))
+			b.Transparency = 1
+		end
 	end
 end
 
@@ -419,10 +426,11 @@ local NOMES_TREINADORES = {
 	{ "Capitã Bolacha", "Marujo Pudim" }, { "Surfista Chinelão", "Tia do Picolé" }, { "Mateiro Zé Banana", "Escoteira Lili" },
 	{ "Bruxa Gosminha", "Pescador Lodo" }, { "Xerife Torrada", "Nômade Areião" }, { "Ferreiro Faísca", "Bombeira Pipoca" },
 	{ "Esquiador Brrr", "Vovó Iglu" }, { "Hacker Bit", "Motoboy Turbo" }, { "Piloto Nimbus", "Anjinho Algodão" },
-	{ "Sombra Silenciosa", "Monge Bocejo" },
+	{ "Sombra Silenciosa", "Monge Bocejo" }, { "Astronauta Requeijão", "Cientista Cratera" }, { "Piloto Cometa", "Bruxa Estelar" },
 }
 local CORES_TREINADOR = {
 	Color3.fromRGB(220, 60, 60), Color3.fromRGB(60, 120, 220), Color3.fromRGB(60, 170, 80), Color3.fromRGB(150, 70, 200), Color3.fromRGB(240, 170, 40), Color3.fromRGB(255, 110, 40), Color3.fromRGB(240, 240, 250), Color3.fromRGB(40, 220, 210), Color3.fromRGB(255, 190, 230), Color3.fromRGB(70, 40, 100),
+	Color3.fromRGB(245, 245, 255), Color3.fromRGB(200, 90, 255),
 }
 
 local function praca(pai, ilha, topo)
@@ -565,6 +573,8 @@ local function pontoLivre(ilha, rng)
 	return ilha.centro.X + math.cos(a) * d, ilha.centro.Z + math.sin(a) * d
 end
 
+local DENSIDADE = 1.9 -- ilhas maiores => mais decoração
+
 local function espalhar(pai, ilha, rng, quantidade, rMin, rMax, func, ...)
 	local n = 0
 	local tent = 0
@@ -581,7 +591,6 @@ local function espalhar(pai, ilha, rng, quantidade, rMin, rMax, func, ...)
 end
 
 local BIOMAS = {}
-local DENSIDADE = 1.9 -- ilhas maiores => mais decoração
 
 function BIOMAS.Prado(pai, ilha, rng, topo)
 	espalhar(pai, ilha, rng, 45, 0.3, 0.92, Deco.arvore)
@@ -738,8 +747,8 @@ end
 function BIOMAS.Cidade(pai, ilha, rng)
 	-- grade de ruas e prédios
 	local c = ilha.centro
-	for gx = -4, 4 do
-		for gz = -4, 4 do
+	for gx = -7, 7 do
+		for gz = -7, 7 do
 			local px, pz = c.X + gx * 42, c.Z + gz * 42
 			local d = math.sqrt((gx * 42) ^ 2 + (gz * 42) ^ 2)
 			if d > 70 and d < ilha.raio * 0.85 then
@@ -748,7 +757,7 @@ function BIOMAS.Cidade(pai, ilha, rng)
 			end
 		end
 	end
-	for i = -4, 4 do
+	for i = -7, 6 do
 		for _, horizontal in ipairs({ true, false }) do
 			local off = i * 42 + 21
 			local cf = horizontal and CFrame.new(c.X, 6.5, c.Z + off) or CFrame.new(c.X + off, 6.5, c.Z)
@@ -778,6 +787,115 @@ function BIOMAS.Abismo(pai, ilha, rng)
 	particulas(nevoa, { Rate = 10, Lifetime = NumberRange.new(8, 12), Speed = NumberRange.new(3, 6), Size = NumberSequence.new(30, 45),
 		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.7), NumberSequenceKeypoint.new(1, 1) }),
 		Color = ColorSequence.new(Color3.fromRGB(110, 60, 160)), SpreadAngle = Vector2.new(180, 180) })
+end
+
+
+---------------------------------------------------------------------
+-- PARKOUR: moedinhas e torres em espiral (o serviço Parkour dá as recompensas)
+---------------------------------------------------------------------
+local contMoeda = 0
+local function moedaParkour(pai, pos, ilha, mult)
+	contMoeda += 1
+	local m = parte(pai, { Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.5, 3, 3), CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, 0),
+		Color = CORES.ouro, Material = M.Neon, Name = "MoedaParkour", CanCollide = false, CanQuery = false })
+	m:SetAttribute("Valor", math.floor((Config.PARKOUR_MOEDA_BASE * 1.8 ^ (ilha.indice - 1)) * (mult or 1)))
+	m:SetAttribute("Id", contMoeda)
+	CollectionService:AddTag(m, "MoedaParkour")
+	return m
+end
+
+local function trofeuParkour(pai, pos, ilha)
+	local t = modelo(pai, "TrofeuParkour")
+	bloco(t, Vector3.new(3, 1, 3), CFrame.new(pos + Vector3.new(0, 0.5, 0)), CORES.pedraEscura, M.Slate)
+	bloco(t, Vector3.new(1, 2, 1), CFrame.new(pos + Vector3.new(0, 2, 0)), CORES.ouro, M.Metal)
+	local taca = bloco(t, Vector3.new(3, 2.4, 3), CFrame.new(pos + Vector3.new(0, 4.2, 0)), CORES.ouro, M.Neon, "Taca")
+	taca.CanCollide = false
+	local toque = bloco(t, Vector3.new(8, 8, 8), CFrame.new(pos + Vector3.new(0, 3, 0)), CORES.ouro, M.SmoothPlastic, "FimParkour")
+	toque.Transparency = 1
+	toque.CanCollide = false
+	toque.CanQuery = false
+	toque:SetAttribute("Ilha", ilha.id)
+	CollectionService:AddTag(toque, "FimParkour")
+	CollectionService:AddTag(taca, "Girar")
+	luz(taca, CORES.ouro, 26, 3)
+	particulas(taca, { Rate = 8, Lifetime = NumberRange.new(1, 2), Speed = NumberRange.new(2, 4), Size = NumberSequence.new(0.6, 0), LightEmission = 1,
+		Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(CORES.ouro) })
+	placa(taca, "🏆 TOPO DO PARKOUR", Color3.fromRGB(255, 230, 120), UDim2.fromOffset(240, 40), Vector3.new(0, 3, 0), 120)
+	return t
+end
+
+-- torre em espiral: blocos que sobem em volta de um pilar, com moedas pelo caminho
+local function torreParkour(pai, ilha, rng, base, cores)
+	local m = modelo(pai, "Parkour")
+	local passos = 26 + math.min(ilha.indice, 10)
+	local raio, giro, subida = 16, 0.5, 3.2
+	local altura = passos * subida
+	local pilar = bloco(m, Vector3.new(12, altura + 6, 12), CFrame.new(base + Vector3.new(0, (altura + 6) / 2, 0)), cores[2], M.Slate, "PilarParkour")
+	pilar.Transparency = 0
+	-- placa de entrada
+	local entrada = bloco(m, Vector3.new(8, 4, 0.6), CFrame.new(base + Vector3.new(raio + 8, 5, 0)) * CFrame.Angles(0, math.rad(90), 0), CORES.madeira, M.WoodPlanks, "PlacaParkour")
+	bloco(m, Vector3.new(0.6, 4, 0.6), CFrame.new(base + Vector3.new(raio + 8, 1.5, 0)), CORES.madeiraEscura, M.Wood)
+	placa(entrada, "🧗 PARKOUR — suba e pegue as moedas!", Color3.fromRGB(255, 240, 160), UDim2.fromOffset(300, 46), Vector3.new(0, 3.5, 0), 140)
+	for i = 1, passos do
+		local a = i * giro
+		-- fica um pouquinho mais difícil perto do topo
+		local r = raio + (i > passos * 0.6 and rng:NextNumber(-1.5, 2) or 0)
+		local pos = base + Vector3.new(math.cos(a) * r, i * subida, math.sin(a) * r)
+		local lado = i > passos * 0.75 and 4.5 or 6
+		local cor = cores[1]:Lerp(Color3.new(1, 1, 1), (i % 2) * 0.25)
+		local b = bloco(m, Vector3.new(lado, 1, lado), CFrame.new(pos) * CFrame.Angles(0, -a, 0), cor, M.SmoothPlastic, "BlocoParkour")
+		if i % 3 == 0 then
+			moedaParkour(m, pos + Vector3.new(0, 3, 0), ilha, 1 + i / passos)
+		end
+		if i % 10 == 0 then luz(b, cores[1], 14, 1) end
+	end
+	-- plataforma do topo
+	local topoPos = base + Vector3.new(0, altura + 6.5, 0)
+	bloco(m, Vector3.new(18, 1, 18), CFrame.new(topoPos), cores[1], M.SmoothPlastic, "TopoParkour")
+	-- último bloco liga no topo
+	local aFim = passos * giro
+	local pFim = base + Vector3.new(math.cos(aFim) * raio, altura + 3.2, math.sin(aFim) * raio)
+	bloco(m, Vector3.new(5, 1, 5), CFrame.new((pFim + topoPos) / 2 + Vector3.new(0, 0.5, 0)), cores[1], M.SmoothPlastic, "BlocoParkour")
+	trofeuParkour(m, topoPos + Vector3.new(0, 0.5, 0), ilha)
+	-- bandeirinha visível de longe
+	bloco(m, Vector3.new(0.5, 14, 0.5), CFrame.new(topoPos + Vector3.new(7, 7.5, 7)), CORES.madeiraEscura, M.Wood)
+	local band = bloco(m, Vector3.new(5, 3, 0.3), CFrame.new(topoPos + Vector3.new(9.5, 12.5, 7)), cores[1], M.Fabric, "Bandeira")
+	band.CanCollide = false
+	return m
+end
+
+local CORES_PARKOUR = {
+	Prado = { Color3.fromRGB(255, 120, 60), Color3.fromRGB(120, 110, 100) },
+	Praia = { Color3.fromRGB(60, 200, 255), Color3.fromRGB(230, 200, 140) },
+	Floresta = { Color3.fromRGB(140, 230, 80), Color3.fromRGB(100, 75, 50) },
+	Pantano = { Color3.fromRGB(190, 120, 255), Color3.fromRGB(70, 80, 50) },
+	Deserto = { Color3.fromRGB(255, 90, 90), Color3.fromRGB(200, 150, 90) },
+	Vulcao = { Color3.fromRGB(255, 170, 40), Color3.fromRGB(50, 40, 40) },
+	Gelo = { Color3.fromRGB(120, 220, 255), Color3.fromRGB(200, 230, 245) },
+	Cidade = { Color3.fromRGB(0, 255, 200), Color3.fromRGB(70, 70, 85) },
+	Abismo = { Color3.fromRGB(170, 80, 255), Color3.fromRGB(40, 30, 55) },
+}
+
+local function parkourDaIlha(pai, ilha, rng, topo, matChao)
+	local a = (ilha._anguloArena or 0) + math.pi / 2
+	local d = ilha.raio * 0.62
+	local x, z = ilha.centro.X + math.cos(a) * d, ilha.centro.Z + math.sin(a) * d
+	-- limpa os morros e aplaina o chão em volta da torre
+	terrain:FillCylinder(CFrame.new(x, topo - 10, z), 20, 30, matChao)
+	terrain:FillCylinder(CFrame.new(x, topo + 70, z), 140, 30, M.Air)
+	torreParkour(pai, ilha, rng, Vector3.new(x, topo, z), CORES_PARKOUR[ilha.id] or { ilha.cor, CORES.pedraEscura })
+end
+
+-- caminho de pedras flutuantes entre dois pontos (usado no espaço), com moedas
+local function caminhoFlutuante(pai, de, ate, n, cor, ilha, rng, comMoedas)
+	for k = 1, n do
+		local t = k / (n + 1)
+		local p = de:Lerp(ate, t) + Vector3.new(rng:NextNumber(-2, 2), math.sin(t * math.pi) * 14, rng:NextNumber(-2, 2))
+		local s = rng:NextNumber(5, 7)
+		local b = bloco(pai, Vector3.new(s, 1.4, s), CFrame.new(p) * CFrame.Angles(0, rng:NextNumber(0, 6), 0), cor, M.SmoothPlastic, "PedraFlutuante")
+		if k % 3 == 0 then luz(b, cor, 12, 1) end
+		if comMoedas and k % 2 == 0 then moedaParkour(pai, p + Vector3.new(0, 3, 0), ilha, 1.2) end
+	end
 end
 
 ---------------------------------------------------------------------
@@ -824,6 +942,8 @@ local function gerarIlha(ilha)
 	d.arena = arena(pai, ilha, TOPO, rng)
 	d.treinadores = treinadores(pai, ilha, TOPO)
 	d.ovo = barracaOvo(pai, ilha, TOPO)
+	local okP, errP = pcall(parkourDaIlha, pai, ilha, rng, TOPO, matChao)
+	if not okP then warn("[Mapa] parkour " .. ilha.id .. ": " .. tostring(errP)) end
 	local bioma = BIOMAS[ilha.id]
 	if bioma then bioma(pai, ilha, rng, TOPO) end
 	Mapa.dados[ilha.id] = d
@@ -888,6 +1008,183 @@ local function gerarCeu(ilha)
 	Mapa.dados[ilha.id] = d
 end
 
+
+---------------------------------------------------------------------
+-- ILHAS ESPACIAIS (Lua de Queijo e Nebulosa Neon)
+---------------------------------------------------------------------
+local function planeta(pai, pos, raio, cor, anel)
+	local p = parte(pai, { Shape = Enum.PartType.Ball, Size = Vector3.one * raio * 2, CFrame = CFrame.new(pos), Color = cor, Material = M.SmoothPlastic, Name = "Planeta", CanCollide = false, CastShadow = false })
+	if anel then
+		local a = parte(pai, { Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.6, raio * 3.4, raio * 3.4), CFrame = CFrame.new(pos) * CFrame.Angles(0.35, 0, math.rad(90) + 0.3),
+			Color = anel, Material = M.Neon, Name = "AnelPlaneta", CanCollide = false, CastShadow = false, Transparency = 0.35 })
+		a.Parent = pai
+	end
+	return p
+end
+
+local function cupula(pai, pos, raio, cor)
+	local m = modelo(pai, "Cupula")
+	cilindro(m, 1.5, raio + 1, CFrame.new(pos + Vector3.new(0, 0.75, 0)), Color3.fromRGB(200, 205, 215), M.Metal)
+	local vidro = parte(m, { Shape = Enum.PartType.Ball, Size = Vector3.one * raio * 2, CFrame = CFrame.new(pos), Color = cor, Material = M.Glass, Transparency = 0.55, Name = "Vidro", CanCollide = false })
+	luz(vidro, cor, raio * 2, 1.5)
+	-- antena
+	bloco(m, Vector3.new(0.6, 10, 0.6), CFrame.new(pos + Vector3.new(raio * 0.7, 5, 0)), Color3.fromRGB(200, 205, 215), M.Metal)
+	local ponta = bloco(m, Vector3.new(1.4, 1.4, 1.4), CFrame.new(pos + Vector3.new(raio * 0.7, 10.5, 0)), Color3.fromRGB(255, 60, 60), M.Neon, "Pisca")
+	luz(ponta, ponta.Color, 14, 2)
+	return m
+end
+
+local function foguete(pai, cf, corpo, detalhe)
+	local m = modelo(pai, "Foguete")
+	local h = 26
+	local tronco = parte(m, { Shape = Enum.PartType.Cylinder, Size = Vector3.new(h, 8, 8), CFrame = cf * CFrame.new(0, h / 2 + 4, 0) * CFrame.Angles(0, 0, math.rad(90)), Color = corpo, Name = "Corpo" })
+	parte(m, { Shape = Enum.PartType.Ball, Size = Vector3.new(8, 8, 8), CFrame = cf * CFrame.new(0, h + 4, 0), Color = detalhe, Name = "Bico" })
+	bloco(m, Vector3.new(4, 4, 4), cf * CFrame.new(0, h + 7, 0) * CFrame.Angles(0, math.rad(45), 0), detalhe, M.SmoothPlastic, "Ponta")
+	for i = 0, 3 do
+		local a = i * math.pi / 2
+		bloco(m, Vector3.new(1, 8, 5), cf * CFrame.Angles(0, a, 0) * CFrame.new(0, 6, 5), detalhe, M.SmoothPlastic, "Aleta")
+	end
+	local janela = parte(m, { Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.6, 3.4, 3.4), CFrame = cf * CFrame.new(0, h * 0.7, -4) * CFrame.Angles(0, math.rad(90), 0), Color = Color3.fromRGB(120, 220, 255), Material = M.Neon, Name = "Janela" })
+	local fogo = bloco(m, Vector3.new(4, 2, 4), cf * CFrame.new(0, 2, 0), Color3.fromRGB(255, 140, 40), M.Neon, "Motor")
+	luz(fogo, fogo.Color, 20, 3)
+	particulas(fogo, { Rate = 25, Lifetime = NumberRange.new(0.4, 0.8), Speed = NumberRange.new(6, 10), EmissionDirection = Enum.NormalId.Bottom, Size = NumberSequence.new(2, 0),
+		Color = ColorSequence.new(Color3.fromRGB(255, 220, 80), Color3.fromRGB(255, 80, 30)), LightEmission = 1, SpreadAngle = Vector2.new(15, 15) })
+	return m, tronco, janela
+end
+
+local function padLancador(pai, pos, destino, texto, cor)
+	local base = cilindro(pastaChao, 1, 10, CFrame.new(pos + Vector3.new(0, 0.5, 0)), CORES.pedraEscura, M.Metal)
+	base.Name = "BaseLancador"
+	local pad = cilindro(pai, 0.6, 7, CFrame.new(pos + Vector3.new(0, 1.3, 0)), cor, M.Neon)
+	pad.Name = "Lancador_" .. destino
+	pad.CanCollide = false
+	CollectionService:AddTag(pad, "Lancador")
+	pad:SetAttribute("Destino", destino)
+	luz(pad, cor, 30, 3)
+	particulas(pad, { Rate = 25, Lifetime = NumberRange.new(1, 1.5), Speed = NumberRange.new(16, 24), Size = NumberSequence.new(1, 0), EmissionDirection = Enum.NormalId.Right,
+		Color = ColorSequence.new(cor), LightEmission = 1, SpreadAngle = Vector2.new(8, 8) })
+	placa(pad, texto, Color3.new(1, 1, 1), UDim2.fromOffset(320, 44), Vector3.new(0, 6, 0), 140)
+	return pad
+end
+
+local function gerarEspaco(ilha)
+	local rng = Random.new(7000 + ilha.indice * 31)
+	local c = ilha.centro
+	local R = ilha.raio
+	local pai = modelo(pasta, "Ilha_" .. ilha.id)
+	local ehLua = ilha.id == "Lua"
+	local corSolo = ehLua and Color3.fromRGB(255, 205, 80) or Color3.fromRGB(60, 25, 95)
+	local corBorda = ehLua and Color3.fromRGB(235, 175, 55) or Color3.fromRGB(255, 80, 220)
+	local corDetalhe = ehLua and Color3.fromRGB(215, 150, 40) or Color3.fromRGB(0, 230, 255)
+	local matSolo = ehLua and M.Slate or M.Glass
+	local rBase = R * 0.62
+
+	-- solo principal (topo em c.Y) e a "barriga" redonda embaixo
+	local solo = cilindro(pastaChao, 12, rBase, CFrame.new(c - Vector3.new(0, 6, 0)), corSolo, matSolo)
+	solo.Name = "SoloEspaco"
+	parte(pai, { Shape = Enum.PartType.Ball, Size = Vector3.one * rBase * 2, CFrame = CFrame.new(c - Vector3.new(0, rBase + 8, 0)), Color = corSolo:Lerp(Color3.new(0, 0, 0), 0.15), Material = matSolo, Name = "Planetoide" })
+	-- borda irregular
+	for i = 1, 36 do
+		local a = i / 36 * math.pi * 2
+		local s = rng:NextNumber(14, 26)
+		bloco(pastaChao, Vector3.new(s, rng:NextNumber(3, 9), s), CFrame.new(c + Vector3.new(math.cos(a) * rBase, -2, math.sin(a) * rBase)) * CFrame.Angles(0, a, 0), corBorda, matSolo, "BordaEspaco")
+	end
+	if not ehLua then
+		-- anel neon em volta da Nebulosa
+		local anel = parte(pai, { Shape = Enum.PartType.Cylinder, Size = Vector3.new(1, rBase * 2 + 30, rBase * 2 + 30), CFrame = CFrame.new(c - Vector3.new(0, 4, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+			Color = corDetalhe, Material = M.Neon, Name = "AnelNeon", CanCollide = false, Transparency = 0.6 })
+		anel.CastShadow = false
+	end
+
+	-- crateras (Lua) ou poças de luz (Nebulosa)
+	for _ = 1, 22 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local d = rng:NextNumber(60, rBase - 25)
+		local r = rng:NextNumber(6, 16)
+		local p = c + Vector3.new(math.cos(a) * d, 0, math.sin(a) * d)
+		cilindro(pai, 1.2, r + 2.5, CFrame.new(p + Vector3.new(0, 0.3, 0)), corBorda, matSolo).Name = "BordaCratera"
+		local fundo = cilindro(pai, 1.4, r, CFrame.new(p + Vector3.new(0, 0.35, 0)), corDetalhe, ehLua and M.Slate or M.Neon)
+		fundo.Name = "Cratera"
+		if not ehLua then fundo.Transparency = 0.3 end
+	end
+	-- cristais e pedras
+	for _ = 1, 40 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local d = rng:NextNumber(55, rBase - 12)
+		local p = c + Vector3.new(math.cos(a) * d, 0, math.sin(a) * d)
+		if ehLua and rng:NextNumber() < 0.6 then
+			Deco.pedra(pai, p, rng, Color3.fromRGB(240, 190, 70), M.Slate)
+		else
+			Deco.cristal(pai, p, rng, ehLua and Color3.fromRGB(255, 250, 200) or ({ Color3.fromRGB(255, 80, 220), Color3.fromRGB(0, 230, 255), Color3.fromRGB(180, 120, 255) })[rng:NextInteger(1, 3)])
+		end
+	end
+	-- base espacial
+	local aBase = math.rad(200 + ilha.indice * 23) + math.pi * 0.6 -- longe da arena e dos lançadores
+	local pBase = c + Vector3.new(math.cos(aBase) * rBase * 0.78, 0, math.sin(aBase) * rBase * 0.78)
+	cupula(pai, pBase, 16, ehLua and Color3.fromRGB(150, 230, 255) or Color3.fromRGB(255, 140, 240))
+	cupula(pai, pBase + Vector3.new(26, 0, 12), 10, ehLua and Color3.fromRGB(150, 255, 190) or Color3.fromRGB(140, 220, 255))
+	cupula(pai, pBase + Vector3.new(-20, 0, 20), 8, Color3.fromRGB(255, 230, 150))
+
+	-- asteroides em volta, ligados por pedras flutuantes (parkour espacial com moedas)
+	local corPedra = ehLua and Color3.fromRGB(150, 140, 130) or Color3.fromRGB(120, 60, 200)
+	local anterior = nil
+	for i = 1, 5 do
+		local a = i / 5 * math.pi * 2 + 0.6
+		local alt = rng:NextNumber(-20, 70)
+		local pos = c + Vector3.new(math.cos(a) * (R * 0.95), alt, math.sin(a) * (R * 0.95))
+		local s = rng:NextNumber(22, 30)
+		parte(pastaChao, { Shape = Enum.PartType.Cylinder, Size = Vector3.new(6, s * 2, s * 2), CFrame = CFrame.new(pos - Vector3.new(0, 3, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+			Color = corPedra, Material = M.Slate, Name = "Asteroide" })
+		parte(pai, { Shape = Enum.PartType.Ball, Size = Vector3.one * s * 1.6, CFrame = CFrame.new(pos - Vector3.new(0, s * 0.75, 0)), Color = corPedra:Lerp(Color3.new(0, 0, 0), 0.2), Material = M.Slate, Name = "AsteroideBaixo" })
+		Deco.cristal(pai, pos + Vector3.new(rng:NextNumber(-6, 6), 0, rng:NextNumber(-6, 6)), rng, corDetalhe)
+		moedaParkour(pai, pos + Vector3.new(0, 3, 0), ilha, 2)
+		-- caminho vindo da borda do solo
+		local borda = c + Vector3.new(math.cos(a) * (rBase + 8), 1, math.sin(a) * (rBase + 8))
+		local nPedras = math.max(3, math.floor((pos - borda).Magnitude / 9))
+		caminhoFlutuante(pai, borda, pos + Vector3.new(0, 1, 0), nPedras, corDetalhe, ilha, rng, true)
+		-- o maior desafio: ir de um asteroide para o outro
+		if anterior then
+			caminhoFlutuante(pai, anterior + Vector3.new(0, 1, 0), pos + Vector3.new(0, 1, 0), math.floor((pos - anterior).Magnitude / 11), corPedra:Lerp(Color3.new(1, 1, 1), 0.3), ilha, rng, true)
+		end
+		anterior = pos
+		if i == 3 then trofeuParkour(pai, pos + Vector3.new(8, 0, 8), ilha) end
+	end
+
+	-- planetas e luas no fundo (só decoração)
+	planeta(pai, c + Vector3.new(-700, 250, -500), 120, ehLua and Color3.fromRGB(80, 140, 255) or Color3.fromRGB(255, 120, 60), ehLua and nil or Color3.fromRGB(255, 220, 140))
+	planeta(pai, c + Vector3.new(650, 380, 400), 80, ehLua and Color3.fromRGB(255, 100, 140) or Color3.fromRGB(120, 255, 200), Color3.fromRGB(220, 200, 255))
+	planeta(pai, c + Vector3.new(200, -300, -800), 60, Color3.fromRGB(180, 180, 200))
+	-- estrelinhas
+	local brilho = bloco(pai, Vector3.new(2, 2, 2), CFrame.new(c + Vector3.new(0, 40, 0)), Color3.new(1, 1, 1))
+	brilho.Transparency = 1
+	brilho.CanCollide = false
+	brilho.CanQuery = false
+	particulas(brilho, { Rate = 25, Lifetime = NumberRange.new(4, 7), Speed = NumberRange.new(0.5, 1.5), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.6), NumberSequenceKeypoint.new(1, 0) }),
+		LightEmission = 1, Texture = "rbxasset://textures/particles/sparkles_main.dds", SpreadAngle = Vector2.new(180, 180), Shape = Enum.ParticleEmitterShape.Box,
+		Color = ColorSequence.new(corDetalhe, Color3.new(1, 1, 1)) })
+	brilho.Size = Vector3.new(R * 2, 60, R * 2)
+
+	-- foguete estacionado e os lançadores de volta / para a próxima ilha
+	local aPad = math.rad(250)
+	local pPad = c + Vector3.new(math.cos(aPad) * 70, 0, math.sin(aPad) * 70)
+	foguete(pai, CFrame.new(pPad + Vector3.new(-16, 0, 0)), Color3.fromRGB(240, 240, 250), ehLua and Color3.fromRGB(230, 60, 60) or Color3.fromRGB(200, 90, 255))
+	padLancador(pai, pPad, "Prado", "⬇️ Voltar ao Prado", Color3.fromRGB(80, 200, 255))
+	if ehLua then
+		local pPortal = c + Vector3.new(math.cos(aPad + 0.5) * 80, 0, math.sin(aPad + 0.5) * 80)
+		padLancador(pai, pPortal, "Nebulosa", "🌌 Portal para a Nebulosa Neon (Nv. 92)", Color3.fromRGB(220, 90, 255))
+	else
+		local pPortal = c + Vector3.new(math.cos(aPad + 0.5) * 80, 0, math.sin(aPad + 0.5) * 80)
+		padLancador(pai, pPortal, "Lua", "🌙 Voltar à Lua de Queijo", Color3.fromRGB(255, 210, 80))
+	end
+
+	praca(pai, ilha, c.Y)
+	local d = {}
+	d.arena = arena(pai, ilha, c.Y, rng)
+	d.treinadores = treinadores(pai, ilha, c.Y)
+	d.ovo = barracaOvo(pai, ilha, c.Y)
+	Mapa.dados[ilha.id] = d
+end
+
 ---------------------------------------------------------------------
 -- EXTRAS DO PRADO (ilha inicial)
 ---------------------------------------------------------------------
@@ -944,6 +1241,15 @@ local function extrasPrado()
 		Color = ColorSequence.new(Color3.fromRGB(150, 240, 255)), LightEmission = 1, SpreadAngle = Vector2.new(8, 8) })
 	placa(pad, "🚀 LANÇADOR PARA O CÉU (Nv. 60 recomendado)", Color3.fromRGB(200, 250, 255), UDim2.fromOffset(420, 46), Vector3.new(0, 7, 0), 160)
 	plataforma.Name = "BaseLancador"
+	-- foguete para a Lua de Queijo
+	local aF = math.rad(215)
+	local posF = c + Vector3.new(math.cos(aF) * 100, 0, math.sin(aF) * 100)
+	local pF = noChao(posF.X, posF.Z) or posF
+	terrain:FillCylinder(CFrame.new(pF.X, pF.Y - 6, pF.Z), 12, 24, M.Grass)
+	terrain:FillCylinder(CFrame.new(pF.X, pF.Y + 30, pF.Z), 60, 24, M.Air)
+	cilindro(pastaChao, 2, 22, CFrame.new(pF + Vector3.new(0, 0.5, 0)), Color3.fromRGB(70, 70, 85), M.Metal).Name = "BaseFoguete"
+	foguete(pai, CFrame.new(pF + Vector3.new(-10, 1.5, 0)), Color3.fromRGB(240, 240, 250), Color3.fromRGB(230, 60, 60))
+	padLancador(pai, pF + Vector3.new(9, 1, 0), "Lua", "🌙 FOGUETE PARA A LUA DE QUEIJO (Nv. 80)", Color3.fromRGB(255, 210, 80))
 end
 
 ---------------------------------------------------------------------
@@ -994,7 +1300,13 @@ function Mapa.gerar()
 	oceano()
 	for _, ilha in ipairs(Ilhas.lista) do
 		local ok, err = pcall(function()
-			if ilha.flutuante then gerarCeu(ilha) else gerarIlha(ilha) end
+			if ilha.espacial then
+				gerarEspaco(ilha)
+			elseif ilha.flutuante then
+				gerarCeu(ilha)
+			else
+				gerarIlha(ilha)
+			end
 		end)
 		if not ok then warn("[Mapa] erro na ilha " .. ilha.id .. ": " .. tostring(err)) end
 		task.wait()

@@ -1,5 +1,5 @@
 -- Ilhas.lua (ReplicatedStorage.Shared.Ilhas)
--- As 10 áreas do mapa. Os ids são os mesmos usados pelo módulo Monstros.
+-- As 12 áreas do mapa (10 no planeta + 2 no espaço). Os ids são os mesmos usados pelo módulo Monstros.
 -- centro = posição do meio da ilha (Y = nível do mar, que é 0). raio = tamanho.
 
 local Ilhas = {}
@@ -30,6 +30,13 @@ Ilhas.lista = {
 		desc = "Só dá para chegar pelo Lançador no Prado." },
 	{ id = "Abismo",   nome = "Abismo do Bug",    icone = "🕳️", centro = Vector3.new(-2139, 0, 496), raio = 334, nivel = 75,
 		chao = "Slate", beira = "Basalt", morro = "Slate", cor = Color3.fromRGB(60, 40, 80), ceu = "sombrio" },
+	-- ILHAS ESPACIAIS: flutuam bem alto, gravidade baixa. Chega pelo Foguete no Prado.
+	{ id = "Lua",      nome = "Lua de Queijo",       icone = "🌙", centro = Vector3.new(-900, 1100, 1500), raio = 300, nivel = 80,
+		chao = "Slate", beira = "Slate", morro = "Slate", cor = Color3.fromRGB(255, 215, 90), ceu = "espaco", flutuante = true, espacial = true,
+		desc = "Pegue o Foguete no Prado. Gravidade baixa!" },
+	{ id = "Nebulosa", nome = "Nebulosa Neon",       icone = "🌌", centro = Vector3.new(1100, 1400, 1700), raio = 270, nivel = 92,
+		chao = "Glass", beira = "Glass", morro = "Glass", cor = Color3.fromRGB(200, 90, 255), ceu = "nebulosa", flutuante = true, espacial = true,
+		desc = "Só pelo portal da Lua de Queijo." },
 }
 
 Ilhas.porId = {}
@@ -46,7 +53,7 @@ function Ilhas.naPosicao(pos: Vector3)
 		local dentro = dx * dx + dz * dz <= (ilha.raio * 1.1) ^ 2
 		if dentro then
 			if ilha.flutuante then
-				if pos.Y > c.Y - 80 then return ilha end
+				if pos.Y > c.Y - 80 and pos.Y < c.Y + 300 then return ilha end
 			elseif pos.Y < 300 then
 				return ilha
 			end

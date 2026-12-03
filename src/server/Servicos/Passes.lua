@@ -12,6 +12,7 @@ local Economia = require(script.Parent.Economia)
 local Passes = {}
 
 local function aplicarPasse(player, chave)
+	if player:GetAttribute("Passe_" .. chave) then return end
 	player:SetAttribute("Passe_" .. chave, true)
 	if chave == "VIP" then
 		local char = player.Character
@@ -64,7 +65,16 @@ local function verificarPasses(player)
 			if ok and tem then aplicarPasse(player, passe.chave) end
 		end
 	end
+	-- passes dados de presente por um admin (ficam salvos no perfil)
+	local p = Dados.esperar(player, 30)
+	if p and p.passesPresente then
+		for chave in pairs(p.passesPresente) do
+			if Config.passe(chave) then aplicarPasse(player, chave) end
+		end
+	end
 end
+
+Passes.aplicarPasse = aplicarPasse
 
 function Passes.iniciar()
 	Players.PlayerAdded:Connect(function(player)

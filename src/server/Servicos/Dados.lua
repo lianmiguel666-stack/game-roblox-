@@ -33,6 +33,8 @@ local PADRAO = {
 	recibos = {},        -- ids de compras já processadas
 	stats = { cliques = 0, capturas = 0, vitorias = 0, ovos = 0, tempo = 0 },
 	tutorial = false,
+	asaDelta = false,
+	passesPresente = {}, -- passes dados de presente pelo admin: [chave] = true
 }
 
 local store

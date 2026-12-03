@@ -157,11 +157,30 @@ Config.PASSES = {
 	{ chave = "EquipeExtra",  id = 0, nome = "+2 na Equipe",    icone = "🧩", preco = 249, desc = "Leve 5 monstros na equipe em vez de 3" },
 	{ chave = "CapturaFacil", id = 0, nome = "Captura Fácil",   icone = "🎯", preco = 179, desc = "Alvos maiores e mais tempo na captura" },
 	{ chave = "SorteDupla",   id = 0, nome = "Sorte Dupla",     icone = "🍀", preco = 229, desc = "2x chance de brilhante e raros nos ovos" },
+	{ chave = "AsaDelta",     id = 0, nome = "Asa Delta Arco-íris", icone = "🪂", preco = 129, desc = "Ganha a asa delta na hora, colorida e 40% mais rápida" },
+	{ chave = "Velocidade",   id = 0, nome = "Tênis Turbo",     icone = "👟", preco = 99,  desc = "Corre 35% mais rápido e pula mais alto" },
 }
 
 -- Contas que ganham TODOS os passes de graça. O dono do jogo (game.CreatorId) já ganha
 -- automaticamente; coloque aqui outros UserIds se quiser (ex.: { 12345678 }).
 Config.DONOS_EXTRAS = {}
+
+-- ADMINS: o dono do jogo já é admin. Coloque aqui o UserId de quem mais pode usar os
+-- comandos (/dar, /banir, /kick...). Ex.: Config.ADMINS = { 12345678 }
+Config.ADMINS = {}
+
+-- ASA DELTA (aperte F no ar para abrir)
+Config.ASA_DELTA_PRECO = 2500        -- moedas
+Config.ASA_VELOCIDADE = 52           -- velocidade para frente
+Config.ASA_VELOCIDADE_PASSE = 1.4    -- multiplicador do passe Asa Delta Arco-íris
+
+-- PARKOUR (moedas nas torres de cada ilha)
+Config.PARKOUR_MOEDA_BASE = 12       -- moedas por moedinha na 1ª ilha (cresce por ilha)
+Config.PARKOUR_RECARGA = 45          -- segundos para a mesma moedinha voltar
+Config.PARKOUR_TOPO_RECARGA = 300    -- segundos para pegar o prêmio do topo de novo
+
+-- ESPAÇO
+Config.GRAVIDADE_ESPACO = 60         -- gravidade nas ilhas espaciais (normal = 196.2)
 
 function Config.passe(chave: string)
 	for _, p in ipairs(Config.PASSES) do

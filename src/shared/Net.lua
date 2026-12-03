@@ -25,11 +25,14 @@ local EVENTOS = {
 	"Efeito",           -- servidor -> todos: efeitos visuais genéricos
 	"TentarCaptura",    -- cliente -> servidor: clicou num monstro selvagem
 	"IlhaNova",         -- servidor -> cliente: descobriu uma ilha
+	"AsaDelta",         -- cliente -> servidor: abrir/fechar a asa delta
+	"MoedaPega",        -- servidor -> cliente: pegou moedinha de parkour
 }
 
 local FUNCOES = {
 	"ComprarUpgrade", "ComprarOvo", "Renascer", "Equipar", "DefinirLider",
 	"Soltar", "ComprarPasse", "ViajarPara", "PegarBarco", "ComprarProduto", "PegarDiario", "PedirDados", "Apelidar",
+	"ComprarAsaDelta",
 }
 
 local Net = {}
