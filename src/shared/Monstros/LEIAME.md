@@ -9,15 +9,15 @@ local Monstros = require(game.ReplicatedStorage.Shared.Monstros)
 | Arquivo | O que tem |
 |---|---|
 | `init.lua` | API (funções abaixo) e validação automática dos dados |
-| `MonsterData.lua` | 52 monstros, raridades, elementos, ilhas, evolução |
-| `Habilidades.lua` | 154 golpes de batalha com efeitos (queimar, congelar, cura...) |
-| `BossData.lua` | 10 chefes (1 por ilha), 3 fases cada, ataques de área |
+| `MonsterData.lua` | 76 monstros, raridades, elementos, 12 ilhas (2 no espaço), evolução |
+| `Habilidades.lua` | 172 golpes de batalha com efeitos (queimar, congelar, cura...) |
+| `BossData.lua` | 12 chefes (1 por ilha), 3 fases cada, ataques de área |
 | `MonsterBuilder.lua` | Monta o modelo quadrado do monstro com juntas para animação |
 | `BossBuilder.lua` | Monta o chefe gigante e troca o visual a cada fase |
 
 ## Monstros
 
-- **42 monstros selvagens** (4 ou 5 por ilha) + **10 exclusivos de chefe** (`spawnavel = false`, só caem como prêmio).
+- **64 monstros selvagens** (4 a 7 por ilha) + **12 exclusivos de chefe** (`spawnavel = false`, só caem como prêmio).
 - Cada um tem **3 estágios de evolução** com nome próprio. Evolui no nível 15 (estágio 2) e 35 (estágio 3), pagando moedas/gemas (`Monstros.podeEvoluir`).
 - Ao evoluir: status x1,6 / x2,5, o modelo cresce (x1,35 / x1,8), ganha enfeites novos e libera golpes novos.
 - **Raridades**: Comum, Incomum, Raro, Épico, Lendário, Mítico, Secreto. Lendário pra cima tem aura brilhante.
@@ -26,16 +26,18 @@ local Monstros = require(game.ReplicatedStorage.Shared.Monstros)
 
 | Ilha | Monstros (raridade) | Chefe |
 |---|---|---|
-| Prado | Torradinho (C), Batatão (C), Vaquinha Patinete (I), Abacaxi Tenor (R), Pudim Tremilique (E) | Rei Torradão |
-| Praia | Siri Cafezinho (C), Tubarão de Chinelo (I), Coqueiro Sunguinha (R), Polvo DJ (E) | Almirante Caranguejão |
-| Floresta | Sapo Sanfoneiro (C), Esquilo Turbina (I), Cogumelo Sonolento (R), Árvore Tiozão (E), Coruja Wi-Fi (L) | Mãe Raiz |
-| Pântano | Mosquito Motoboy (C), Jacaré de Bota (I), Lesma Influencer (R), Panela Bruxa (E) | Sapo-Rei Engasgado |
-| Deserto | Cacto Abraçador (C), Camelo Wi-Fi (R), Pirâmide Dançante (E), Escorpião Contador (L) | Faraó Sem Sinal |
-| Vulcão | Pimentinha Furiosa (C), Churrasqueira Ambulante (I), Gato de Lava (R), Dragão Marmita (L) | Grelhador Supremo |
-| Gelo | Pinguim Geladeira (C), Boneco de Neve Fofoqueiro (I), Picolé Ninja (R), Mamute de Sorvete (L) | Freezer Ancestral |
-| Cidade | Hidrante Raivoso (C), Geladeira Gamer (R), Ônibus Lagarta (E), TV Fantasma (L) | Prefeito Robô Buzina |
-| Céu | Pombo Executivo (I), Nuvem Pipoqueira (R), Avião de Papel Sincero (E), Fênix de Algodão Doce (M) | Pombo Imperador |
+| Prado | Torradinho (C), Batatão (C), Vaquinha Patinete (I), Abacaxi Tenor (R), Pudim Tremilique (E), Minhocão de Pijama (I), Galinha Despertador (R) | Rei Torradão |
+| Praia | Siri Cafezinho (C), Tubarão de Chinelo (I), Coqueiro Sunguinha (R), Polvo DJ (E), Gaivota Ladra (C), Estrela-do-Mar Cantora (R) | Almirante Caranguejão |
+| Floresta | Sapo Sanfoneiro (C), Esquilo Turbina (I), Cogumelo Sonolento (R), Árvore Tiozão (E), Coruja Wi-Fi (L), Joaninha Tanque (R) | Mãe Raiz |
+| Pântano | Mosquito Motoboy (C), Jacaré de Bota (I), Lesma Influencer (R), Panela Bruxa (E), Pato de Borracha (I) | Sapo-Rei Engasgado |
+| Deserto | Cacto Abraçador (C), Camelo Wi-Fi (R), Pirâmide Dançante (E), Escorpião Contador (L), Tatu Bola de Boliche (I) | Faraó Sem Sinal |
+| Vulcão | Pimentinha Furiosa (C), Churrasqueira Ambulante (I), Gato de Lava (R), Dragão Marmita (L), Marshmallow Tostado (E) | Grelhador Supremo |
+| Gelo | Pinguim Geladeira (C), Boneco de Neve Fofoqueiro (I), Picolé Ninja (R), Mamute de Sorvete (L), Urso de Pantufa (E) | Freezer Ancestral |
+| Cidade | Hidrante Raivoso (C), Geladeira Gamer (R), Ônibus Lagarta (E), TV Fantasma (L), Semáforo Indeciso (I) | Prefeito Robô Buzina |
+| Céu | Pombo Executivo (I), Nuvem Pipoqueira (R), Avião de Papel Sincero (E), Fênix de Algodão Doce (M), Balão Murcho (C) | Pombo Imperador |
 | Abismo | Lula Lanterna (R), Peixe Boleto (E), Cubo Infinito (M), Errinho 404 (Secreto) | O Grande Bug |
+| Lua (espaço) | Queijinho Lunar (C), Astro-Batata (I), ET Fofoqueiro (R), Foguete Apressado (E), Satélite Fofoqueiro (L) | Imperatriz do Queijo |
+| Nebulosa (espaço) | Estrelinha Cadente (C), Cometa Atrasado (R), Polvo Galáctico (E), Ovni Taxista (L), Buraco Negro (M), Planetinha Anelado (Secreto) | O Grande Vácuo |
 
 ## Captura (clicar nos pontos certos)
 
@@ -76,7 +78,8 @@ Monstros.BossBuilder.aplicarFase(chefe, fase)
 - O `cframe` é o ponto no chão; a frente é o -Z.
 - `Raiz` (invisível, ancorada) → Motor6D `Corpo` → Motor6D `Cabeca`, `BracoE`, `BracoD`, `PernaE`, `PernaD`, e quando existir `AsaE`, `AsaD`, `Cauda`.
 - Voadores têm asas no lugar de braços; peixes têm nadadeiras (`BracoE/BracoD`) e `Cauda`, sem pernas.
-- Olhos: `OlhoE/OlhoD`, pupilas `PupilaE/PupilaD` (dá para piscar mudando o tamanho).
+- Olhos: `OlhoE/OlhoD`, íris `PupilaCorE/D`, pupilas `PupilaE/PupilaD` e brilhos `PupilaBrilho` (tudo que começa com Olho/Pupila encolhe quando pisca).
+- Visual: cabeça grande estilo chibi, bochechas, cílios, bordas claras/escuras, mãos e pés em outro tom. Estágio 2 ganha listras; estágio 3 ganha ombreiras e um emblema do elemento nas costas.
 - Atributos: `MonstroId`, `Estagio`, `Raridade`, `Elemento`, `Locomocao` (anda/voa/nada/pula), `Forma`, `Brilhante`, `Tamanho`, `Escala`.
 
 ## Como balancear

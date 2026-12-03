@@ -116,20 +116,37 @@ local function membro(ctx, nome, pai, tamanho, cor, c0, c1)
 	return p
 end
 
+-- Mão e pé em tom diferente deixam o bloco com "cara de boneco"
+local function mao(ctx, nomeBraco, cor)
+	local d = ctx.dim(nomeBraco)
+	ctx.add(nomeBraco, V3(d.X * 1.12, math.min(0.6, d.Y * 0.3), d.Z * 1.12), cor, V3(0, -d.Y / 2 + math.min(0.3, d.Y * 0.15), 0), nil, nil, "Mao")
+end
+
+local function pe(ctx, nomePerna, cor, frente)
+	local d = ctx.dim(nomePerna)
+	ctx.add(nomePerna, V3(d.X * 1.15, 0.45, d.Z * 1.25 + (frente or 0.3)), cor,
+		V3(0, -d.Y / 2 + 0.22, -(frente or 0.3) / 2), nil, nil, "Pe")
+end
+
 function CORPOS.bipede(ctx)
-	local legH = 1.4
-	local corpo, cw, ch, cd = corpoBase(ctx, V3(3, 3, 2.2), legH)
-	local hw, hh, hd = math.max(cw * 0.95, 2.8), 2.8, math.max(cd, 2.6)
+	local legH = 1.1
+	local corpo, cw, ch, cd = corpoBase(ctx, V3(2.6, 2.4, 2), legH)
+	-- cabeça grande (estilo chibi)
+	local hw, hh, hd = math.max(cw * 1.25, 3.2), math.max(3, ch * 0.9), math.max(cd * 1.3, 2.8)
 	membro(ctx, "Cabeca", corpo, V3(hw, hh, hd), ctx.cores.corpo, ctx.C(0, ch / 2, 0), ctx.C(0, -hh / 2, 0))
 	local armH = ch * 0.8
+	local escuro = escurecer(ctx.cores.corpo, 0.3)
 	for _, lado in ipairs({ -1, 1 }) do
 		local suf = lado < 0 and "E" or "D"
-		membro(ctx, "Braco" .. suf, corpo, V3(0.9, armH, 0.9), ctx.cores.corpo,
-			ctx.C(lado * (cw / 2 + 0.45), ch / 2 - 0.35, 0), ctx.C(0, armH / 2 - 0.35, 0))
-		membro(ctx, "Perna" .. suf, corpo, V3(1.1, legH, 1.2), escurecer(ctx.cores.corpo),
+		membro(ctx, "Braco" .. suf, corpo, V3(0.85, armH, 0.85), ctx.cores.corpo,
+			ctx.C(lado * (cw / 2 + 0.42), ch / 2 - 0.3, 0), ctx.C(0, armH / 2 - 0.3, 0))
+		mao(ctx, "Braco" .. suf, clarear(ctx.cores.corpo, 0.2))
+		membro(ctx, "Perna" .. suf, corpo, V3(1, legH, 1.05), escurecer(ctx.cores.corpo, 0.15),
 			ctx.C(lado * cw / 4, -ch / 2, 0), ctx.C(0, legH / 2, 0))
+		pe(ctx, "Perna" .. suf, escuro)
 	end
-	ctx.add("Corpo", V3(cw * 0.6, ch * 0.55, 0.1), ctx.cores.detalhe, V3(0, -ch * 0.1, -cd / 2 - 0.05), nil, nil, "Barriga")
+	ctx.add("Corpo", V3(cw * 0.62, ch * 0.6, 0.1), ctx.cores.detalhe, V3(0, -ch * 0.08, -cd / 2 - 0.05), nil, nil, "Barriga")
+	ctx.add("Corpo", V3(cw * 0.4, ch * 0.38, 0.1), clarear(ctx.cores.detalhe, 0.25), V3(0, -ch * 0.12, -cd / 2 - 0.09), nil, nil, "Barriga")
 	return "Cabeca"
 end
 
@@ -137,16 +154,18 @@ function CORPOS.objeto(ctx)
 	local legH = 1.2
 	local corpo, cw, ch, cd = corpoBase(ctx, V3(3, 3, 2), legH)
 	local th = math.max(0.5, ch * 0.18)
-	membro(ctx, "Cabeca", corpo, V3(cw * 1.04, th, cd * 1.04), ctx.cores.detalhe, ctx.C(0, ch / 2, 0), ctx.C(0, -th / 2, 0))
+	membro(ctx, "Cabeca", corpo, V3(cw * 1.06, th, cd * 1.06), ctx.cores.detalhe, ctx.C(0, ch / 2, 0), ctx.C(0, -th / 2, 0))
 	local armH = ch * 0.7
 	for _, lado in ipairs({ -1, 1 }) do
 		local suf = lado < 0 and "E" or "D"
 		membro(ctx, "Braco" .. suf, corpo, V3(0.45, armH, 0.45), ESCURO,
 			ctx.C(lado * (cw / 2 + 0.25), ch * 0.15, 0), ctx.C(0, armH / 2 - 0.2, 0))
-		ctx.add("Braco" .. suf, V3(0.7, 0.7, 0.7), BRANCO, V3(0, -armH / 2, 0), nil, nil, "Luva")
+		ctx.add("Braco" .. suf, V3(0.8, 0.8, 0.8), BRANCO, V3(0, -armH / 2, 0), nil, nil, "Luva")
+		ctx.add("Braco" .. suf, V3(0.85, 0.2, 0.85), rgb(220, 220, 230), V3(0, -armH / 2 + 0.45, 0), nil, nil, "Punho")
 		membro(ctx, "Perna" .. suf, corpo, V3(0.5, legH, 0.5), ESCURO,
 			ctx.C(lado * cw / 4, -ch / 2, 0), ctx.C(0, legH / 2, 0))
-		ctx.add("Perna" .. suf, V3(0.9, 0.4, 1.2), ctx.cores.detalhe, V3(0, -legH / 2 + 0.2, -0.2), nil, nil, "Sapato")
+		ctx.add("Perna" .. suf, V3(1, 0.45, 1.35), ctx.cores.detalhe, V3(0, -legH / 2 + 0.22, -0.25), nil, nil, "Sapato")
+		ctx.add("Perna" .. suf, V3(1.02, 0.12, 0.5), BRANCO, V3(0, -legH / 2 + 0.06, -0.72), nil, nil, "Sola")
 	end
 	return "Corpo"
 end
@@ -154,118 +173,196 @@ end
 function CORPOS.blob(ctx)
 	local legH = 0.7
 	local corpo, cw, ch, cd = corpoBase(ctx, V3(3.6, 2.4, 3.2), legH)
-	local hh = ch * 0.8
-	membro(ctx, "Cabeca", corpo, V3(cw * 0.85, hh, cd * 0.85), ctx.cores.corpo, ctx.C(0, ch / 2, 0), ctx.C(0, -hh / 2, 0))
+	local hh = ch * 0.85
+	membro(ctx, "Cabeca", corpo, V3(cw * 0.88, hh, cd * 0.88), ctx.cores.corpo, ctx.C(0, ch / 2, 0), ctx.C(0, -hh / 2, 0))
 	for _, lado in ipairs({ -1, 1 }) do
 		local suf = lado < 0 and "E" or "D"
 		membro(ctx, "Braco" .. suf, corpo, V3(0.8, 1.1, 0.8), ctx.cores.corpo,
 			ctx.C(lado * (cw / 2 + 0.4), 0.2, 0), ctx.C(0, 0.4, 0))
-		membro(ctx, "Perna" .. suf, corpo, V3(1.2, legH, 1.3), escurecer(ctx.cores.corpo),
+		mao(ctx, "Braco" .. suf, clarear(ctx.cores.corpo, 0.2))
+		membro(ctx, "Perna" .. suf, corpo, V3(1.2, legH, 1.3), escurecer(ctx.cores.corpo, 0.2),
 			ctx.C(lado * cw / 4, -ch / 2, 0), ctx.C(0, legH / 2, 0))
+		for i = -1, 1 do -- dedinhos
+			ctx.add("Perna" .. suf, V3(0.3, 0.3, 0.3), escurecer(ctx.cores.corpo, 0.35), V3(i * 0.38, -legH / 2 + 0.15, -0.75), nil, nil, "Dedo")
+		end
 	end
+	ctx.add("Corpo", V3(cw * 0.6, ch * 0.55, 0.1), clarear(ctx.cores.corpo, 0.25), V3(0, -ch * 0.12, -cd / 2 - 0.05), nil, nil, "Barriga")
 	return "Cabeca"
 end
 
 function CORPOS.quadrupede(ctx)
-	local legH = 1.6
+	local legH = 1.5
 	local corpo, cw, ch, cd = corpoBase(ctx, V3(2.8, 2.2, 4.2), legH)
-	local hw, hh, hd = math.max(cw * 0.95, 2.4), 2.4, 2.4
+	local hw, hh, hd = math.max(cw * 1.1, 2.8), 2.7, 2.6
 	membro(ctx, "Cabeca", corpo, V3(hw, hh, hd), ctx.cores.corpo,
-		ctx.C(0, ch * 0.3, -cd / 2), ctx.C(0, -hh * 0.2, hd * 0.35))
+		ctx.C(0, ch * 0.35, -cd / 2), ctx.C(0, -hh * 0.25, hd * 0.3))
 	for _, lado in ipairs({ -1, 1 }) do
 		local suf = lado < 0 and "E" or "D"
-		local cor = escurecer(ctx.cores.corpo, 0.15)
-		membro(ctx, "Braco" .. suf, corpo, V3(1, legH, 1), cor,
-			ctx.C(lado * (cw / 2 - 0.5), -ch / 2, -cd / 2 + 0.6), ctx.C(0, legH / 2, 0))
-		membro(ctx, "Perna" .. suf, corpo, V3(1, legH, 1), cor,
-			ctx.C(lado * (cw / 2 - 0.5), -ch / 2, cd / 2 - 0.6), ctx.C(0, legH / 2, 0))
+		local cor = escurecer(ctx.cores.corpo, 0.12)
+		for _, n in ipairs({ "Braco", "Perna" }) do
+			local z = n == "Braco" and (-cd / 2 + 0.6) or (cd / 2 - 0.6)
+			membro(ctx, n .. suf, corpo, V3(1, legH, 1), cor, ctx.C(lado * (cw / 2 - 0.5), -ch / 2, z), ctx.C(0, legH / 2, 0))
+			ctx.add(n .. suf, V3(1.1, 0.4, 1.15), escurecer(ctx.cores.corpo, 0.4), V3(0, -legH / 2 + 0.2, -0.05), nil, nil, "Casco")
+		end
 	end
+	-- focinho
+	local d = ctx.dim("Cabeca")
+	ctx.add("Cabeca", V3(d.X * 0.55, d.Y * 0.3, 0.5), clarear(ctx.cores.corpo, 0.25), V3(0, -d.Y * 0.3, -d.Z / 2 - 0.2), nil, nil, "Focinho")
+	ctx.add("Corpo", V3(cw * 0.8, 0.12, cd * 0.7), clarear(ctx.cores.corpo, 0.2), V3(0, -ch / 2 - 0.02, 0), nil, nil, "Barriga")
 	return "Cabeca"
 end
 
 function CORPOS.voador(ctx)
 	local legH = 0.9
 	local corpo, cw, ch, cd = corpoBase(ctx, V3(2.4, 2.2, 2.4), legH)
-	local hh = 2.4
-	membro(ctx, "Cabeca", corpo, V3(math.max(cw, 2.6), hh, math.max(cd, 2.4)), ctx.cores.corpo,
+	local hh = 2.8
+	membro(ctx, "Cabeca", corpo, V3(math.max(cw * 1.2, 3), hh, math.max(cd * 1.15, 2.8)), ctx.cores.corpo,
 		ctx.C(0, ch / 2, 0), ctx.C(0, -hh / 2, 0))
 	for _, lado in ipairs({ -1, 1 }) do
 		local suf = lado < 0 and "E" or "D"
 		membro(ctx, "Asa" .. suf, corpo, V3(3, 0.3, 2), ctx.cores.detalhe,
 			ctx.C(lado * cw / 2, ch * 0.2, 0.2), ctx.C(-lado * 1.5, 0, 0))
-		ctx.add("Asa" .. suf, V3(1, 0.32, 1.2), escurecer(ctx.cores.detalhe), V3(lado * 1, 0, 0.5), nil, nil, "Pena")
+		-- penas em degrau
+		for i = 0, 2 do
+			ctx.add("Asa" .. suf, V3(0.8, 0.32, 0.6 + i * 0.25), (i % 2 == 0) and escurecer(ctx.cores.detalhe, 0.15) or clarear(ctx.cores.detalhe, 0.15),
+				V3(lado * (0.3 + i * 0.85), 0, 1 + i * 0.12), nil, nil, "Pena")
+		end
 		membro(ctx, "Perna" .. suf, corpo, V3(0.5, legH, 0.5), ctx.cores.extra,
 			ctx.C(lado * cw / 4, -ch / 2, 0), ctx.C(0, legH / 2, 0))
-		ctx.add("Perna" .. suf, V3(0.8, 0.25, 1), ctx.cores.extra, V3(0, -legH / 2 + 0.12, -0.2), nil, nil, "Pe")
+		ctx.add("Perna" .. suf, V3(0.9, 0.25, 1.1), ctx.cores.extra, V3(0, -legH / 2 + 0.12, -0.25), nil, nil, "Pe")
 	end
-	ctx.add("Corpo", V3(cw * 0.6, ch * 0.6, 0.1), ctx.cores.detalhe, V3(0, -ch * 0.05, -cd / 2 - 0.05), nil, nil, "Barriga")
+	ctx.add("Corpo", V3(cw * 0.65, ch * 0.65, 0.1), clarear(ctx.cores.detalhe, 0.15), V3(0, -ch * 0.05, -cd / 2 - 0.05), nil, nil, "Barriga")
+	ctx.add("Corpo", V3(0.4, 0.3, 1.2), ctx.cores.detalhe, V3(0, 0, cd / 2 + 0.5), CFrame.Angles(0.4, 0, 0), nil, "Rabo")
 	return "Cabeca"
 end
 
 function CORPOS.peixe(ctx)
 	local corpo, cw, ch, cd = corpoBase(ctx, V3(2.4, 2.4, 4), 0.4)
-	membro(ctx, "Cabeca", corpo, V3(math.max(cw, 2.4) * 1.05, ch * 1.05, 2.2), ctx.cores.corpo,
-		ctx.C(0, 0, -cd / 2), ctx.C(0, 0, 1.1))
+	membro(ctx, "Cabeca", corpo, V3(math.max(cw, 2.4) * 1.12, ch * 1.12, 2.4), ctx.cores.corpo,
+		ctx.C(0, 0, -cd / 2), ctx.C(0, 0, 1.2))
 	membro(ctx, "Cauda", corpo, V3(0.4, ch * 0.9, 1.8), ctx.cores.detalhe, ctx.C(0, 0.1, cd / 2), ctx.C(0, 0, -0.9))
+	ctx.add("Cauda", V3(0.42, ch * 1.2, 0.6), escurecer(ctx.cores.detalhe, 0.15), V3(0, 0, 0.9), nil, nil, "PontaCauda")
 	for _, lado in ipairs({ -1, 1 }) do
 		local suf = lado < 0 and "E" or "D"
 		membro(ctx, "Braco" .. suf, corpo, V3(1.4, 0.25, 1), ctx.cores.detalhe,
 			ctx.C(lado * cw / 2, -ch * 0.25, -cd * 0.15), ctx.C(-lado * 0.7, 0, 0))
 	end
-	ctx.add("Corpo", V3(cw * 1.02, ch * 0.35, cd * 0.9), ctx.cores.detalhe, V3(0, -ch * 0.33, 0), nil, nil, "Barriga")
+	ctx.add("Corpo", V3(cw * 1.02, ch * 0.35, cd * 0.9), clarear(ctx.cores.detalhe, 0.1), V3(0, -ch * 0.33, 0), nil, nil, "Barriga")
+	for i = -1, 1 do -- escamas
+		ctx.add("Corpo", V3(cw * 1.03, 0.15, 0.35), escurecer(ctx.cores.corpo, 0.15), V3(0, ch * 0.15, i * cd * 0.25), nil, nil, "Escama")
+	end
 	return "Cabeca"
 end
 
 ---------------------------------------------------------------------
 -- ROSTO
+-- Olho = branco + íris colorida + pupila + 2 brilhos. Tudo que começa com
+-- "Olho"/"Pupila" encolhe quando o monstro pisca (MonsterAnimator).
 ---------------------------------------------------------------------
 local function fazerRosto(ctx, nomeParte, tipo)
 	local d = ctx.dim(nomeParte)
 	local fw, fh = d.X, d.Y
 	local z = -d.Z / 2
-	local olho = math.clamp(math.min(fw, fh) * 0.34, 0.5, 1.4)
-	local ex, ey = math.max(fw * 0.22, olho * 0.65), fh * 0.12
+	local olho = math.clamp(math.min(fw, fh) * 0.36, 0.55, 1.5)
+	local ex, ey = math.max(fw * 0.23, olho * 0.68), fh * 0.1
 	ctx.rosto = { parte = nomeParte, ex = ex, ey = ey, olho = olho, z = z, fw = fw, fh = fh }
+	local corIris = ctx.corOlho
 
 	for _, lado in ipairs({ -1, 1 }) do
 		local suf = lado < 0 and "E" or "D"
-		local tam = olho * ((tipo == "doido" and lado == 1) and 1.3 or 1)
-		ctx.add(nomeParte, V3(tam, tam * 1.1, 0.12), BRANCO, V3(lado * ex, ey, z - 0.06), nil, nil, "Olho" .. suf)
-		local px, py = lado * ex - lado * tam * 0.12, ey - tam * 0.1
-		if tipo == "doido" then py = ey + (lado == 1 and tam * 0.15 or -tam * 0.2) end
-		ctx.add(nomeParte, V3(tam * 0.5, tam * 0.55, 0.08), ESCURO, V3(px, py, z - 0.14), nil, nil, "Pupila" .. suf)
-		ctx.add(nomeParte, V3(tam * 0.18, tam * 0.18, 0.05), BRANCO, V3(px + tam * 0.1, py + tam * 0.14, z - 0.19), nil, nil, "Brilho")
+		local tam = olho * ((tipo == "doido" and lado == 1) and 1.25 or 1)
+		ctx.add(nomeParte, V3(tam, tam * 1.15, 0.12), BRANCO, V3(lado * ex, ey, z - 0.06), nil, nil, "Olho" .. suf)
+		-- olhando um pouquinho para dentro e para baixo (fica fofo)
+		local px, py = lado * ex - lado * tam * 0.1, ey - tam * 0.08
+		if tipo == "doido" then py = ey + (lado == 1 and tam * 0.15 or -tam * 0.18) end
+		if tipo == "sono" then py = ey - tam * 0.2 end
+		ctx.add(nomeParte, V3(tam * 0.72, tam * 0.8, 0.06), corIris, V3(px, py, z - 0.14), nil, nil, "PupilaCor" .. suf)
+		ctx.add(nomeParte, V3(tam * 0.4, tam * 0.48, 0.05), ESCURO, V3(px, py - tam * 0.04, z - 0.18), nil, nil, "Pupila" .. suf)
+		ctx.add(nomeParte, V3(tam * 0.22, tam * 0.22, 0.04), BRANCO, V3(px + lado * 0 + tam * 0.12, py + tam * 0.16, z - 0.22), nil, nil, "PupilaBrilho")
+		ctx.add(nomeParte, V3(tam * 0.11, tam * 0.11, 0.04), BRANCO, V3(px - tam * 0.14, py - tam * 0.18, z - 0.22), nil, nil, "PupilaBrilho")
 		if tipo == "sono" then
-			ctx.add(nomeParte, V3(tam * 1.08, tam * 0.62, 0.06), escurecer(ctx.cores.corpo, 0.1),
-				V3(lado * ex, ey + tam * 0.3, z - 0.22), nil, nil, "Palpebra" .. suf)
+			ctx.add(nomeParte, V3(tam * 1.1, tam * 0.62, 0.06), escurecer(ctx.cores.corpo, 0.1),
+				V3(lado * ex, ey + tam * 0.3, z - 0.25), nil, nil, "Palpebra" .. suf)
+			ctx.add(nomeParte, V3(tam * 1.12, tam * 0.08, 0.07), ESCURO, V3(lado * ex, ey + tam * 0.0, z - 0.26), nil, nil, "Cilio")
 		elseif tipo == "bravo" then
-			ctx.add(nomeParte, V3(tam * 1.1, tam * 0.22, 0.1), ESCURO, V3(lado * ex, ey + tam * 0.75, z - 0.1),
+			ctx.add(nomeParte, V3(tam * 1.15, tam * 0.24, 0.1), ESCURO, V3(lado * ex, ey + tam * 0.78, z - 0.1),
 				CFrame.Angles(0, 0, lado * 0.35), nil, "Sobrancelha" .. suf)
 		elseif tipo == "serio" then
-			ctx.add(nomeParte, V3(tam * 1.1, tam * 0.2, 0.1), ESCURO, V3(lado * ex, ey + tam * 0.7, z - 0.1), nil, nil, "Sobrancelha" .. suf)
+			ctx.add(nomeParte, V3(tam * 1.15, tam * 0.2, 0.1), ESCURO, V3(lado * ex, ey + tam * 0.72, z - 0.1), nil, nil, "Sobrancelha" .. suf)
+		else
+			-- cílios: linha escura em cima do olho + pontinha para fora
+			ctx.add(nomeParte, V3(tam * 1.08, tam * 0.1, 0.13), ESCURO, V3(lado * ex, ey + tam * 0.6, z - 0.06), nil, nil, "Cilio")
+			ctx.add(nomeParte, V3(tam * 0.2, tam * 0.1, 0.13), ESCURO, V3(lado * (ex + tam * 0.58), ey + tam * 0.66, z - 0.06),
+				CFrame.Angles(0, 0, lado * 0.5), nil, "Cilio")
+		end
+		if tipo ~= "bravo" and tipo ~= "serio" then
+			local b = ctx.add(nomeParte, V3(math.min(tam * 0.55, fw * 0.16), tam * 0.22, 0.04), ROSA,
+				V3(lado * (ex + tam * 0.22), ey - tam * 0.78, z - 0.02), nil, nil, "Bochecha")
+			b.Transparency = 0.2
 		end
 	end
 
-	local my = -fh * 0.2
+	local my = -fh * 0.22
 	if tipo == "feliz" then
-		ctx.add(nomeParte, V3(fw * 0.28, fh * 0.07, 0.1), ESCURO, V3(0, my, z - 0.05), nil, nil, "Boca")
+		-- sorriso em degrau
+		ctx.add(nomeParte, V3(fw * 0.22, fh * 0.07, 0.1), ESCURO, V3(0, my, z - 0.05), nil, nil, "Boca")
 		for _, lado in ipairs({ -1, 1 }) do
-			ctx.add(nomeParte, V3(fh * 0.07, fh * 0.07, 0.1), ESCURO, V3(lado * fw * 0.16, my + fh * 0.05, z - 0.05), nil, nil, "Boca")
+			ctx.add(nomeParte, V3(fh * 0.07, fh * 0.07, 0.1), ESCURO, V3(lado * (fw * 0.11 + fh * 0.035), my + fh * 0.05, z - 0.05), nil, nil, "Boca")
 		end
-		ctx.add(nomeParte, V3(fw * 0.12, fh * 0.05, 0.08), ROSA, V3(0, my - fh * 0.04, z - 0.06), nil, nil, "Lingua")
+		ctx.add(nomeParte, V3(fw * 0.1, fh * 0.045, 0.08), ROSA, V3(0, my - fh * 0.03, z - 0.07), nil, nil, "Lingua")
 	elseif tipo == "bravo" then
-		ctx.add(nomeParte, V3(fw * 0.3, fh * 0.07, 0.1), ESCURO, V3(0, my, z - 0.05), nil, nil, "Boca")
+		ctx.add(nomeParte, V3(fw * 0.32, fh * 0.09, 0.1), ESCURO, V3(0, my, z - 0.05), nil, nil, "Boca")
 		for _, lado in ipairs({ -1, 1 }) do
-			ctx.add(nomeParte, V3(fw * 0.05, fh * 0.06, 0.06), BRANCO, V3(lado * fw * 0.09, my + fh * 0.005, z - 0.11), nil, nil, "Dente")
+			ctx.add(nomeParte, V3(fw * 0.06, fh * 0.07, 0.06), BRANCO, V3(lado * fw * 0.1, my + fh * 0.01, z - 0.11), nil, nil, "Dente")
+			ctx.add(nomeParte, V3(fw * 0.05, fh * 0.05, 0.06), BRANCO, V3(lado * fw * 0.02, my - fh * 0.015, z - 0.11), nil, nil, "Dente")
 		end
 	elseif tipo == "sono" then
 		ctx.add(nomeParte, V3(fw * 0.1, fh * 0.08, 0.1), ESCURO, V3(0, my, z - 0.05), nil, nil, "Boca")
+		ctx.add(nomeParte, V3(fw * 0.05, fh * 0.12, 0.05), rgb(150, 210, 255), V3(fw * 0.08, my - fh * 0.08, z - 0.06), nil, nil, "Baba")
 	elseif tipo == "doido" then
 		ctx.add(nomeParte, V3(fw * 0.3, fh * 0.17, 0.1), ESCURO, V3(0, my - fh * 0.02, z - 0.05), nil, nil, "Boca")
-		ctx.add(nomeParte, V3(fw * 0.15, fh * 0.07, 0.06), ROSA, V3(fw * 0.04, my - fh * 0.07, z - 0.1), nil, nil, "Lingua")
-		ctx.add(nomeParte, V3(fw * 0.06, fh * 0.06, 0.06), BRANCO, V3(-fw * 0.08, my + fh * 0.04, z - 0.1), nil, nil, "Dente")
+		ctx.add(nomeParte, V3(fw * 0.15, fh * 0.08, 0.06), ROSA, V3(fw * 0.04, my - fh * 0.08, z - 0.1), nil, nil, "Lingua")
+		ctx.add(nomeParte, V3(fw * 0.06, fh * 0.06, 0.06), BRANCO, V3(-fw * 0.08, my + fh * 0.045, z - 0.1), nil, nil, "Dente")
+		ctx.add(nomeParte, V3(fw * 0.06, fh * 0.06, 0.06), BRANCO, V3(fw * 0.06, my + fh * 0.045, z - 0.1), nil, nil, "Dente")
 	else -- serio
 		ctx.add(nomeParte, V3(fw * 0.22, fh * 0.05, 0.1), ESCURO, V3(0, my, z - 0.05), nil, nil, "Boca")
+	end
+end
+
+---------------------------------------------------------------------
+-- ACABAMENTO: borda clara em cima e escura embaixo (efeito "voxel"),
+-- e detalhes que aparecem ao evoluir (listras no estágio 2, ombreiras e emblema no 3)
+---------------------------------------------------------------------
+local function bordas(ctx, nome)
+	local p = ctx.partes[nome]
+	if not p then return end
+	local d = ctx.dim(nome)
+	if d.Y < 1 then return end
+	local base = p.Color
+	ctx.add(nome, V3(d.X + 0.06, 0.18, d.Z + 0.06), clarear(base, 0.18), V3(0, d.Y / 2 - 0.08, 0), nil, nil, "BordaClara")
+	ctx.add(nome, V3(d.X + 0.06, 0.18, d.Z + 0.06), escurecer(base, 0.18), V3(0, -d.Y / 2 + 0.08, 0), nil, nil, "BordaEscura")
+end
+
+local function acabamento(ctx, estagio)
+	bordas(ctx, "Cabeca")
+	bordas(ctx, "Corpo")
+	local d = ctx.dim("Corpo")
+	if estagio >= 2 then
+		for _, lado in ipairs({ -1, 1 }) do
+			for i = 0, 1 do
+				ctx.add("Corpo", V3(0.08, 0.22, d.Z * 0.6), ctx.cores.detalhe,
+					V3(lado * (d.X / 2 + 0.04), d.Y * (0.15 - i * 0.22), 0), nil, nil, "Listra")
+			end
+		end
+	end
+	if estagio >= 3 then
+		for _, n in ipairs({ "BracoE", "BracoD" }) do
+			local b = ctx.dim(n)
+			if b and b.Y > 0.6 then
+				ctx.add(n, V3(b.X * 1.3, 0.35, b.Z * 1.3), ctx.cores.extra, V3(0, b.Y / 2 - 0.1, 0), nil, Enum.Material.Metal, "Ombreira")
+			end
+		end
+		ctx.add("Corpo", V3(0.7, 0.7, 0.1), ctx.corElemento, V3(0, d.Y * 0.15, d.Z / 2 + 0.06), CFrame.Angles(0, 0, math.pi / 4), Enum.Material.Neon, "Emblema")
 	end
 end
 
@@ -1060,6 +1157,298 @@ function E.xicara(ctx)
 	f.Parent = ctx.partes.Corpo
 end
 
+---------------------------------------------------------------------
+-- ENFEITES DA LEVA 2 (inclui os espaciais)
+---------------------------------------------------------------------
+function E.aletas(ctx)
+	local d = ctx.dim("Corpo")
+	for i = 0, 3 do
+		local a = i * math.pi / 2
+		ctx.add("Corpo", V3(0.2, 1.4, 1.2), ctx.cores.detalhe, V3(math.cos(a) * (d.X / 2 + 0.3), -d.Y / 2 + 0.5, math.sin(a) * (d.Z / 2 + 0.3)),
+			CFrame.Angles(0, -a, 0), nil, "Aleta")
+	end
+end
+
+function E.anel_planeta(ctx)
+	local d = ctx.dim("Corpo")
+	local r = math.max(d.X, d.Z) * 0.75 + 0.6
+	for i = 0, 11 do
+		local a = i * math.pi / 6
+		local p = ctx.add("Corpo", V3(0.9, 0.18, 0.5), (i % 2 == 0) and ctx.cores.extra or clarear(ctx.cores.extra, 0.3),
+			V3(math.cos(a) * r, 0, math.sin(a) * r), CFrame.Angles(0, -a + math.pi / 2, 0.25), nil, "Anel")
+		p.Transparency = 0.1
+	end
+end
+
+function E.antenas_et(ctx)
+	local d, t = topo(ctx)
+	for _, lado in ipairs({ -1, 1 }) do
+		ctx.add("Cabeca", V3(0.18, 1.4, 0.18), ctx.cores.corpo, V3(lado * d.X * 0.25, t + 0.65, 0), CFrame.Angles(0, 0, -lado * 0.3), nil, "Antena")
+		ctx.add("Cabeca", V3(0.5, 0.5, 0.5), ctx.cores.extra, V3(lado * (d.X * 0.25 + 0.4), t + 1.35, 0), nil, Enum.Material.Neon, "PontaAntena")
+	end
+end
+
+function E.bandeira(ctx)
+	local d = ctx.dim("BracoD")
+	if not d then return end
+	ctx.add("BracoD", V3(0.15, 3, 0.15), rgb(200, 200, 210), V3(0, -d.Y / 2 + 1, -0.4), nil, Enum.Material.Metal, "Mastro")
+	ctx.add("BracoD", V3(0.08, 0.9, 1.4), ctx.cores.extra, V3(0, -d.Y / 2 + 2.1, -1.1), nil, Enum.Material.Fabric, "Bandeira")
+end
+
+function E.barbante(ctx)
+	local d = ctx.dim("Corpo")
+	ctx.add("Corpo", V3(0.5, 0.4, 0.5), escurecer(ctx.cores.corpo, 0.2), V3(0, -d.Y / 2 - 0.2, 0), nil, nil, "No")
+	for i = 1, 4 do
+		ctx.add("Corpo", V3(0.08, 0.6, 0.08), BRANCO, V3((i % 2) * 0.15, -d.Y / 2 - 0.4 - i * 0.55, 0), nil, nil, "Barbante")
+	end
+end
+
+function E.batata_frita(ctx)
+	local d = ctx.dim("BracoD") or ctx.dim("Corpo")
+	local pai = ctx.partes.BracoD and "BracoD" or "Corpo"
+	local y = pai == "BracoD" and (-d.Y / 2) or 0
+	ctx.add(pai, V3(0.9, 0.9, 0.7), rgb(220, 40, 40), V3(0.3, y, -0.6), nil, nil, "Caixinha")
+	for i = -1, 1 do
+		ctx.add(pai, V3(0.18, 0.9, 0.18), rgb(255, 210, 80), V3(0.3 + i * 0.22, y + 0.6, -0.6), CFrame.Angles(0, 0, i * 0.15), nil, "Batata")
+	end
+end
+
+function E.bico_foguete(ctx)
+	local d, t = topo(ctx)
+	for i = 1, 3 do
+		local f = 1 - i * 0.25
+		ctx.add("Cabeca", V3(d.X * f, 0.6, d.Z * f), ctx.cores.detalhe, V3(0, t + i * 0.55 - 0.25, 0), nil, nil, "Bico")
+	end
+end
+
+function E.canhao(ctx)
+	local d = ctx.dim("Corpo")
+	ctx.add("Corpo", V3(0.9, 0.9, 1.2), ctx.cores.extra, V3(0, d.Y / 2 + 0.45, 0.2), nil, Enum.Material.Metal, "Torre")
+	ctx.add("Corpo", V3(0.4, 0.4, 2), escurecer(ctx.cores.extra, 0.2), V3(0, d.Y / 2 + 0.55, -1), nil, Enum.Material.Metal, "Cano")
+end
+
+function E.capacete_espacial(ctx)
+	local d = ctx.dim("Cabeca")
+	local p = ctx.add("Cabeca", V3(d.X * 1.2, d.Y * 1.15, d.Z * 1.2), rgb(190, 230, 255), V3(0, d.Y * 0.05, 0), nil, Enum.Material.Glass, "Capacete")
+	p.Transparency = 0.7
+	ctx.add("Cabeca", V3(d.X * 1.25, 0.35, d.Z * 1.25), rgb(230, 230, 235), V3(0, -d.Y / 2 - 0.05, 0), nil, Enum.Material.Metal, "Gola")
+end
+
+function E.carapaca(ctx)
+	local d = ctx.dim("Corpo")
+	for i = -2, 2 do
+		ctx.add("Corpo", V3(d.X * 1.08, d.Y * 0.5 + 0.2, 0.7), (i % 2 == 0) and ctx.cores.detalhe or escurecer(ctx.cores.detalhe, 0.15),
+			V3(0, d.Y * 0.3, i * d.Z * 0.18), nil, nil, "Carapaca")
+	end
+end
+
+function E.confete(ctx)
+	local cores = { rgb(255, 80, 120), rgb(80, 200, 255), rgb(255, 230, 60), rgb(120, 255, 120) }
+	local d = ctx.dim("Corpo")
+	local rng = ctx.rng
+	for i = 1, 10 do
+		local a = rng:NextNumber() * math.pi * 2
+		local r = math.max(d.X, d.Z) * 0.6 + rng:NextNumber() * 0.8
+		ctx.add("Corpo", V3(0.25, 0.05, 0.15), cores[(i % 4) + 1], V3(math.cos(a) * r, (rng:NextNumber() - 0.5) * d.Y * 1.6, math.sin(a) * r),
+			CFrame.Angles(rng:NextNumber() * 3, rng:NextNumber() * 3, 0), nil, "Confete")
+	end
+end
+
+function E.crateras(ctx)
+	local rng = ctx.rng
+	for _, n in ipairs({ "Corpo", "Cabeca" }) do
+		local d = ctx.dim(n)
+		if d and d.Y >= 1 then
+			for _, lado in ipairs({ -1, 1 }) do
+				local tam = 0.5 + rng:NextNumber() * 0.5
+				local pos = V3(lado * (d.X / 2 + 0.02), (rng:NextNumber() - 0.5) * d.Y * 0.5, (rng:NextNumber() - 0.5) * d.Z * 0.5)
+				ctx.add(n, V3(0.06, tam, tam), escurecer(ctx.cores.corpo, 0.25), pos, nil, nil, "Cratera")
+				ctx.add(n, V3(0.08, tam * 0.5, tam * 0.5), escurecer(ctx.cores.corpo, 0.4), pos, nil, nil, "Cratera")
+			end
+			ctx.add(n, V3(0.7, 0.06, 0.7), escurecer(ctx.cores.corpo, 0.25), V3(-d.X * 0.2, d.Y / 2 + 0.02, d.Z * 0.15), nil, nil, "Cratera")
+		end
+	end
+end
+
+function E.crista_galo(ctx)
+	local _, t = topo(ctx)
+	for i, z in ipairs({ -0.5, 0, 0.5 }) do
+		ctx.add("Cabeca", V3(0.35, 0.6 + (i == 2 and 0.4 or 0.15), 0.5), rgb(230, 30, 40), V3(0, t + 0.35 + (i == 2 and 0.15 or 0), z), nil, nil, "Crista")
+	end
+	local r = ctx.rosto
+	ctx.add(r.parte, V3(0.35, 0.5, 0.2), rgb(230, 30, 40), V3(0, -r.fh * 0.35, r.z - 0.5), nil, nil, "Barbela")
+end
+
+function E.cupula_ovni(ctx)
+	local d = ctx.dim("Corpo")
+	local p = ctx.add("Corpo", V3(d.X * 0.55, 1.4, d.Z * 0.55), rgb(160, 230, 255), V3(0, d.Y / 2 + 0.6, 0), nil, Enum.Material.Glass, "Cupula")
+	p.Transparency = 0.5
+	ctx.add("Corpo", V3(d.X * 1.3, 0.3, d.Z * 1.3), escurecer(ctx.cores.corpo, 0.15), V3(0, 0, 0), nil, Enum.Material.Metal, "Disco")
+end
+
+function E.estrelas(ctx)
+	local d = ctx.dim("Corpo")
+	local r = math.max(d.X, d.Z) * 0.7 + 1.2
+	for i = 0, 4 do
+		local a = i * math.pi * 2 / 5
+		local pos = V3(math.cos(a) * r, d.Y * 0.4 + (i % 2) * 0.8, math.sin(a) * r)
+		for _, rot in ipairs({ 0, math.pi / 4 }) do
+			ctx.add("Corpo", V3(0.45, 0.45, 0.1), rgb(255, 240, 140), pos, CFrame.Angles(0, -a, rot), Enum.Material.Neon, "Estrela")
+		end
+	end
+end
+
+function E.janela_foguete(ctx)
+	local d = ctx.dim("Corpo")
+	ctx.add("Corpo", V3(1.1, 1.1, 0.12), rgb(200, 200, 210), V3(0, d.Y * 0.3, d.Z / 2 + 0.06), nil, Enum.Material.Metal, "Janela")
+	ctx.add("Corpo", V3(0.8, 0.8, 0.14), ctx.cores.extra, V3(0, d.Y * 0.3, d.Z / 2 + 0.08), nil, Enum.Material.Glass, "Vidro")
+end
+
+function E.luzes_ovni(ctx)
+	local d = ctx.dim("Corpo")
+	local r = d.X * 0.62
+	local cores = { rgb(255, 80, 80), rgb(80, 255, 120), rgb(80, 160, 255), rgb(255, 230, 60) }
+	for i = 0, 7 do
+		local a = i * math.pi / 4
+		ctx.add("Corpo", V3(0.35, 0.35, 0.35), cores[(i % 4) + 1], V3(math.cos(a) * r, -0.1, math.sin(a) * r), nil, Enum.Material.Neon, "LuzOvni")
+	end
+end
+
+function E.luzes_semaforo(ctx)
+	local d = ctx.dim("Corpo")
+	local cores = { rgb(255, 50, 50), rgb(255, 210, 40), rgb(60, 255, 120) }
+	for i, y in ipairs({ 0.33, 0, -0.33 }) do
+		for _, lado in ipairs({ -1, 1 }) do -- luzes nas laterais (a frente é o rosto)
+			ctx.add("Corpo", V3(0.12, 0.9, 0.9), cores[i], V3(lado * (d.X / 2 + 0.06), y * d.Y, 0), nil, Enum.Material.Neon, "Luz")
+			ctx.add("Corpo", V3(0.4, 0.15, 1.1), ESCURO, V3(lado * (d.X / 2 + 0.2), y * d.Y + 0.55, 0), nil, nil, "Pala")
+		end
+	end
+end
+
+function E.microfone(ctx)
+	local d = ctx.dim("BracoD")
+	local pai = d and "BracoD" or "Corpo"
+	d = d or ctx.dim("Corpo")
+	local y = pai == "BracoD" and (-d.Y / 2) or 0
+	local x = pai == "BracoD" and 0 or (d.X / 2 + 0.3)
+	ctx.add(pai, V3(0.25, 0.9, 0.25), ESCURO, V3(x, y, -0.45), CFrame.Angles(-0.4, 0, 0), nil, "Microfone")
+	ctx.add(pai, V3(0.5, 0.5, 0.5), rgb(190, 190, 200), V3(x, y + 0.5, -0.65), nil, Enum.Material.Metal, "Microfone")
+end
+
+function E.mochila_jato(ctx)
+	local d = ctx.dim("Corpo")
+	ctx.add("Corpo", V3(d.X * 0.8, d.Y * 0.7, 0.7), rgb(220, 220, 228), V3(0, d.Y * 0.05, d.Z / 2 + 0.35), nil, Enum.Material.Metal, "Mochila")
+	for _, lado in ipairs({ -1, 1 }) do
+		local b = ctx.add("Corpo", V3(0.5, 0.3, 0.5), rgb(255, 150, 40), V3(lado * d.X * 0.22, -d.Y * 0.35, d.Z / 2 + 0.45), nil, Enum.Material.Neon, "Jato")
+		local pe = Instance.new("ParticleEmitter")
+		pe.Color = ColorSequence.new(rgb(255, 160, 50))
+		pe.LightEmission = 1
+		pe.Size = NumberSequence.new(0.3 * ctx.s, 0)
+		pe.Lifetime = NumberRange.new(0.2, 0.4)
+		pe.Rate = 20
+		pe.Speed = NumberRange.new(4, 6)
+		pe.EmissionDirection = Enum.NormalId.Bottom
+		pe.Parent = b
+	end
+end
+
+function E.orelhas_urso(ctx)
+	local d, t = topo(ctx)
+	for _, lado in ipairs({ -1, 1 }) do
+		ctx.add("Cabeca", V3(0.8, 0.7, 0.5), ctx.cores.corpo, V3(lado * d.X * 0.35, t + 0.3, 0.1), nil, nil, "Orelha")
+		ctx.add("Cabeca", V3(0.45, 0.4, 0.1), ctx.cores.detalhe, V3(lado * d.X * 0.35, t + 0.3, -0.18), nil, nil, "Orelha")
+	end
+end
+
+function E.paineis_solares(ctx)
+	local d = ctx.dim("Corpo")
+	for _, lado in ipairs({ -1, 1 }) do
+		ctx.add("Corpo", V3(0.8, 0.2, 0.2), rgb(180, 180, 190), V3(lado * (d.X / 2 + 0.4), 0, 0), nil, Enum.Material.Metal, "Haste")
+		ctx.add("Corpo", V3(2.6, 0.1, 1.8), ctx.cores.detalhe, V3(lado * (d.X / 2 + 2.1), 0, 0), nil, Enum.Material.Glass, "Painel")
+		for i = -1, 1 do
+			ctx.add("Corpo", V3(0.06, 0.12, 1.82), rgb(200, 200, 210), V3(lado * (d.X / 2 + 2.1) + i * 0.85, 0, 0), nil, Enum.Material.Metal, "Grade")
+		end
+	end
+end
+
+function E.pantufas(ctx)
+	for _, n in ipairs({ "BracoE", "BracoD", "PernaE", "PernaD" }) do
+		local d = ctx.dim(n)
+		if d then
+			ctx.add(n, V3(d.X * 1.4, 0.55, d.Z * 1.6), ctx.cores.detalhe, V3(0, -d.Y / 2 + 0.25, -0.15), nil, Enum.Material.Fabric, "Pantufa")
+			ctx.add(n, V3(0.25, 0.25, 0.1), BRANCO, V3(0, -d.Y / 2 + 0.4, -d.Z * 0.8 - 0.2), nil, nil, "Pompom")
+		end
+	end
+end
+
+function E.pintas(ctx)
+	local d = ctx.dim("Corpo")
+	for _, p in ipairs({ { -0.25, -0.2 }, { 0.25, -0.25 }, { -0.2, 0.2 }, { 0.22, 0.25 }, { 0, 0 } }) do
+		ctx.add("Corpo", V3(0.7, 0.08, 0.7), ctx.cores.detalhe, V3(p[1] * d.X, d.Y / 2 + 0.03, p[2] * d.Z), nil, nil, "Pinta")
+	end
+	ctx.add("Corpo", V3(0.12, 0.1, d.Z * 0.95), ctx.cores.detalhe, V3(0, d.Y / 2 + 0.04, 0), nil, nil, "Risca")
+end
+
+function E.pontas_estrela(ctx)
+	local d = ctx.dim("Corpo")
+	for i = 0, 4 do
+		local a = i * math.pi * 2 / 5 + math.pi / 2
+		ctx.add("Corpo", V3(0.9, 0.9, d.Z * 0.7), ctx.cores.corpo, V3(math.cos(a) * (d.X / 2 + 0.3), math.sin(a) * (d.Y / 2 + 0.3), 0),
+			CFrame.Angles(0, 0, a + math.pi / 4), nil, "Ponta")
+	end
+end
+
+function E.propulsor(ctx)
+	local d = ctx.dim("Corpo")
+	local bocal = ctx.add("Corpo", V3(d.X * 0.6, 0.5, d.Z * 0.6), rgb(90, 90, 100), V3(0, -d.Y / 2 - 0.25, 0), nil, Enum.Material.Metal, "Propulsor")
+	local f = Instance.new("Fire")
+	f.Size = 3 * ctx.s
+	f.Heat = -8
+	f.Color = rgb(255, 140, 40)
+	f.SecondaryColor = rgb(255, 240, 150)
+	f.Parent = bocal
+end
+
+function E.raio_trator(ctx)
+	local d = ctx.dim("Corpo")
+	local p = ctx.add("Corpo", V3(d.X * 0.5, 4, d.Z * 0.5), rgb(150, 255, 170), V3(0, -d.Y / 2 - 2, 0), nil, Enum.Material.Neon, "RaioTrator")
+	p.Transparency = 0.75
+	p.CanQuery = false
+end
+
+function E.rastro(ctx)
+	local d = ctx.dim("Corpo")
+	for i = 1, 4 do
+		local p = ctx.add("Corpo", V3(d.X * (1 - i * 0.18), d.Y * (1 - i * 0.18), 0.8), (i % 2 == 0) and ctx.cores.extra or ctx.cores.detalhe,
+			V3(0, 0, d.Z / 2 + 0.2 + i * 0.85), nil, Enum.Material.Neon, "Rastro")
+		p.Transparency = 0.15 + i * 0.15
+	end
+end
+
+function E.sinos(ctx)
+	local d = ctx.dim("Corpo")
+	for _, lado in ipairs({ -1, 1 }) do
+		ctx.add("Corpo", V3(0.7, 0.6, 0.7), OURO, V3(lado * d.X * 0.3, d.Y / 2 + 0.3, 0), nil, Enum.Material.Metal, "Sino")
+		ctx.add("Corpo", V3(0.2, 0.3, 0.2), escurecer(OURO, 0.3), V3(lado * d.X * 0.3, d.Y / 2 + 0.75, 0), nil, nil, "Sino")
+	end
+end
+
+function E.tostado(ctx)
+	for _, n in ipairs({ "Corpo", "Cabeca" }) do
+		local d = ctx.dim(n)
+		ctx.add(n, V3(d.X * 1.02, 0.4, d.Z * 1.02), ctx.cores.detalhe, V3(0, -d.Y / 2 + 0.2, 0), nil, nil, "Tostado")
+	end
+	local d, t = topo(ctx)
+	ctx.add("Cabeca", V3(d.X * 1.02, 0.25, d.Z * 1.02), ctx.cores.detalhe, V3(0, t - 0.12, 0), nil, nil, "Tostado")
+end
+
+function E.touca(ctx)
+	local d, t = topo(ctx)
+	ctx.add("Cabeca", V3(d.X * 1.06, 0.8, d.Z * 1.06), ctx.cores.detalhe, V3(0, t + 0.1, 0), nil, Enum.Material.Fabric, "Touca")
+	ctx.add("Cabeca", V3(d.X * 0.7, 0.6, d.Z * 0.6), ctx.cores.detalhe, V3(0.3, t + 0.7, 0.4), CFrame.Angles(0.3, 0, -0.4), Enum.Material.Fabric, "Touca")
+	ctx.add("Cabeca", V3(0.6, 0.6, 0.6), ctx.cores.extra, V3(0.8, t + 0.9, 0.9), nil, Enum.Material.Fabric, "Pompom")
+end
+
 Builder.ENFEITES = E
 
 ---------------------------------------------------------------------
@@ -1126,8 +1515,13 @@ function Builder.buildSpec(spec, estagio, cframe, opts)
 	end
 
 	local forma = CORPOS[spec.forma] and spec.forma or "bipede"
+	local elem = spec.elemento and Data.ELEMENTOS[spec.elemento]
+	ctx.corElemento = elem and elem.cor or cores.extra
+	-- íris: cor própria do monstro, ou a do elemento (escurecida para contrastar com o branco)
+	ctx.corOlho = spec.corOlho or escurecer(ctx.corElemento, 0.35)
 	local parteRosto = CORPOS[forma](ctx)
 	fazerRosto(ctx, parteRosto, spec.rosto or "feliz")
+	acabamento(ctx, spec.estagioVisual or estagio)
 
 	local lista = {}
 	for _, a in ipairs(spec.acessorios or {}) do table.insert(lista, a) end
