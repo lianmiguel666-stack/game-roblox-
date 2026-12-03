@@ -106,6 +106,8 @@ local function limparEquipe(p)
 	if not p.lider or not p.monstros[p.lider] then p.lider = nova[1] end
 end
 
+Equipe.limpar = limparEquipe
+
 function Equipe.iniciar()
 	Dados.aoCarregar.Event:Connect(function(player, p)
 		limparEquipe(p)

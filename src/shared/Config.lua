@@ -180,6 +180,15 @@ Config.PARKOUR_MOEDA_BASE = 12       -- moedas por moedinha na 1ª ilha (cresce 
 Config.PARKOUR_RECARGA = 45          -- segundos para a mesma moedinha voltar
 Config.PARKOUR_TOPO_RECARGA = 300    -- segundos para pegar o prêmio do topo de novo
 
+-- TROCA ENTRE JOGADORES
+Config.TROCA = {
+	MAX_MONSTROS = 6,        -- monstros por lado
+	CONTAGEM = 3,            -- segundos de espera antes do "Confirmar" liberar
+	CONVITE_TEMPO = 20,      -- segundos para aceitar o convite
+	RECARGA_CONVITE = 8,     -- segundos entre convites
+	DISTANCIA = 20,          -- distância para pedir troca
+}
+
 -- ESPAÇO
 Config.GRAVIDADE_ESPACO = 60         -- gravidade nas ilhas espaciais (normal = 196.2)
 

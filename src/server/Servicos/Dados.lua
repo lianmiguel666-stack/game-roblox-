@@ -91,6 +91,11 @@ local function salvar(player)
 	if not ok then warn("[Dados] falha ao salvar " .. player.Name .. ": " .. tostring(err)) end
 end
 
+-- salva na hora (usado depois de uma troca, para ninguém perder nem duplicar monstro)
+function Dados.salvarAgora(player)
+	salvar(player)
+end
+
 function Dados.perfil(player)
 	return perfis[player]
 end
