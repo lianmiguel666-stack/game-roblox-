@@ -1,10 +1,10 @@
 --[[
 	MonstrosNovos  (ReplicatedStorage.Shared.Monstros.MonstrosNovos)
 
-	PRÉVIA: 12 monstros novos para 2 ilhas novas (Vale Brigadeiro e Baía Banguela)
-	e 5 enfeites novos (granulado, pirulito, moedas, ancora, velas).
-	Mesmo formato da LISTA do MonsterData. Ainda NÃO estão no jogo: quando o Lian aprovar,
-	é só mover para o MonsterData.lua (e as ilhas para o Ilhas.lua).
+	Monstros das 2 ilhas novas (Vale Brigadeiro e Baía Banguela): 12 selvagens + 2 exclusivos
+	de chefe, os 2 chefes e 6 enfeites novos (granulado, pirulito, moedas, ancora, velas, bandana_pirata).
+	Mesmo formato da LISTA do MonsterData / BossData. O MonsterData, o BossData e o MonsterBuilder
+	puxam este arquivo sozinhos (no fim de cada um).
 ]]
 
 local rgb = Color3.fromRGB
@@ -222,5 +222,71 @@ function ENFEITES.bandana_pirata(ctx)
 		ctx.add("Cabeca", V3(0.18, 0.18, 0.04), rgb(255, 255, 255), V3(x, t - 0.2, -d.Z * 0.525 - 0.02), nil, nil, "Bolinha")
 	end
 end
+
+---------------------------------------------------------------------
+-- EXCLUSIVOS DE CHEFE (só caem como prêmio)
+---------------------------------------------------------------------
+table.insert(Novos.LISTA, {
+	id = "MiniCoral", nomes = { "Marujinho Coral", "Imediato Coral", "Almirante Coral" },
+	area = "Pirata", raridade = "Mitico", elemento = "Agua", forma = "bipede", locomocao = "anda", spawnavel = false,
+	base = st(110, 22, 16, 13), habilidades = { "Canhonada", "Onda", "Enchente", "TsunamiUrbano" },
+	cores = { corpo = rgb(255, 120, 110), detalhe = rgb(40, 60, 120), extra = rgb(255, 205, 50) },
+	rosto = "bravo", acessorios = { "chapeu_pirata", "ancora" }, estagio2 = { "capa" }, estagio3 = { "coroa" },
+	descricao = "Caiu do chapéu do Capitão Barba-Coral e já quer mandar no navio.",
+})
+table.insert(Novos.LISTA, {
+	id = "MiniBolo", nomes = { "Bolinho Real", "Bolo Nobre", "Bolo Imperador" },
+	area = "Doce", raridade = "Mitico", elemento = "Terra", forma = "blob", locomocao = "pula", spawnavel = false,
+	base = st(118, 24, 18, 12), habilidades = { "TerremotoDoce", "CaldaPegajosa", "Cobertura", "AvalancheSundae" },
+	cores = { corpo = rgb(255, 180, 210), detalhe = rgb(130, 75, 45), extra = rgb(255, 245, 250) },
+	rosto = "feliz", acessorios = { "cobertura", "granulado" }, estagio2 = { "velas" }, estagio3 = { "coroa" },
+	descricao = "Primeira fatia do bolo da Rainha. Ninguém teve coragem de comer.",
+})
+
+---------------------------------------------------------------------
+-- CHEFES DAS ILHAS NOVAS
+---------------------------------------------------------------------
+Novos.CHEFES = {
+	{
+		id = "BarbaCoral", nome = "Capitão Barba-Coral", titulo = "Terror da Baía", area = "Pirata", elemento = "Agua",
+		descricao = "Afundou 40 navios. 39 foram sem querer.",
+		nivel = 66, vida = 1500000, ataque = 70, defesa = 66, tempoRespawn = 270, tempoLimite = 240, nivelMinimo = 45,
+		forma = "bipede", corpo = V3(3, 2.8, 2.4), escala = 5, rosto = "bravo",
+		cores = { corpo = rgb(255, 120, 110), detalhe = rgb(40, 60, 120), extra = rgb(255, 205, 50) },
+		acessorios = { "chapeu_pirata", "tapa_olho", "ancora", "capa", "moedas" },
+		fases = {
+			{ vidaAte = 1.0, nome = "Todos ao convés!", habilidades = { "Canhonada", "Jato" }, intervaloAtaque = 2.8,
+				ataquesArea = { "Chuva", "Marcacao" }, pontosFracos = { quantidade = 3, multDano = 3, duracao = 3.5 }, corOlhos = rgb(255, 230, 120) },
+			{ vidaAte = 0.6, nome = "Fogo nos canhões!", habilidades = { "Canhonada", "Onda" }, intervaloAtaque = 2.2,
+				ataquesArea = { "ChuvaForte", "Investida" }, pontosFracos = { quantidade = 4, multDano = 3, duracao = 3 },
+				invocar = { monstro = "PeixeTapaOlho", quantidade = 3 }, corOlhos = rgb(80, 200, 255) },
+			{ vidaAte = 0.25, nome = "O KRAKEN ACORDOU!", habilidades = { "TsunamiUrbano", "Enchente" }, intervaloAtaque = 1.6,
+				ataquesArea = { "PisaoGigante", "OndaDupla", "ChuvaForte" }, pontosFracos = { quantidade = 5, multDano = 4, duracao = 2.5 },
+				escudo = { cliques = 250 }, corOlhos = rgb(255, 80, 60) },
+		},
+		recompensas = { moedas = 380000, gemas = 180, xp = 70000,
+			drops = { { monstro = "MiniCoral", chance = 0.05 }, { monstro = "BauMordedor", chance = 0.1 } } },
+	},
+	{
+		id = "RainhaConfeita", nome = "Rainha Confeita", titulo = "Dona do Bolo Gigante", area = "Doce", elemento = "Terra",
+		descricao = "Manda no Vale inteiro. Quem pegar o último brigadeiro vira granulado.",
+		nivel = 78, vida = 3200000, ataque = 82, defesa = 75, tempoRespawn = 290, tempoLimite = 250, nivelMinimo = 55,
+		forma = "blob", corpo = V3(3.8, 3, 3.4), escala = 5.5, rosto = "doido",
+		cores = { corpo = rgb(255, 170, 205), detalhe = rgb(130, 75, 45), extra = rgb(255, 245, 250) },
+		acessorios = { "cobertura", "granulado", "velas", "coroa", "capa" },
+		fases = {
+			{ vidaAte = 1.0, nome = "Hora do lanche!", habilidades = { "CaldaPegajosa", "Cobertura" }, intervaloAtaque = 2.6,
+				ataquesArea = { "Chuva", "Pisao" }, pontosFracos = { quantidade = 3, multDano = 3, duracao = 3.3 }, corOlhos = rgb(255, 150, 200) },
+			{ vidaAte = 0.6, nome = "Chuva de granulado!", habilidades = { "TerremotoDoce", "AvalancheSundae" }, intervaloAtaque = 2,
+				ataquesArea = { "ChuvaForte", "Onda" }, pontosFracos = { quantidade = 4, multDano = 3, duracao = 3 },
+				invocar = { monstro = "Brigadeirinho", quantidade = 4 }, corOlhos = rgb(255, 220, 80) },
+			{ vidaAte = 0.25, nome = "AÇÚCAR NO MÁXIMO!", habilidades = { "AvalancheSundae", "Estouro" }, intervaloAtaque = 1.4,
+				ataquesArea = { "PisaoGigante", "OndaDupla", "ChuvaForte", "Investida" }, pontosFracos = { quantidade = 5, multDano = 4, duracao = 2.5 },
+				escudo = { cliques = 320 }, corOlhos = rgb(255, 60, 120) },
+		},
+		recompensas = { moedas = 800000, gemas = 230, xp = 120000,
+			drops = { { monstro = "MiniBolo", chance = 0.04 }, { monstro = "Chiclete", chance = 0.1 } } },
+	},
+}
 
 return Novos

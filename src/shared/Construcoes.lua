@@ -1,14 +1,15 @@
 --[[
 	Construcoes  (ReplicatedStorage.Shared.Construcoes)
 
-	PRÉVIA: peças grandes (marcos) das 2 ilhas novas, feitas só de blocos.
+	Peças das ilhas feitas só de blocos (mesmo estilo dos monstros e NPCs).
 	Cada função recebe (pai, cframe, rng) e devolve o Model. O cframe é o ponto no chão.
+	Decoração comum de todas as ilhas: arvore, pinheiro, cacto, pedra, cogumelo, casa, poste.
 
 	Vale Brigadeiro (doces): bolo gigante, pirulitos, bengalas, jujubas, casas cupcake,
 	rio de chocolate com ponte de wafer, donut, sorveteria.
 	Baía Banguela (piratas): navio, farol, rocha caveira, cais, taverna, baús, canhões, palmeiras.
 
-	Ainda não estão no mapa: quando o Lian aprovar, o Mapa.lua chama estas funções.
+	O Mapa.lua (servidor) chama estas funções na hora de gerar o mapa.
 ]]
 
 local C = {}
@@ -471,6 +472,181 @@ function C.palmeira(pai, cf, rng)
 	for i = 0, 2 do
 		bola(m, 1.4, p * CFrame.new(math.cos(i * 2) * 1, -0.8, math.sin(i * 2) * 1), rgb(120, 80, 40), M.SmoothPlastic, "Coco")
 	end
+	return m
+end
+
+---------------------------------------------------------------------
+-- DECORAÇÃO COMUM (todas as ilhas)
+---------------------------------------------------------------------
+local function entre(rng, a, b) return a + rng:NextNumber() * (b - a) end
+local function tom(c, f) return f >= 0 and c:Lerp(BRANCO, f) or c:Lerp(Color3.new(0, 0, 0), -f) end
+
+-- Árvore: tronco com raízes, copa em 3 camadas com tons diferentes e frutinhas/flores
+function C.arvore(pai, cf, rng, corFolha)
+	local m = modelo(pai, "Arvore")
+	corFolha = corFolha or rgb(70, 180, 70)
+	local h = entre(rng, 7, 12)
+	local tronco = rgb(125, 85, 50)
+	bloco(m, V3(2, h, 2), cf * CFrame.new(0, h / 2, 0), tronco, M.Wood, "Tronco")
+	bloco(m, V3(2.2, 0.4, 2.2), cf * CFrame.new(0, h * 0.45, 0), tom(tronco, -0.2), M.Wood, "Anel")
+	for i = 0, 3 do -- raízes
+		local a = i * math.pi / 2 + 0.4
+		bloco(m, V3(1, 0.9, 1.8), cf * CFrame.Angles(0, a, 0) * CFrame.new(0, 0.45, -1.4), tom(tronco, -0.1), M.Wood, "Raiz")
+	end
+	local s = entre(rng, 8, 11)
+	local giro = CFrame.Angles(0, rng:NextNumber() * 1.5, 0)
+	local topo = cf * CFrame.new(0, h, 0) * giro
+	bloco(m, V3(s, s * 0.45, s), topo * CFrame.new(0, s * 0.1, 0), tom(corFolha, -0.12), M.Grass, "Copa")
+	bloco(m, V3(s * 0.8, s * 0.4, s * 0.8), topo * CFrame.new(0, s * 0.45, 0), corFolha, M.Grass, "Copa")
+	bloco(m, V3(s * 0.5, s * 0.3, s * 0.5), topo * CFrame.new(0, s * 0.78, 0), tom(corFolha, 0.15), M.Grass, "Copa")
+	-- tufos para quebrar o quadrado
+	for i = 0, 3 do
+		local a = i * math.pi / 2
+		bloco(m, V3(s * 0.35, s * 0.3, s * 0.35), topo * CFrame.Angles(0, a, 0) * CFrame.new(s * 0.45, s * 0.05, s * 0.2), tom(corFolha, -0.05), M.Grass, "Tufo")
+	end
+	if rng:NextNumber() < 0.6 then
+		local corFruta = ({ rgb(230, 40, 50), rgb(255, 170, 40), rgb(255, 120, 180), BRANCO })[rng:NextInteger(1, 4)]
+		for i = 1, 5 do
+			local a = rng:NextNumber() * math.pi * 2
+			bloco(m, V3(0.8, 0.8, 0.8), topo * CFrame.new(math.cos(a) * s * 0.5, entre(rng, 0, s * 0.5), math.sin(a) * s * 0.5), corFruta, M.SmoothPlastic, "Fruta")
+		end
+	end
+	return m
+end
+
+-- Pinheiro com neve em camadas
+function C.pinheiro(pai, cf, rng, comNeve)
+	local m = modelo(pai, "Pinheiro")
+	local h = entre(rng, 3.5, 5.5)
+	bloco(m, V3(1.6, h, 1.6), cf * CFrame.new(0, h / 2, 0), rgb(95, 62, 36), M.Wood, "Tronco")
+	local verde = rgb(40, 110, 70)
+	for i = 0, 4 do
+		local sz = 10 - i * 2
+		local y = h + i * 2.5
+		local giro = CFrame.Angles(0, i * 0.35, 0)
+		bloco(m, V3(sz, 2.5, sz), cf * CFrame.new(0, y, 0) * giro, (i % 2 == 0) and verde or tom(verde, 0.1), M.Grass, "Folhas")
+		if comNeve ~= false then
+			bloco(m, V3(sz * 0.92, 0.5, sz * 0.92), cf * CFrame.new(0, y + 1.4, 0) * giro, rgb(245, 250, 255), M.Snow, "Neve")
+			bloco(m, V3(sz * 0.25, 0.8, 0.4), cf * CFrame.new(0, y + 0.7, 0) * giro * CFrame.new(sz * 0.3, 0, -sz / 2), rgb(245, 250, 255), M.Snow, "Pingente")
+		end
+	end
+	bloco(m, V3(1, 1.6, 1), cf * CFrame.new(0, h + 12.5, 0), comNeve ~= false and rgb(245, 250, 255) or verde, M.Snow, "Ponta")
+	return m
+end
+
+-- Cacto com braços, listras, espinhos e flor
+function C.cacto(pai, cf, rng)
+	local m = modelo(pai, "Cacto")
+	local verde = rgb(70, 160, 70)
+	local h = entre(rng, 6, 11)
+	bloco(m, V3(2.2, h, 2.2), cf * CFrame.new(0, h / 2, 0), verde, M.Grass, "Cacto")
+	for _, x in ipairs({ -0.75, 0, 0.75 }) do
+		bloco(m, V3(0.3, h - 0.4, 2.3), cf * CFrame.new(x, h / 2, 0), tom(verde, -0.15), M.Grass, "Listra")
+	end
+	for _, lado in ipairs({ -1, 1 }) do
+		if rng:NextNumber() > 0.3 then
+			local y = entre(rng, h * 0.35, h * 0.6)
+			bloco(m, V3(2, 1.5, 1.5), cf * CFrame.new(lado * 1.9, y, 0), verde, M.Grass, "Braco")
+			local alto = entre(rng, 2.5, 4)
+			bloco(m, V3(1.5, alto, 1.5), cf * CFrame.new(lado * 2.6, y + alto / 2 + 0.6, 0), verde, M.Grass, "Braco")
+		end
+	end
+	for i = 1, 8 do
+		local a = rng:NextNumber() * math.pi * 2
+		bloco(m, V3(0.15, 0.15, 0.6), cf * CFrame.Angles(0, a, 0) * CFrame.new(0, entre(rng, 1, h - 1), -1.3), rgb(250, 245, 220), M.SmoothPlastic, "Espinho")
+	end
+	bloco(m, V3(1.4, 0.6, 1.4), cf * CFrame.new(0, h + 0.3, 0), rgb(255, 120, 180), M.SmoothPlastic, "Flor")
+	bloco(m, V3(0.6, 0.4, 0.6), cf * CFrame.new(0, h + 0.7, 0), rgb(255, 230, 80), M.Neon, "Miolo")
+	return m
+end
+
+-- Pedra em blocos (2-3 pedaços) com musgo em cima
+function C.pedra(pai, cf, rng, cor, mat, musgo)
+	local m = modelo(pai, "Pedra")
+	cor = cor or rgb(150, 150, 160)
+	local s = entre(rng, 3, 8)
+	local giro = CFrame.Angles(0, rng:NextNumber() * 3, 0)
+	local base = bloco(m, V3(s, s * 0.6, s * 0.85), cf * giro * CFrame.new(0, s * 0.25, 0), cor, mat or M.Rock, "Pedra")
+	bloco(m, V3(s * 0.6, s * 0.45, s * 0.6), cf * giro * CFrame.new(s * 0.15, s * 0.65, -s * 0.05) * CFrame.Angles(0, 0.4, 0), tom(cor, 0.08), mat or M.Rock, "Pedra")
+	if rng:NextNumber() < 0.6 then
+		bloco(m, V3(s * 0.4, s * 0.3, s * 0.4), cf * giro * CFrame.new(-s * 0.55, s * 0.12, s * 0.2), tom(cor, -0.1), mat or M.Rock, "Pedrinha")
+	end
+	if musgo ~= false and rng:NextNumber() < 0.55 then
+		bloco(m, V3(s * 0.62, 0.3, s * 0.62), base.CFrame * CFrame.new(s * 0.15, s * 0.3 + s * 0.45 + 0.05, -s * 0.05), rgb(90, 165, 70), M.Grass, "Musgo")
+	end
+	return m
+end
+
+-- Cogumelo com pintas, saia e (gigante) brilho
+function C.cogumelo(pai, cf, rng, gigante)
+	local m = modelo(pai, "Cogumelo")
+	local e = gigante and entre(rng, 2.5, 4) or 1
+	local h = 4 * e
+	bloco(m, V3(1.6 * e, h, 1.6 * e), cf * CFrame.new(0, h / 2, 0), rgb(240, 230, 210), M.SmoothPlastic, "Talo")
+	bloco(m, V3(2.4 * e, 0.4 * e, 2.4 * e), cf * CFrame.new(0, h * 0.7, 0), rgb(225, 215, 195), M.SmoothPlastic, "Saia")
+	local cor = ({ rgb(220, 50, 70), rgb(150, 80, 220), rgb(80, 200, 160), rgb(255, 150, 40) })[rng:NextInteger(1, 4)]
+	local chapeu = bloco(m, V3(6 * e, 1.6 * e, 6 * e), cf * CFrame.new(0, h + 0.8 * e, 0), cor, M.SmoothPlastic, "Chapeu")
+	bloco(m, V3(4 * e, 1 * e, 4 * e), chapeu.CFrame * CFrame.new(0, 1.2 * e, 0), cor, M.SmoothPlastic, "Chapeu")
+	bloco(m, V3(5.6 * e, 0.3 * e, 5.6 * e), chapeu.CFrame * CFrame.new(0, -0.9 * e, 0), tom(cor, -0.3), M.SmoothPlastic, "Lamelas")
+	for i = 1, 6 do
+		local a = i * 1.05
+		local r = (i % 2 == 0) and 2.2 or 1.2
+		bloco(m, V3(1, 0.3, 1) * e, chapeu.CFrame * CFrame.new(math.cos(a) * r * e, 0.85 * e + ((r < 2) and 0.95 * e or 0), math.sin(a) * r * e), BRANCO, M.SmoothPlastic, "Pinta")
+	end
+	if gigante then
+		chapeu.Material = M.Neon
+		chapeu.Transparency = 0.15
+		local l = Instance.new("PointLight")
+		l.Color, l.Range, l.Brightness = cor, 30, 2
+		l.Parent = chapeu
+	end
+	return m
+end
+
+-- Casinha com telhado em degraus, chaminé, porta com degrau, janelas com moldura e floreira
+function C.casa(pai, cf, rng, corParede)
+	local m = modelo(pai, "Casa")
+	local w, d, h = 16, 14, 10
+	corParede = corParede or ({ rgb(255, 230, 200), rgb(200, 230, 255), rgb(255, 210, 230), rgb(220, 255, 210) })[rng:NextInteger(1, 4)]
+	local telhado = ({ rgb(220, 70, 70), rgb(70, 120, 220), rgb(240, 150, 40) })[rng:NextInteger(1, 3)]
+	bloco(m, V3(w + 1, 1, d + 1), cf * CFrame.new(0, 0.5, 0), rgb(150, 150, 160), M.Cobblestone, "Base")
+	bloco(m, V3(w, h, d), cf * CFrame.new(0, h / 2 + 1, 0), corParede, M.SmoothPlastic, "Parede")
+	for _, x in ipairs({ -w / 2, w / 2 }) do
+		for _, z in ipairs({ -d / 2, d / 2 }) do
+			bloco(m, V3(1.2, h, 1.2), cf * CFrame.new(x, h / 2 + 1, z), rgb(140, 95, 55), M.Wood, "Viga")
+		end
+	end
+	for i = 0, 4 do
+		bloco(m, V3(w + 2.4 - i * 0.3, 1.4, d + 2 - i * 3.2), cf * CFrame.new(0, h + 1.7 + i * 1.4, 0), (i % 2 == 0) and telhado or tom(telhado, -0.12), M.SmoothPlastic, "Telhado")
+	end
+	bloco(m, V3(2, 5, 2), cf * CFrame.new(w * 0.28, h + 4.5, d * 0.15), rgb(160, 80, 60), M.Brick, "Chamine")
+	bloco(m, V3(4, 7, 0.4), cf * CFrame.new(0, 4.5, -d / 2 - 0.1), rgb(95, 62, 36), M.Wood, "Porta")
+	bloco(m, V3(0.5, 0.5, 0.3), cf * CFrame.new(1.2, 4.5, -d / 2 - 0.35), OURO, M.Metal, "Macaneta")
+	bloco(m, V3(6, 0.6, 2), cf * CFrame.new(0, 1.3, -d / 2 - 1), rgb(140, 140, 150), M.Slate, "Degrau")
+	for _, x in ipairs({ -5, 5 }) do
+		bloco(m, V3(3.6, 3.6, 0.3), cf * CFrame.new(x, 7, -d / 2 - 0.05), BRANCO, M.SmoothPlastic, "Moldura")
+		local jan = bloco(m, V3(3, 3, 0.4), cf * CFrame.new(x, 7, -d / 2 - 0.1), rgb(255, 235, 150), M.Neon, "Janela")
+		jan.Transparency = 0.2
+		bloco(m, V3(3.8, 1, 1), cf * CFrame.new(x, 4.8, -d / 2 - 0.6), rgb(140, 95, 55), M.Wood, "Floreira")
+		for k = -1, 1 do
+			bloco(m, V3(0.7, 0.7, 0.7), cf * CFrame.new(x + k * 1.1, 5.5, -d / 2 - 0.6), ({ rgb(255, 90, 120), rgb(255, 230, 80), rgb(150, 120, 255) })[k + 2], M.SmoothPlastic, "Flor")
+		end
+	end
+	return m
+end
+
+-- Poste com lanterna e base
+function C.poste(pai, cf, cor)
+	local m = modelo(pai, "Poste")
+	bloco(m, V3(1.6, 0.8, 1.6), cf * CFrame.new(0, 0.4, 0), rgb(70, 70, 80), M.Metal, "Base")
+	bloco(m, V3(0.7, 10, 0.7), cf * CFrame.new(0, 5.5, 0), rgb(70, 70, 80), M.Metal, "Haste")
+	bloco(m, V3(2.4, 0.4, 2.4), cf * CFrame.new(0, 10, 0), rgb(50, 50, 60), M.Metal, "Suporte")
+	local l = bloco(m, V3(1.8, 1.8, 1.8), cf * CFrame.new(0, 11.1, 0), cor or rgb(255, 220, 140), M.Neon, "Luz")
+	bloco(m, V3(2.4, 0.5, 2.4), cf * CFrame.new(0, 12.2, 0), rgb(50, 50, 60), M.Metal, "Tampa")
+	bloco(m, V3(0.6, 0.6, 0.6), cf * CFrame.new(0, 12.75, 0), rgb(50, 50, 60), M.Metal, "Ponta")
+	local pl = Instance.new("PointLight")
+	pl.Color, pl.Range, pl.Brightness = l.Color, 24, 1.6
+	pl.Parent = l
 	return m
 end
 
