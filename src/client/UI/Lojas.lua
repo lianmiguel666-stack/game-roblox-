@@ -65,6 +65,22 @@ for i, u in ipairs(Config.UPGRADES) do
 	linhasUp[u.chave] = { nome = nome, botao = b, u = u }
 end
 
+-- asa delta (compra única com moedas)
+local linhaAsa = T.novo("Frame", { Size = UDim2.new(1, -16, 0, 74), BackgroundColor3 = T.cores.fundo2, LayoutOrder = 0, ZIndex = 23, Parent = listaUp })
+T.canto(linhaAsa, 12)
+T.borda(linhaAsa, T.cores.amarelo, 2)
+T.gradiente(linhaAsa, Color3.fromRGB(40, 90, 120), T.cores.fundo2, 0)
+T.novo("TextLabel", { Size = UDim2.fromOffset(60, 60), Position = UDim2.fromOffset(8, 7), Text = "🪂", ZIndex = 24, Parent = linhaAsa })
+T.novo("TextLabel", { Size = UDim2.new(1, -260, 0, 30), Position = UDim2.fromOffset(76, 6), Text = "Asa Delta", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 24, Parent = linhaAsa })
+local descAsa = T.novo("TextLabel", { Size = UDim2.new(1, -260, 0, 24), Position = UDim2.fromOffset(76, 40), Text = "Pule e aperte F (ou 🪂) no ar para planar entre as ilhas", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(210, 200, 240), ZIndex = 24, Parent = linhaAsa })
+T.limiteTexto(descAsa, 18)
+local botaoAsa = T.botao({ Size = UDim2.fromOffset(170, 54), Position = UDim2.new(1, -180, 0, 10), Text = "🪙 " .. Util.formatar(Config.ASA_DELTA_PRECO), ZIndex = 24, Parent = linhaAsa }, T.cores.verde, function()
+	if invocar("ComprarAsaDelta") then
+		T.som("sucesso", 0.5, 1.4)
+		N.titulo("🪂 ASA DELTA!", "Pule e aperte F no ar", T.cores.azul, 3)
+	end
+end)
+
 -- gemas (produtos)
 local listaG = T.lista(pgGemas, 8)
 for i, prod in ipairs(Config.PRODUTOS) do
@@ -89,6 +105,13 @@ local renBotao = T.botao({ Size = UDim2.fromOffset(280, 70), Position = UDim2.ne
 end)
 
 local function atualizarLoja(p)
+	if p.asaDelta or player:GetAttribute("Passe_AsaDelta") then
+		botaoAsa.Text = "✅ JÁ É SUA"
+		botaoAsa.TextColor3 = T.cores.branco
+	else
+		botaoAsa.Text = "🪙 " .. Util.formatar(Config.ASA_DELTA_PRECO)
+		botaoAsa.TextColor3 = p.moedas >= Config.ASA_DELTA_PRECO and T.cores.branco or Color3.fromRGB(255, 170, 170)
+	end
 	for chave, l in pairs(linhasUp) do
 		local nivel = p.upgrades[chave] or 0
 		l.nome.Text = ("%s  (Nv. %d/%d)"):format(l.u.nome, nivel, l.u.max)
@@ -138,7 +161,7 @@ end
 local function atualizarPasses()
 	for chave, cp in pairs(cartoesP) do
 		if player:GetAttribute("Passe_" .. chave) then
-			cp.botao.Text = "✅ Você tem!"
+			cp.botao.Text = player:GetAttribute("Dono") and "👑 Grátis (dono)" or "✅ Você tem!"
 			cp.botao.BackgroundColor3 = T.cores.fundo3
 		end
 	end

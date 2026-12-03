@@ -9,7 +9,7 @@ local Monstros = require(Shared.MonstrosAdapter)
 local Mapa = require(script.Parent.Mapa)
 
 local Selvagens = {}
-local MAX_POR_ILHA = 12
+local MAX_POR_ILHA = 10
 local VIDA_MAXIMA = 240 -- segundos até sumir sozinho
 local pasta
 local porIlha = {}
@@ -61,7 +61,9 @@ local function andar(m, ilha)
 		local dx, dz = destinoX - ilha.centro.X, destinoZ - ilha.centro.Z
 		if dx * dx + dz * dz < (ilha.raio * 0.85) ^ 2 then
 			local y, mat = Mapa.chao(destinoX, destinoZ, ilha.flutuante and ilha.centro.Y + 40 or 300)
-			if y and mat ~= Enum.Material.Water then
+			-- nas ilhas flutuantes não deixa "cair" para a ilha lá embaixo
+			local alturaOk = y and (not ilha.flutuante or y > ilha.centro.Y - 30)
+			if alturaOk and mat ~= Enum.Material.Water then
 				local alvo = Vector3.new(destinoX, y, destinoZ)
 				local olhar = CFrame.lookAt(atual.Position, Vector3.new(alvo.X, atual.Y, alvo.Z))
 				-- vira para o destino e anda (as pernas/asas são animadas no cliente pelo MonsterAnimator)

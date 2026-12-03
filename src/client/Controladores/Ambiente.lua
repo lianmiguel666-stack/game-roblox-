@@ -79,6 +79,8 @@ local PRESETS = {
 	sombrio = { atm = Color3.fromRGB(90, 50, 130), dens = 0.48, tint = Color3.fromRGB(220, 200, 255), sat = 0.1 },
 	ceu = { atm = Color3.fromRGB(255, 230, 250), dens = 0.2, tint = Color3.fromRGB(255, 250, 255), sat = 0.25 },
 	mar = { atm = Color3.fromRGB(180, 215, 255), dens = 0.3, tint = Color3.fromRGB(245, 250, 255), sat = 0.15 },
+	espaco = { atm = Color3.fromRGB(30, 25, 60), dens = 0.05, tint = Color3.fromRGB(235, 230, 255), sat = 0.3 },
+	nebulosa = { atm = Color3.fromRGB(90, 30, 120), dens = 0.12, tint = Color3.fromRGB(255, 225, 255), sat = 0.45 },
 }
 
 local function aplicarClima(nome)

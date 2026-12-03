@@ -60,6 +60,7 @@ Net.get("Lancar").OnClientEvent:Connect(function(destino, ilhaId)
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if not hrp or not hum then return end
 	voando = true
+	player:SetAttribute("Lancando", true)
 	local inicio = hrp.Position
 	local duracao = math.clamp((destino - inicio).Magnitude / 160, 2, 5)
 	local apice = math.max(inicio.Y, destino.Y) + 60
@@ -101,6 +102,7 @@ Net.get("Lancar").OnClientEvent:Connect(function(destino, ilhaId)
 	if hrp.Parent then hrp.AssemblyLinearVelocity = Vector3.new(0, -10, 0) end
 	game:GetService("TweenService"):Create(cam, TweenInfo.new(0.6), { FieldOfView = 70 }):Play()
 	voando = false
+	player:SetAttribute("Lancando", false)
 end)
 
 return Tr

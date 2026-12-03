@@ -7,11 +7,15 @@ de ilhas para explorar de barco. Todo o código fica aqui no GitHub e vai para o
 
 - **Clicker de monstros**: aperte **TREINAR** (ou clique no seu monstro) para ganhar moedas e XP. O monstro sobe de nível e
   **evolui sozinho** no nível 15 e no 35, com uma cena de evolução animada.
-- **52 monstros originais** no estilo "brainrot" (Torradinho, Tubarão de Chinelo, Geladeira Gamer, Errinho 404...), todos
+- **76 monstros originais** no estilo "brainrot" (Torradinho, Tubarão de Chinelo, Geladeira Gamer, Errinho 404...), todos
   feitos de blocos, com 3 formas cada, 7 raridades e versão **brilhante** ✨.
-- **Mapa grande**: oceano de verdade com **10 ilhas** (Prado, Praia, Floresta, Pântano, Deserto, Vulcão, Geleira, Cidade,
-  Abismo e uma ilha no **Céu** que você alcança por um lançador). Cada ilha tem bioma, clima e cores próprios, porto,
+- **Mapa grande**: oceano de verdade com **12 ilhas** (Prado, Praia, Floresta, Pântano, Deserto, Vulcão, Geleira, Cidade,
+  Abismo, uma ilha no **Céu** que você alcança por um lançador e duas **ilhas espaciais**, a **Lua de Queijo** e a
+  **Nebulosa Neon**, com gravidade baixa; vá de **foguete** pelo Prado). Cada ilha tem bioma, clima e cores próprios, porto,
   arena de chefe, treinadores, ovo e baús do tesouro. O mapa é gerado por script quando o servidor liga.
+- **Parkour**: cada ilha tem uma torre em espiral com moedinhas no caminho e um troféu no topo (moedas + gemas).
+  No espaço, o parkour é pulando entre asteroides.
+- **Asa delta** 🪂: compre na Loja (2.500 moedas), pule e aperte **F** no ar. Olhe para baixo para mergulhar e acelerar.
 - **Barcos** para navegar entre as ilhas (WASD / analógico) e **viagem rápida** no porto para ilhas já descobertas.
 - **Captura**: chegue perto de um monstro selvagem e aperte **E** (ou clique nele). Aparecem pontos no corpo do monstro:
   clique quando o anel encostar no círculo. Quanto mais raro, mais pontos, menores e mais rápidos.
@@ -21,7 +25,9 @@ de ilhas para explorar de barco. Todo o código fica aqui no GitHub e vai para o
 - **Movimento**: corrida com **Shift**, **pulo duplo** com mortal (espaço no ar), **dash** com **Q** e natação com efeitos.
 - **Economia**: 🪙 moedas e 💎 gemas, loja de upgrades, ovos por ilha (com animação de chocar), renascer (rebirth),
   recompensa diária, baús e coleção de monstros.
-- **Game Passes** e **produtos** (gemas e boost 2x moedas) prontos, é só colocar os ids.
+- **Game Passes** e **produtos** (gemas e boost 2x moedas) prontos, é só colocar os ids. **O dono do jogo ganha todos
+  os passes de graça** automaticamente (conta que publicou o jogo, ou o dono do grupo).
+- **Comandos de admin** no chat para o dono: dar presentes, banir, expulsar (veja a seção 6).
 
 ## 1. Instalar o Rojo (uma vez só)
 
@@ -88,6 +94,8 @@ Passes que já existem no código:
 | `EquipeExtra` | Equipe com 5 monstros em vez de 3 |
 | `CapturaFacil` | Alvos maiores e mais tempo na captura |
 | `SorteDupla` | 2x chance de brilhante e de raros nos ovos |
+| `AsaDelta` | Ganha a asa delta na hora, colorida e 40% mais rápida |
+| `Velocidade` | Tênis Turbo: corre 35% mais rápido e pula mais alto |
 
 ### Criar um produto (gemas, boost)
 
@@ -107,6 +115,7 @@ Mesmo caminho, mas em **Monetização → Produtos de desenvolvedor → Criar**.
 | Correr | **Shift** | — |
 | Especial na batalha | botão ESPECIAL, Espaço ou **R** | botão |
 | Barco | WASD | analógico |
+| Asa delta | **F** no ar (F de novo fecha) | botão 🪂 |
 
 ## 5. Como mexer no jogo
 
@@ -120,6 +129,31 @@ Mesmo caminho, mas em **Monetização → Produtos de desenvolvedor → Criar**.
 | Sons dos botões | `T.SONS` em `src/client/UI/Tema.lua` |
 
 Mapa das pastas: [`docs/LAYOUT.md`](docs/LAYOUT.md).
+
+## 6. Comandos de admin
+
+Só funcionam para o **dono do jogo** (e para quem você colocar em `Config.ADMINS` pelo UserId). Digite no chat.
+`<jogador>` aceita o começo do nome, `eu` ou `todos`.
+
+| Comando | O que faz |
+|---|---|
+| `/cmds` | Mostra a lista de comandos na tela |
+| `/dar <jogador> moedas <qtd>` | Dá moedas |
+| `/dar <jogador> gemas <qtd>` | Dá gemas |
+| `/dar <jogador> monstro <nome> [nível] [brilhante]` | Dá um monstro (ex.: `/dar eu monstro torradinho 30 brilhante`) |
+| `/dar <jogador> passe <nome ou todos>` | Dá um game pass de presente (fica salvo). Nomes: VIP, Cliques2x, AutoClique, EquipeExtra, CapturaFacil, SorteDupla, AsaDelta, Velocidade |
+| `/dar <jogador> asa` | Dá a asa delta |
+| `/dar <jogador> boost <minutos>` | Dá 2x moedas por X minutos |
+| `/tirar <jogador> moedas\|gemas <qtd>` | Tira moedas ou gemas |
+| `/tirarpasse <jogador> <nome ou todos>` | Tira passes dados de presente |
+| `/kick <jogador> [motivo]` | Expulsa do servidor |
+| `/banir <jogador> [motivo]` | Bane para sempre (vale em todos os servidores, funciona até com quem saiu, pelo nome de usuário) |
+| `/desbanir <nome ou UserId>` | Tira o banimento |
+| `/tp <jogador>` / `/trazer <jogador>` | Vai até o jogador / traz o jogador até você |
+| `/anuncio <texto>` | Mostra um aviso para todo mundo |
+
+Se o chat do jogo for o antigo, use `;` no lugar de `/` (ex.: `;dar eu gemas 100`). Banir precisa do DataStore ligado
+(API Services), igual ao salvamento.
 
 ## Sobre o modelo antigo
 
