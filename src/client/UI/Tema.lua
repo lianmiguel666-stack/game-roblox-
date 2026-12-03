@@ -319,4 +319,55 @@ function T.viewport(pai, modelo, props)
 	return obj
 end
 
+-- faixa de brilho que passa na diagonal pelo botão de tempos em tempos
+function T.brilho(b, intervalo)
+	b.ClipsDescendants = true
+	local faixa = T.novo("Frame", {
+		Name = "Brilho", Size = UDim2.new(0.35, 0, 2.2, 0), Position = UDim2.new(-0.5, 0, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5), Rotation = 20, BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0, BorderSizePixel = 0, ZIndex = b.ZIndex + 1, Parent = b,
+	})
+	local g = Instance.new("UIGradient")
+	g.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.55), NumberSequenceKeypoint.new(1, 1),
+	})
+	g.Parent = faixa
+	task.spawn(function()
+		while b.Parent do
+			faixa.Position = UDim2.new(-0.5, 0, 0.5, 0)
+			T.tween(faixa, 0.7, { Position = UDim2.new(1.5, 0, 0.5, 0) }, Enum.EasingStyle.Quad)
+			task.wait((intervalo or 2.6) + 0.7)
+		end
+	end)
+	return faixa
+end
+
+-- balanço suave contínuo (sobe e desce) — para ícones e botões importantes
+function T.flutuar(o, altura, velocidade)
+	local base = o.Position
+	local fase = math.random() * 6
+	task.spawn(function()
+		local RunService = game:GetService("RunService")
+		local con
+		con = RunService.RenderStepped:Connect(function()
+			if not o.Parent then con:Disconnect() return end
+			local y = math.sin(os.clock() * (velocidade or 2) + fase) * (altura or 4)
+			o.Position = base + UDim2.fromOffset(0, y)
+		end)
+	end)
+end
+
+-- entrada com "pulo": começa pequeno/deslocado e encaixa no lugar
+function T.entrar(o, atraso, de)
+	local alvo = o.Position
+	local esc = o:FindFirstChildOfClass("UIScale") or T.escala(o)
+	esc.Scale = 0
+	if de then o.Position = alvo + de end
+	task.delay(atraso or 0, function()
+		if not o.Parent then return end
+		T.tween(esc, 0.45, { Scale = 1 }, Enum.EasingStyle.Back)
+		if de then T.tween(o, 0.5, { Position = alvo }, Enum.EasingStyle.Back) end
+	end)
+end
+
 return T
