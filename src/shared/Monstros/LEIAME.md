@@ -1,0 +1,84 @@
+# Monstros e Chefes
+
+Tudo aqui vira `ReplicatedStorage.Shared.Monstros` (ModuleScript com filhos). Servidor e cliente podem usar.
+
+```lua
+local Monstros = require(game.ReplicatedStorage.Shared.Monstros)
+```
+
+| Arquivo | O que tem |
+|---|---|
+| `init.lua` | API (funções abaixo) e validação automática dos dados |
+| `MonsterData.lua` | 52 monstros, raridades, elementos, ilhas, evolução |
+| `Habilidades.lua` | 154 golpes de batalha com efeitos (queimar, congelar, cura...) |
+| `BossData.lua` | 10 chefes (1 por ilha), 3 fases cada, ataques de área |
+| `MonsterBuilder.lua` | Monta o modelo quadrado do monstro com juntas para animação |
+| `BossBuilder.lua` | Monta o chefe gigante e troca o visual a cada fase |
+
+## Monstros
+
+- **42 monstros selvagens** (4 ou 5 por ilha) + **10 exclusivos de chefe** (`spawnavel = false`, só caem como prêmio).
+- Cada um tem **3 estágios de evolução** com nome próprio. Evolui no nível 15 (estágio 2) e 35 (estágio 3), pagando moedas/gemas (`Monstros.podeEvoluir`).
+- Ao evoluir: status x1,6 / x2,5, o modelo cresce (x1,35 / x1,8), ganha enfeites novos e libera golpes novos.
+- **Raridades**: Comum, Incomum, Raro, Épico, Lendário, Mítico, Secreto. Lendário pra cima tem aura brilhante.
+- **Brilhante (shiny)**: chance 1/250, cores trocadas + brilhinhos, status x1,5.
+- **Elementos**: Fogo, Agua, Planta, Gelo, Eletrico, Sombra, Terra, Normal. Vantagem = dano x1,5, desvantagem = x0,75.
+
+| Ilha | Monstros (raridade) | Chefe |
+|---|---|---|
+| Prado | Torradinho (C), Batatão (C), Vaquinha Patinete (I), Abacaxi Tenor (R), Pudim Tremilique (E) | Rei Torradão |
+| Praia | Siri Cafezinho (C), Tubarão de Chinelo (I), Coqueiro Sunguinha (R), Polvo DJ (E) | Almirante Caranguejão |
+| Floresta | Sapo Sanfoneiro (C), Esquilo Turbina (I), Cogumelo Sonolento (R), Árvore Tiozão (E), Coruja Wi-Fi (L) | Mãe Raiz |
+| Pântano | Mosquito Motoboy (C), Jacaré de Bota (I), Lesma Influencer (R), Panela Bruxa (E) | Sapo-Rei Engasgado |
+| Deserto | Cacto Abraçador (C), Camelo Wi-Fi (R), Pirâmide Dançante (E), Escorpião Contador (L) | Faraó Sem Sinal |
+| Vulcão | Pimentinha Furiosa (C), Churrasqueira Ambulante (I), Gato de Lava (R), Dragão Marmita (L) | Grelhador Supremo |
+| Gelo | Pinguim Geladeira (C), Boneco de Neve Fofoqueiro (I), Picolé Ninja (R), Mamute de Sorvete (L) | Freezer Ancestral |
+| Cidade | Hidrante Raivoso (C), Geladeira Gamer (R), Ônibus Lagarta (E), TV Fantasma (L) | Prefeito Robô Buzina |
+| Céu | Pombo Executivo (I), Nuvem Pipoqueira (R), Avião de Papel Sincero (E), Fênix de Algodão Doce (M) | Pombo Imperador |
+| Abismo | Lula Lanterna (R), Peixe Boleto (E), Cubo Infinito (M), Errinho 404 (Secreto) | O Grande Bug |
+
+## Captura (clicar nos pontos certos)
+
+`Monstros.pontosDeCaptura(id)` devolve quantos pontos clicar, o tempo, o tamanho do alvo, se os alvos andam, quantos erros pode e a lista de pontos `{parte = "Cabeca", offset = Vector3}`. Quanto mais raro, mais pontos, alvos menores e menos erros:
+
+| Raridade | Pontos | Tempo | Alvo | Andam | Erros |
+|---|---|---|---|---|---|
+| Comum | 3 | 6s | 100% | não | 3 |
+| Incomum | 4 | 6s | 90% | não | 2 |
+| Raro | 5 | 6s | 80% | sim | 2 |
+| Épico | 6 | 6,5s | 70% | sim | 1 |
+| Lendário | 7 | 7s | 60% | sim | 1 |
+| Mítico | 8 | 7s | 50% | sim | 0 |
+| Secreto | 10 | 8s | 45% | sim | 0 |
+
+Para pôr o alvo no lugar: `parte.CFrame * CFrame.new(offset * parte.Size)`.
+
+## Batalha
+
+- `Monstros.habilidadesDisponiveis(id, estagio)`: 2 golpes no estágio 1, 3 no 2, 4 no 3.
+- Golpe: `poder`, `recarga` (segundos), `precisao`, `alvo`, `animacao`, `efeito`.
+- `Monstros.calcularDano(golpe, atacante, defensor)` já aplica elemento e bônus do mesmo elemento.
+
+## Chefes
+
+Cada chefe tem 3 fases (100%, 60%, 25% de vida). A cada fase: golpes mais fortes, ataques mais rápidos, novos ataques de área com aviso no chão (círculo, alvo no jogador, chuva, investida em linha, onda pra pular), pontos fracos para clicar (dano x3/x4), invocação de monstros e, na fase 3, um escudo que precisa de X cliques. Na fase 3 o chefe cresce, os olhos brilham e pega fogo.
+
+```lua
+local chefe = Monstros.BossBuilder.build("ReiTorradao", CFrame.new(0, 0, 0))
+local fase = Monstros.BossBuilder.faseParaVida("ReiTorradao", vida, vidaMax)
+Monstros.BossBuilder.aplicarFase(chefe, fase)
+```
+
+## Modelos (para animação)
+
+`Monstros.Builder.build(id, estagio, cframe, {brilhante, escala, pai, ancorado, semAura})`
+
+- O `cframe` é o ponto no chão; a frente é o -Z.
+- `Raiz` (invisível, ancorada) → Motor6D `Corpo` → Motor6D `Cabeca`, `BracoE`, `BracoD`, `PernaE`, `PernaD`, e quando existir `AsaE`, `AsaD`, `Cauda`.
+- Voadores têm asas no lugar de braços; peixes têm nadadeiras (`BracoE/BracoD`) e `Cauda`, sem pernas.
+- Olhos: `OlhoE/OlhoD`, pupilas `PupilaE/PupilaD` (dá para piscar mudando o tamanho).
+- Atributos: `MonstroId`, `Estagio`, `Raridade`, `Elemento`, `Locomocao` (anda/voa/nada/pula), `Forma`, `Brilhante`, `Tamanho`, `Escala`.
+
+## Como balancear
+
+Mexa só nos números de `MonsterData.lua` (raridades, evolução) e `BossData.lua` (vida, recompensas). O `init.lua` confere tudo quando o jogo liga e avisa se algum golpe, ataque de chefe ou monstro estiver com nome errado (enfeites errados aparecem como aviso no Output).
