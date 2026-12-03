@@ -343,9 +343,86 @@ local function bordas(ctx, nome)
 	ctx.add(nome, V3(d.X + 0.06, 0.18, d.Z + 0.06), escurecer(base, 0.18), V3(0, -d.Y / 2 + 0.08, 0), nil, nil, "BordaEscura")
 end
 
+-- Leva 3 de detalhes: dedos, narinas, reflexo de brinquedo, textura em pixels e cinto da raridade
+local function detalhesFinos(ctx)
+	local forma = ctx.spec.forma
+	local rng = ctx.rng
+
+	-- dedos nas mãos (bípede e blob) e dedões nos pés (bípede)
+	if forma == "bipede" or forma == "blob" then
+		for _, n in ipairs({ "BracoE", "BracoD" }) do
+			local d = ctx.dim(n)
+			if d then
+				for i = -1, 1 do
+					ctx.add(n, V3(d.X * 0.24, 0.28, 0.24), clarear(ctx.cores.corpo, 0.2), V3(i * d.X * 0.32, -d.Y / 2 - 0.1, -d.Z * 0.3), nil, nil, "Dedo")
+				end
+			end
+		end
+	end
+	if forma == "bipede" then
+		for _, n in ipairs({ "PernaE", "PernaD" }) do
+			local d = ctx.dim(n)
+			if d then
+				for i = -1, 1, 2 do
+					ctx.add(n, V3(d.X * 0.32, 0.3, 0.2), escurecer(ctx.cores.corpo, 0.45), V3(i * d.X * 0.28, -d.Y / 2 + 0.15, -d.Z / 2 - 0.42), nil, nil, "Dedao")
+				end
+			end
+		end
+	end
+
+	-- narinas no focinho dos quadrúpedes
+	if forma == "quadrupede" and ctx.partes.Cabeca then
+		local d = ctx.dim("Cabeca")
+		for _, lado in ipairs({ -1, 1 }) do
+			ctx.add("Cabeca", V3(0.2, 0.15, 0.06), ESCURO, V3(lado * d.X * 0.1, -d.Y * 0.27, -d.Z / 2 - 0.47), nil, nil, "Narina")
+		end
+	end
+
+	-- reflexo de brinquedo de plástico no canto de cima do rosto
+	local r = ctx.rosto
+	if r then
+		local a = ctx.add(r.parte, V3(r.fw * 0.12, r.fh * 0.05, 0.04), BRANCO, V3(-r.fw * 0.36, r.fh * 0.36, r.z - 0.02), nil, nil, "Reflexo")
+		local b = ctx.add(r.parte, V3(r.fw * 0.05, r.fh * 0.05, 0.04), BRANCO, V3(-r.fw * 0.43, r.fh * 0.28, r.z - 0.02), nil, nil, "Reflexo")
+		a.Transparency, b.Transparency = 0.35, 0.35
+	end
+
+	-- textura em pixels nas laterais (tons um pouco mais claros e mais escuros)
+	for _, n in ipairs({ "Corpo", "Cabeca" }) do
+		local p = ctx.partes[n]
+		local d = ctx.dim(n)
+		if p and d and d.Y >= 1.2 then
+			for _, lado in ipairs({ -1, 1 }) do
+				for i = 1, (n == "Corpo") and 3 or 2 do
+					local tam = 0.3 + rng:NextNumber() * 0.15
+					local cor = (i % 2 == 0) and clarear(p.Color, 0.1) or escurecer(p.Color, 0.1)
+					ctx.add(n, V3(0.05, tam, tam), cor,
+						V3(lado * (d.X / 2 + 0.02), (rng:NextNumber() - 0.5) * d.Y * 0.55, (rng:NextNumber() - 0.5) * d.Z * 0.6), nil, nil, "Textura")
+				end
+			end
+		end
+	end
+
+	-- cinto na cor da raridade (Raro pra cima) com fivela; chefes usam dourado
+	local corCinto, tier = nil, 0
+	local rar = ctx.spec.raridade and Data.RARIDADES[ctx.spec.raridade]
+	if rar then
+		tier = table.find(Data.ORDEM_RARIDADE, ctx.spec.raridade) or 0
+		if tier >= 3 then corCinto = (ctx.spec.raridade == "Secreto") and rgb(240, 240, 255) or rar.cor end
+	elseif ctx.spec.estagioVisual then
+		corCinto, tier = OURO, 5
+	end
+	if corCinto and (forma == "bipede" or forma == "blob" or forma == "voador") then
+		local d = ctx.dim("Corpo")
+		ctx.add("Corpo", V3(d.X + 0.1, 0.16, d.Z + 0.1), corCinto, V3(0, -d.Y / 2 + 0.3, 0), nil,
+			tier >= 5 and Enum.Material.Neon or nil, "Cinto")
+		ctx.add("Corpo", V3(0.4, 0.3, 0.08), escurecer(corCinto, 0.25), V3(0, -d.Y / 2 + 0.3, -d.Z / 2 - 0.09), nil, Enum.Material.Metal, "Fivela")
+	end
+end
+
 local function acabamento(ctx, estagio)
 	bordas(ctx, "Cabeca")
 	bordas(ctx, "Corpo")
+	detalhesFinos(ctx)
 	local d = ctx.dim("Corpo")
 	if estagio >= 2 then
 		for _, lado in ipairs({ -1, 1 }) do

@@ -79,7 +79,7 @@ Monstros.BossBuilder.aplicarFase(chefe, fase)
 - `Raiz` (invisível, ancorada) → Motor6D `Corpo` → Motor6D `Cabeca`, `BracoE`, `BracoD`, `PernaE`, `PernaD`, e quando existir `AsaE`, `AsaD`, `Cauda`.
 - Voadores têm asas no lugar de braços; peixes têm nadadeiras (`BracoE/BracoD`) e `Cauda`, sem pernas.
 - Olhos: `OlhoE/OlhoD`, íris `PupilaCorE/D`, pupilas `PupilaE/PupilaD` e brilhos `PupilaBrilho` (tudo que começa com Olho/Pupila encolhe quando pisca).
-- Visual: cabeça grande estilo chibi, bochechas, cílios, bordas claras/escuras, mãos e pés em outro tom. Estágio 2 ganha listras; estágio 3 ganha ombreiras e um emblema do elemento nas costas.
+- Visual: cabeça grande estilo chibi, bochechas, cílios, bordas claras/escuras, mãos e pés em outro tom, dedos, narinas, reflexo de brinquedo no rosto, textura em pixels nas laterais e cinto na cor da raridade (Raro pra cima; brilha do Lendário pra cima). Estágio 2 ganha listras; estágio 3 ganha ombreiras e um emblema do elemento nas costas.
 - Atributos: `MonstroId`, `Estagio`, `Raridade`, `Elemento`, `Locomocao` (anda/voa/nada/pula), `Forma`, `Brilhante`, `Tamanho`, `Escala`.
 
 ## Como balancear
