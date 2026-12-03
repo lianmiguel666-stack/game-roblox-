@@ -37,14 +37,15 @@ end
 -- MONTAGEM DOS LADOS
 ---------------------------------------------------------------------
 local function monstroDeBatalha(id, nivel, estagio, brilhante, uid, extraAtk)
-	local s = Monstros.stats(id, nivel, estagio)
+	local s = Monstros.stats(id, nivel, estagio, brilhante)
 	local info = Monstros.info(id)
-	local mult = brilhante and 1.1 or 1
+	local mult = 1
 	return {
+		golpes = Monstros.golpes(id, estagio),
 		uid = uid, id = id, nome = Monstros.nome(id, estagio), elemento = info.elemento, raridade = info.raridade,
 		estagio = estagio, nivel = nivel, brilhante = brilhante or false,
 		vidaMax = math.floor(s.vida * mult), vida = math.floor(s.vida * mult),
-		ataque = s.ataque * mult * (1 + (extraAtk or 0)), defesa = s.defesa * mult, vel = math.max(10, s.velocidade),
+		ataque = s.ataque * mult * (1 + (extraAtk or 0)), defesa = s.defesa * mult, vel = math.max(1, s.velocidade),
 		timer = 1 + math.random() * 0.6,
 	}
 end
@@ -110,7 +111,7 @@ local function descongelar(player)
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if hum then
-		hum.WalkSpeed = hum:GetAttribute("VelAntes") or 16
+		hum.WalkSpeed = 16
 		hum.JumpPower = 50
 	end
 end
@@ -188,6 +189,14 @@ local function dano(b, chaveAtk, tipoGolpe)
 	if not ma or not md or ma.vida <= 0 or md.vida <= 0 then return end
 	local vant = Monstros.vantagem(ma.elemento, md.elemento)
 	local valor, crit = 0, false
+	local golpe
+	if tipoGolpe ~= "clique" and ma.golpes and #ma.golpes > 0 then
+		if tipoGolpe == "especial" then
+			golpe = ma.golpes[#ma.golpes]
+		else
+			golpe = ma.golpes[math.random(1, math.min(#ma.golpes, 2))]
+		end
+	end
 	if tipoGolpe == "clique" then
 		valor = ma.ataque * B.DANO_CLIQUE * vant
 	else
@@ -203,6 +212,7 @@ local function dano(b, chaveAtk, tipoGolpe)
 	md.vida = math.max(0, md.vida - valor)
 	enviar(b, "golpe", {
 		lado = chaveAtk, tipo = tipoGolpe, dano = valor, crit = crit, vantagem = vant,
+		golpe = golpe and golpe.nome, animacao = golpe and golpe.animacao,
 		vida = md.vida, vidaMax = md.vidaMax, elemento = ma.elemento,
 		energiaA = b.A.energia, energiaB = b.B.energia,
 	})
@@ -223,8 +233,9 @@ local function dano(b, chaveAtk, tipoGolpe)
 	end
 end
 
+local VEL_REF = Monstros.usandoReserva and 50 or 10
 local function intervalo(m)
-	return math.clamp(2.2 * 50 / m.vel, 0.85, 3)
+	return math.clamp(2.4 * math.sqrt(VEL_REF / m.vel), 0.9, 3)
 end
 
 local function clicar(b, chave)
@@ -342,7 +353,7 @@ function Batalha.treinador(player, area, indice)
 	local qtd = math.min(3, 1 + math.floor(ilha.indice / 3) + (indice - 1))
 	for _ = 1, qtd do
 		local id = Monstros.sortearSpawn(area)
-		local nivel = ilha.nivel + math.random(0, 3) + (indice - 1) * 2
+		local nivel = Monstros.nivelSelvagem(area) + (indice - 1) * 2
 		table.insert(lista, monstroDeBatalha(id, nivel, Monstros.estagioPorNivel(nivel), false))
 	end
 	local ladoB = ladoIA(t.nome, lista, 2 + ilha.indice * 0.4)
@@ -366,9 +377,15 @@ function Batalha.chefe(player, area)
 	local s = info.stats
 	local m = {
 		id = info.id, nome = info.nome, elemento = info.elemento, raridade = "Lendario", estagio = 3, nivel = info.nivel, brilhante = false,
-		vidaMax = s.vida, vida = s.vida, ataque = s.ataque, defesa = s.defesa, vel = math.max(10, s.velocidade), timer = 2,
+		vidaMax = s.vida, vida = s.vida, ataque = s.ataque, defesa = s.defesa, vel = math.max(1, s.velocidade), timer = 2,
 		chefe = true, area = area,
+		golpes = { { nome = "Golpe do Chefe", animacao = "pulo_esmagador" }, { nome = "Rugido", animacao = "grito" }, { nome = "Fúria", animacao = "giro" } },
 	}
+	if not Monstros.usandoReserva then
+		m.vida = math.floor(m.vida * B.MULT_VIDA_CHEFE)
+		m.vidaMax = m.vida
+		m.ataque *= B.MULT_ATAQUE_CHEFE
+	end
 	local ilha = Ilhas.porId[area]
 	local ladoB = ladoIA(info.nome, { m }, 3 + ilha.indice * 0.6)
 	-- arena: lado B (chefe) no fundo da arena, jogador na frente

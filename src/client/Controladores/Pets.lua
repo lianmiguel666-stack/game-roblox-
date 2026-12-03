@@ -93,7 +93,8 @@ RunService.Heartbeat:Connect(function(dt)
 						m:SetAttribute("AnimState", andando and "Walk" or "Idle")
 					end
 					-- pulinhos quando anda + flutuar parado
-					local pulo = andando and math.abs(math.sin(t * 10 + i)) * 0.9 or math.sin(t * 2 + i) * 0.15 + 0.15
+					-- com o módulo de animações as pernas já andam; sem ele, o pet dá pulinhos
+					local pulo = Monstros.temAnimador and 0 or (andando and math.abs(math.sin(t * 10 + i)) * 0.9 or math.sin(t * 2 + i) * 0.15 + 0.15)
 					local olhar = hrp.CFrame.LookVector
 					local cf = CFrame.lookAt(p.pos, p.pos + Vector3.new(olhar.X, 0, olhar.Z))
 					m:PivotTo(cf + Vector3.new(0, p.ajuste + pulo, 0))

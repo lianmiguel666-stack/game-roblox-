@@ -57,8 +57,8 @@ function Loja.iniciar()
 		local resultados = {}
 		for _ = 1, quantidade do
 			local id = Monstros.sortearSpawn(area, sorte)
-			local brilhante = math.random() < Config.CHANCE_BRILHANTE * (dupla and 2 or 1)
-			local nivel = math.max(1, ilha.nivel - 2 + math.random(0, 3))
+			local brilhante = Monstros.brilhante((dupla and 2 or 1) * 3) -- ovos têm 3x mais chance de brilhante
+			local nivel = math.max(1, Monstros.nivelSelvagem(area) - 2)
 			local uid, novo = Equipe.adicionar(player, id, nivel, brilhante)
 			if uid then
 				table.insert(resultados, { uid = uid, id = id, nome = Monstros.nome(id, Monstros.estagioPorNivel(nivel)),

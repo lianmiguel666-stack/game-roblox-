@@ -64,21 +64,20 @@ local function andar(m, ilha)
 			if y and mat ~= Enum.Material.Water then
 				local alvo = Vector3.new(destinoX, y, destinoZ)
 				local olhar = CFrame.lookAt(atual.Position, Vector3.new(alvo.X, atual.Y, alvo.Z))
-				-- gira e anda em pulinhos
+				-- vira para o destino e anda (as pernas/asas são animadas no cliente pelo MonsterAnimator)
 				m:SetAttribute("AnimState", "Walk")
 				local deslocAltura = m:GetAttribute("AjusteY") or 0
-				local inicio = raiz.CFrame
-				local fimCf = CFrame.lookAt(Vector3.new(alvo.X, alvo.Y + deslocAltura, alvo.Z), Vector3.new(alvo.X, alvo.Y + deslocAltura, alvo.Z) + olhar.LookVector)
-				local dist = (alvo - atual.Position).Magnitude
-				local passos = math.max(2, math.floor(dist / 4))
-				for i = 1, passos do
-					if not m.Parent or m:GetAttribute("EmCaptura") then break end
-					local cf = inicio:Lerp(fimCf, i / passos)
-					local tw = TweenService:Create(raiz, TweenInfo.new(0.22, Enum.EasingStyle.Quad), { CFrame = cf * CFrame.new(0, 0.8, 0) })
-					tw:Play(); tw.Completed:Wait()
+				local fimPos = Vector3.new(alvo.X, alvo.Y + deslocAltura, alvo.Z)
+				local giro = TweenService:Create(raiz, TweenInfo.new(0.25), { CFrame = CFrame.lookAt(raiz.Position, Vector3.new(fimPos.X, raiz.Position.Y, fimPos.Z)) })
+				giro:Play(); giro.Completed:Wait()
+				if not m.Parent then return end
+				local dist = (fimPos - raiz.Position).Magnitude
+				local anda = TweenService:Create(raiz, TweenInfo.new(dist / 7, Enum.EasingStyle.Linear), { CFrame = CFrame.lookAt(fimPos, fimPos + olhar.LookVector) })
+				anda:Play()
+				while anda.PlaybackState == Enum.PlaybackState.Playing do
 					if not m.Parent then return end
-					TweenService:Create(raiz, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = cf }):Play()
-					task.wait(0.12)
+					if m:GetAttribute("EmCaptura") then anda:Cancel() break end
+					task.wait(0.1)
 				end
 				if m.Parent then m:SetAttribute("AnimState", "Idle") end
 			end
@@ -126,8 +125,8 @@ local function nascer(ilha)
 	if not pos then return end
 	local id = Monstros.sortearSpawn(ilha.id)
 	local info = Monstros.info(id)
-	local nivel = ilha.nivel + math.random(0, 5)
-	local brilhante = math.random() < Config.CHANCE_BRILHANTE
+	local nivel = Monstros.nivelSelvagem(ilha.id)
+	local brilhante = Monstros.brilhante(1)
 	local estagio = Monstros.estagioPorNivel(nivel)
 	local cf = CFrame.new(pos) * CFrame.Angles(0, math.random() * math.pi * 2, 0)
 	local ok, m = pcall(Monstros.construir, id, estagio, cf, { brilhante = brilhante })

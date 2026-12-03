@@ -85,6 +85,7 @@ Config.CAPTURA_PADRAO = {        -- usado se o módulo Monstros não informar
 	Epico    = { pontos = 7, tempo = 0.95, tamanho = 64, minimo = 6 },
 	Lendario = { pontos = 8, tempo = 0.85, tamanho = 56, minimo = 7 },
 	Mitico   = { pontos = 10, tempo = 0.75, tamanho = 50, minimo = 9 },
+	Secreto  = { pontos = 10, tempo = 0.7, tamanho = 45, minimo = 10 },
 }
 
 Config.RARIDADES = {
@@ -94,6 +95,7 @@ Config.RARIDADES = {
 	Epico    = { nome = "Épico",    cor = Color3.fromRGB(190, 90, 255),  ordem = 4 },
 	Lendario = { nome = "Lendário", cor = Color3.fromRGB(255, 190, 40),  ordem = 5 },
 	Mitico   = { nome = "Mítico",   cor = Color3.fromRGB(255, 70, 120),  ordem = 6 },
+	Secreto  = { nome = "Secreto",  cor = Color3.fromRGB(30, 30, 30),    ordem = 7 },
 }
 
 Config.ELEMENTOS = {
@@ -120,6 +122,8 @@ Config.BATALHA = {
 	COOLDOWN_TREINADOR = 60,
 	COOLDOWN_CHEFE = 120,
 	CONVITE_PVP_TEMPO = 15,
+	MULT_VIDA_CHEFE = 0.15,  -- os chefes do módulo Monstros têm muita vida; aqui a luta é 1 contra a equipe
+	MULT_ATAQUE_CHEFE = 1.4,
 }
 
 ---------------------------------------------------------------------

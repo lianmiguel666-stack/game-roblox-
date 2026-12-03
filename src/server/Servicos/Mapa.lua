@@ -417,14 +417,12 @@ end
 ---------------------------------------------------------------------
 local NOMES_TREINADORES = {
 	{ "Capitã Bolacha", "Marujo Pudim" }, { "Surfista Chinelão", "Tia do Picolé" }, { "Mateiro Zé Banana", "Escoteira Lili" },
-	{ "Xerife Torrada", "Nômade Areião" }, { "Bruxa Gosminha", "Pescador Lodo" }, { "Esquiador Brrr", "Vovó Iglu" },
-	{ "Ferreiro Faísca", "Bombeira Pipoca" }, { "Hacker Bit", "Motoboy Turbo" }, { "Sombra Silenciosa", "Monge Bocejo" },
-	{ "Piloto Nimbus", "Anjinho Algodão" },
+	{ "Bruxa Gosminha", "Pescador Lodo" }, { "Xerife Torrada", "Nômade Areião" }, { "Ferreiro Faísca", "Bombeira Pipoca" },
+	{ "Esquiador Brrr", "Vovó Iglu" }, { "Hacker Bit", "Motoboy Turbo" }, { "Piloto Nimbus", "Anjinho Algodão" },
+	{ "Sombra Silenciosa", "Monge Bocejo" },
 }
 local CORES_TREINADOR = {
-	Color3.fromRGB(220, 60, 60), Color3.fromRGB(60, 120, 220), Color3.fromRGB(60, 170, 80), Color3.fromRGB(240, 170, 40),
-	Color3.fromRGB(150, 70, 200), Color3.fromRGB(240, 240, 250), Color3.fromRGB(255, 110, 40), Color3.fromRGB(40, 220, 210),
-	Color3.fromRGB(70, 40, 100), Color3.fromRGB(255, 190, 230),
+	Color3.fromRGB(220, 60, 60), Color3.fromRGB(60, 120, 220), Color3.fromRGB(60, 170, 80), Color3.fromRGB(150, 70, 200), Color3.fromRGB(240, 170, 40), Color3.fromRGB(255, 110, 40), Color3.fromRGB(240, 240, 250), Color3.fromRGB(40, 220, 210), Color3.fromRGB(255, 190, 230), Color3.fromRGB(70, 40, 100),
 }
 
 local function praca(pai, ilha, topo)
@@ -942,7 +940,7 @@ local function extrasPrado()
 	luz(pad, pad.Color, 30, 3)
 	particulas(pad, { Rate = 30, Lifetime = NumberRange.new(1, 1.5), Speed = NumberRange.new(20, 30), Size = NumberSequence.new(1, 0), EmissionDirection = Enum.NormalId.Right,
 		Color = ColorSequence.new(Color3.fromRGB(150, 240, 255)), LightEmission = 1, SpreadAngle = Vector2.new(8, 8) })
-	placa(pad, "🚀 LANÇADOR PARA O CÉU (Nv. 80 recomendado)", Color3.fromRGB(200, 250, 255), UDim2.fromOffset(420, 46), Vector3.new(0, 7, 0), 160)
+	placa(pad, "🚀 LANÇADOR PARA O CÉU (Nv. 60 recomendado)", Color3.fromRGB(200, 250, 255), UDim2.fromOffset(420, 46), Vector3.new(0, 7, 0), 160)
 	plataforma.Name = "BaseLancador"
 end
 

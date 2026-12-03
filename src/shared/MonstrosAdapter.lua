@@ -20,9 +20,9 @@ end
 
 local pastaMonstros = Shared:FindFirstChild("Monstros")
 local M = tentarRequire(pastaMonstros)
-local Builder = pastaMonstros and tentarRequire(pastaMonstros:FindFirstChild("MonsterBuilder"))
-local BossData = pastaMonstros and tentarRequire(pastaMonstros:FindFirstChild("BossData"))
-local BossBuilder = pastaMonstros and tentarRequire(pastaMonstros:FindFirstChild("BossBuilder"))
+local Builder = (M and M.Builder) or (pastaMonstros and tentarRequire(pastaMonstros:FindFirstChild("MonsterBuilder")))
+local BossData = (M and M.Bosses) or (pastaMonstros and tentarRequire(pastaMonstros:FindFirstChild("BossData")))
+local BossBuilder = (M and M.BossBuilder) or (pastaMonstros and tentarRequire(pastaMonstros:FindFirstChild("BossBuilder")))
 local pastaAnim = Shared:FindFirstChild("Animations")
 local Animator = pastaAnim and tentarRequire(pastaAnim:FindFirstChild("MonsterAnimator"))
 
@@ -89,6 +89,7 @@ local VANTAGENS = {
 -- API
 ---------------------------------------------------------------------
 A.usandoReserva = (M == nil)
+A.temAnimador = (Animator ~= nil)
 if A.usandoReserva then
 	warn("[MonstrosAdapter] Shared.Monstros não encontrado: usando monstros de reserva.")
 end
@@ -161,6 +162,10 @@ function A.estagioPorNivel(nivel: number): number
 end
 
 function A.nome(id, estagio)
+	if M and type(M.nome) == "function" then
+		local n = chamar(M.nome, id, estagio or 1)
+		if type(n) == "string" and n ~= "???" then return n end
+	end
 	local info = A.info(id)
 	local n = info.nomesEstagio
 	if type(n) == "table" then
@@ -172,8 +177,8 @@ function A.nome(id, estagio)
 	return info.nome .. (titulos[estagio or 1] or "")
 end
 
-function A.stats(id, nivel, estagio)
-	local s = M and chamar(M.statsNoNivel, id, nivel, estagio)
+function A.stats(id, nivel, estagio, brilhante)
+	local s = M and chamar(M.statsNoNivel, id, nivel, estagio, brilhante)
 	if type(s) == "table" then
 		return {
 			vida = campo(s, "vida", "hp", "Vida", "HP") or 100,
@@ -183,7 +188,7 @@ function A.stats(id, nivel, estagio)
 		}
 	end
 	local info = A.info(id)
-	local m = (MULT_RARIDADE[info.raridade] or 1) * (1 + (estagio - 1) * 0.35)
+	local m = (MULT_RARIDADE[info.raridade] or 1) * (1 + (estagio - 1) * 0.35) * (brilhante and 1.2 or 1)
 	return {
 		vida = math.floor((60 + nivel * 14) * m),
 		ataque = math.floor((10 + nivel * 3) * m),
@@ -201,7 +206,7 @@ function A.porArea(area: string)
 end
 
 function A.sortearSpawn(area: string, bonusRaro: number?)
-	local id = M and chamar(M.sortearSpawn, area)
+	local id = M and chamar(M.sortearSpawn, area, bonusRaro or 1)
 	if type(id) == "table" then id = campo(id, "id", "Id") end
 	if type(id) == "string" then return id end
 	local ids = A.porArea(area)
@@ -223,13 +228,54 @@ function A.sortearSpawn(area: string, bonusRaro: number?)
 	return lista[1].id
 end
 
+function A.nivelSelvagem(area: string)
+	local n = M and chamar(M.nivelSelvagem, area)
+	if type(n) == "number" then return n end
+	local okIlhas, Ilhas = pcall(require, Shared:FindFirstChild("Ilhas"))
+	local base = (okIlhas and Ilhas.porId[area] and Ilhas.porId[area].nivel) or 1
+	return base + math.random(0, 5)
+end
+
+function A.brilhante(sorte: number?)
+	local b = M and chamar(M.sortearBrilhante, sorte or 1)
+	if type(b) == "boolean" then return b end
+	return math.random() < Config.CHANCE_BRILHANTE * (sorte or 1)
+end
+
+-- habilidades (golpes) liberadas: { {nome, animacao, poder, elemento}, ... }
+function A.golpes(id: string, estagio: number)
+	local lista = M and chamar(M.habilidadesDisponiveis, id, estagio)
+	local r = {}
+	if type(lista) == "table" then
+		for _, h in ipairs(lista) do
+			if type(h) == "table" and (h.poder or 0) > 0 then
+				table.insert(r, { nome = h.nome or h.id, animacao = h.animacao or "soco", poder = h.poder, elemento = h.elemento })
+			end
+		end
+	end
+	if #r == 0 then
+		r = { { nome = "Pancada", animacao = "soco", poder = 30 }, { nome = "Investida", animacao = "investida", poder = 40 } }
+	end
+	return r
+end
+
 -- dificuldade do minigame de captura
+-- retorna { pontos, tempo (por ponto), tamanho (px), minimo, alvos = {{parte, offset}}?, movem }
 function A.captura(id: string, facil: boolean?)
 	local info = A.info(id)
 	local base = Config.CAPTURA_PADRAO[info.raridade] or Config.CAPTURA_PADRAO.Comum
 	local c = { pontos = base.pontos, tempo = base.tempo, tamanho = base.tamanho, minimo = base.minimo }
 	local d = M and chamar(M.pontosDeCaptura, id)
-	if type(d) == "table" then
+	if type(d) == "table" and type(d.quantidade) == "number" then
+		-- formato do módulo Monstros: tempo total, tamanho relativo (1 = normal), erros permitidos
+		local q = d.quantidade
+		c.pontos = q
+		c.tempo = math.clamp((d.tempo or 6) / q * 1.1, 0.7, 2.2)
+		c.tamanho = math.floor(100 * (d.tamanho or 1))
+		c.minimo = math.clamp(q - (d.erros or 1), math.ceil(q * 0.6), q)
+		c.movem = d.movem
+		if type(d.pontos) == "table" then c.alvos = d.pontos end
+	elseif type(d) == "table" then
 		c.pontos = campo(d, "pontos", "quantidade", "qtd", "alvos") or c.pontos
 		c.tempo = campo(d, "tempo", "janela", "tempoPorPonto", "duracao") or c.tempo
 		c.tamanho = campo(d, "tamanho", "raio", "size") or c.tamanho
@@ -282,8 +328,8 @@ function A.chefe(area: string)
 	local okIlhas, Ilhas = pcall(require, Shared:FindFirstChild("Ilhas"))
 	if okIlhas and Ilhas.porId[area] then ilhaNivel = Ilhas.porId[area].nivel end
 	local nivel = ilhaNivel + 8
-	local d
-	if BossData then
+	local d = M and chamar(M.chefeDaArea, area)
+	if not d and BossData then
 		d = chamar(BossData.porArea or BossData.get or BossData.getPorArea, area)
 		if not d and type(BossData[area]) == "table" then d = BossData[area] end
 		if not d and type(BossData.Chefes or BossData.lista) == "table" then
@@ -302,13 +348,14 @@ function A.chefe(area: string)
 		info.nome = campo(d, "nome", "Nome") or info.id
 		info.elemento = campo(d, "elemento", "Elemento") or "Normal"
 		info.nivel = campo(d, "nivel", "Nivel") or nivel
+		info.titulo = campo(d, "titulo")
 		local st = campo(d, "stats", "status", "Stats")
 		local vida = campo(st or d, "vida", "hp", "Vida")
 		info.stats = {
 			vida = vida or (900 + nivel * 120),
 			ataque = campo(st or d, "ataque", "atk", "Ataque") or (25 + nivel * 5),
 			defesa = campo(st or d, "defesa", "def", "Defesa") or (20 + nivel * 3),
-			velocidade = campo(st or d, "velocidade", "vel", "Velocidade") or 45,
+			velocidade = campo(st or d, "velocidade", "vel", "Velocidade") or (M and 12 or 45),
 		}
 		info.cru = d
 	else
@@ -321,6 +368,12 @@ function A.chefe(area: string)
 	end
 	info.area = area
 	info.recompensa = { moedas = math.floor(500 * 1.9 ^ (ilhaNivel / 6)), gemas = 10 + math.floor(ilhaNivel / 2) }
+	local rec = type(d) == "table" and campo(d, "recompensas", "recompensa")
+	if type(rec) == "table" then
+		info.recompensa.moedas = rec.moedas or info.recompensa.moedas
+		info.recompensa.gemas = rec.gemas or info.recompensa.gemas
+		info.recompensa.drops = rec.drops
+	end
 	return info
 end
 
@@ -537,7 +590,8 @@ function Reserva:PlayIdle()
 end
 function Reserva:PlayWalk() self:PlayIdle() end
 function Reserva:StopLoop() self.loop = nil end
-function Reserva:Attack(kind, alvo)
+function Reserva:Attack(kind, alvo, opts)
+	if opts and opts.onImpact then task.delay(0.3, opts.onImpact) end
 	self:StopLoop()
 	local base = self.base or self.raiz.CFrame
 	local alvoPos = alvo and alvo.PrimaryPart and alvo.PrimaryPart.Position or (base * CFrame.new(0, 0, -6)).Position
@@ -602,7 +656,17 @@ function A.animador(model)
 		if ok and inst then
 			-- garante que os métodos existam mesmo se a versão do animador for diferente
 			local reserva = Reserva.new(model)
-			return setmetatable({}, {
+			local wrapper = {}
+			-- Attack com callback no momento do golpe
+			function wrapper:Attack(kind, alvo, opts)
+				local ok2, r = pcall(inst.Attack, inst, kind, alvo, opts)
+				if not ok2 then
+					warn("[Animator] " .. tostring(r))
+					if opts and opts.onImpact then task.delay(0.3, opts.onImpact) end
+				end
+				return r
+			end
+			return setmetatable(wrapper, {
 				__index = function(_, k)
 					local f = inst[k]
 					if type(f) == "function" then
@@ -624,9 +688,12 @@ function A.animador(model)
 	return Reserva.new(model)
 end
 
-function A.efeitoCapturaClique(pos: Vector3)
-	if Animator and type(Animator.playCaptureHit) == "function" then
-		pcall(Animator.playCaptureHit, pos)
+-- reação do monstro a cada clique do minigame ("perfeito" / "bom" / "errou")
+function A.efeitoCapturaClique(modelo, qualidade, pos)
+	if not Animator or not modelo then return end
+	local ok, inst = pcall(function() return (Animator.get and Animator.get(modelo)) or Animator.new(modelo) end)
+	if ok and inst and inst.ClickReact then
+		pcall(inst.ClickReact, inst, qualidade, pos)
 	end
 end
 

@@ -39,6 +39,13 @@ end
 
 -- cubo de captura (cubinho que voa até o monstro)
 local function cuboCaptura(modelo, sucesso)
+	if Monstros.temAnimador and modelo and modelo.PrimaryPart then
+		-- sequência do módulo de animações (cubo aparece, suga o monstro, treme)
+		local anim = Monstros.animador(modelo)
+		pcall(function() anim:CaptureSequence(sucesso) end)
+		task.wait(2.4)
+		return
+	end
 	local char = player.Character
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
 	if not hrp or not modelo or not modelo.PrimaryPart then return end
@@ -173,6 +180,20 @@ local function jogar(dados)
 		local raioArea = math.min(tela2.X, tela2.Y) * 0.22
 		local pos = centro + Vector2.new(math.random(-100, 100) / 100 * raioArea, math.random(-80, 80) / 100 * raioArea)
 		pos = Vector2.new(math.clamp(pos.X, 80, tela2.X - 80), math.clamp(pos.Y, 140, tela2.Y - 80))
+		-- se o módulo de monstros disse em qual parte do corpo fica o ponto, o alvo gruda nela
+		local infoAlvo = params.alvos and params.alvos[i]
+		local parteAlvo = infoAlvo and modelo and modelo:FindFirstChild(infoAlvo.parte, true)
+		if parteAlvo and not parteAlvo:IsA("BasePart") then parteAlvo = nil end
+		local function posMundo(t)
+			if not parteAlvo or not parteAlvo.Parent then return nil end
+			local off = infoAlvo.offset
+			if params.movem then off += Vector3.new(math.sin(t * 2.2) * 0.3, math.cos(t * 1.7) * 0.3, 0) end
+			return (parteAlvo.CFrame * CFrame.new(off * parteAlvo.Size)).Position
+		end
+		if parteAlvo then
+			local p2, vis = posTela(posMundo(0))
+			if vis then pos = p2 end
+		end
 		local tam = params.tamanho
 		local alvo = T.novo("TextButton", { Size = UDim2.fromOffset(tam, tam), Position = UDim2.fromOffset(pos.X, pos.Y), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 0.1, BackgroundColor3 = rar.cor, Text = tostring(i), AutoButtonColor = false, Parent = tela })
 		T.canto(alvo, UDim.new(0.5, 0))
@@ -193,6 +214,11 @@ local function jogar(dados)
 		end)
 		while not resultado and os.clock() - inicio < params.tempo do
 			local frac = (os.clock() - inicio) / params.tempo
+			local pm = posMundo(os.clock() - inicio)
+			if pm then
+				local p2, vis = posTela(pm)
+				if vis then alvo.Position = UDim2.fromOffset(p2.X, p2.Y) end
+			end
 			local e = 2.4 - 1.5 * frac
 			anel.Size = UDim2.fromScale(e, e)
 			anelBorda.Color = e <= 1.25 and T.cores.verde or T.cores.amarelo
@@ -207,12 +233,13 @@ local function jogar(dados)
 			N.flutuante(resultado == "perfeito" and "PERFEITO!" or "BOM!", UDim2.fromOffset(pos.X, pos.Y - 40), resultado == "perfeito" and T.cores.amarelo or T.cores.verde, 180)
 			T.som("sucesso", 0.4, resultado == "perfeito" and 1.6 or 1.2)
 			if modelo and modelo.PrimaryPart then
-				Monstros.efeitoCapturaClique(modelo.PrimaryPart.Position)
+				Monstros.efeitoCapturaClique(modelo, resultado, posMundo(os.clock() - inicio) or modelo.PrimaryPart.Position)
 			end
 			T.tween(escAlvo, 0.15, { Scale = 1.4 })
 			T.tween(alvo, 0.15, { BackgroundTransparency = 1, TextTransparency = 1 })
 		else
 			marcas[i].BackgroundColor3 = T.cores.vermelho
+			Monstros.efeitoCapturaClique(modelo, "errou", nil)
 			N.flutuante("ERROU", UDim2.fromOffset(pos.X, pos.Y - 40), T.cores.vermelho, 150)
 			T.som("erro", 0.4, 0.6)
 			T.tween(escAlvo, 0.15, { Scale = 0 })

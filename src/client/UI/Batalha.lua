@@ -50,6 +50,7 @@ local function barraLado(esquerda)
 end
 local uiMeu = barraLado(true)
 local uiOutro = barraLado(false)
+local golpeTexto = T.novo("TextLabel", { Size = UDim2.fromOffset(600, 40), Position = UDim2.new(0.5, 0, 0, 120), AnchorPoint = Vector2.new(0.5, 0), Text = "", TextTransparency = 1, Parent = gui })
 local vs = T.novo("TextLabel", { Size = UDim2.fromOffset(120, 70), Position = UDim2.new(0.5, 0, 0, 30), AnchorPoint = Vector2.new(0.5, 0), Text = "VS", TextColor3 = T.cores.amarelo, Parent = gui })
 
 local baixo = T.novo("Frame", { Size = UDim2.fromOffset(560, 120), Position = UDim2.new(0.5, 0, 1, -16), AnchorPoint = Vector2.new(0.5, 1), BackgroundTransparency = 1, Parent = gui })
@@ -216,13 +217,29 @@ local function atualizarBarra(chave, instantaneo)
 	end
 end
 
-local KINDS_NORMAIS = { "Bash", "Spin", "Bash" }
-local function animarAtaque(chaveAtk, especial, elemento)
+local KINDS_NORMAIS = { "soco", "investida", "giro" }
+local KIND_ESPECIAL = { Fogo = "sopro", Agua = "sopro", Gelo = "sopro", Eletrico = "rajada", Sombra = "rajada", Terra = "pulo_esmagador", Planta = "pulo_esmagador", Normal = "giro" }
+-- toca a animação de ataque e chama aoImpacto no momento do golpe
+local function animarAtaque(chaveAtk, especial, elemento, animacao, aoImpacto)
 	local atk = b[chaveAtk]
 	local def = b[chaveAtk == "A" and "B" or "A"]
-	if not atk.modelo or not def.modelo then return end
-	local kind = especial and (elemento == "Terra" and "Slam" or "Beam") or KINDS_NORMAIS[math.random(1, #KINDS_NORMAIS)]
-	task.spawn(function() pcall(function() atk.anim:Attack(kind, def.modelo) end) end)
+	if not atk.modelo or not def.modelo or not atk.anim then
+		task.delay(0.3, aoImpacto)
+		return
+	end
+	local kind = animacao or (especial and (KIND_ESPECIAL[elemento] or "giro")) or KINDS_NORMAIS[math.random(1, #KINDS_NORMAIS)]
+	if kind == "cura" or kind == "danca" or kind == "grito" then kind = especial and "pulo_esmagador" or "soco" end
+	local chamado = false
+	local function impacto()
+		if chamado then return end
+		chamado = true
+		aoImpacto()
+	end
+	task.spawn(function()
+		local ok = pcall(function() atk.anim:Attack(kind, def.modelo, { onImpact = impacto }) end)
+		if not ok then impacto() end
+	end)
+	task.delay(1.2, impacto) -- garantia
 end
 
 ---------------------------------------------------------------------
@@ -295,18 +312,26 @@ local function aoEvento(tipo, dados, meuLado)
 			task.delay(0.5, function() cliquesVisiveis -= 1 end)
 			aplicar()
 		else
-			animarAtaque(dados.lado, dados.tipo == "especial", dados.elemento)
 			local atkModelo = b[dados.lado].modelo
-			if dados.tipo == "especial" and atkModelo and ladoDef.modelo then
-				N.titulo("ESPECIAL!", nil, corEl, 0.8)
-				task.spawn(function()
-					task.wait(0.25)
-					projetil(atkModelo.PrimaryPart.Position + Vector3.new(0, 3, 0), ladoDef.modelo.PrimaryPart.Position + Vector3.new(0, 2, 0), corEl, true)
-					aplicar()
-				end)
-			else
-				task.delay(0.3, aplicar)
+			local mAtk = b[dados.lado].monstros[b[dados.lado].ativo]
+			if dados.golpe and mAtk then
+				golpeTexto.Text = mAtk.nome .. " usou " .. dados.golpe .. "!"
+				golpeTexto.TextColor3 = corEl
+				golpeTexto.TextTransparency = 0
+				golpeTexto.TextStrokeTransparency = 0.3
+				task.delay(1.2, function() T.tween(golpeTexto, 0.3, { TextTransparency = 1, TextStrokeTransparency = 1 }) end)
 			end
+			if dados.tipo == "especial" then N.titulo("ESPECIAL!", nil, corEl, 0.8) end
+			animarAtaque(dados.lado, dados.tipo == "especial", dados.elemento, dados.animacao, function()
+				if dados.tipo == "especial" and atkModelo and atkModelo.PrimaryPart and ladoDef.modelo and ladoDef.modelo.PrimaryPart then
+					task.spawn(function()
+						projetil(atkModelo.PrimaryPart.Position + Vector3.new(0, 3, 0), ladoDef.modelo.PrimaryPart.Position + Vector3.new(0, 2, 0), corEl, true)
+						aplicar()
+					end)
+				else
+					aplicar()
+				end
+			end)
 		end
 		local minha = (b.meuLado == "A") and dados.energiaA or dados.energiaB
 		if minha then T.tween(energia, 0.1, { Size = UDim2.fromScale(minha / 100, 1) }) end

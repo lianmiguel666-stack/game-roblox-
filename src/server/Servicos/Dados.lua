@@ -58,6 +58,7 @@ local function carregar(player)
 				break
 			end
 			warn(("[Dados] tentativa %d falhou para %s: %s"):format(tentativa, player.Name, tostring(r)))
+			if RunService:IsStudio() then break end -- no Studio sem API não adianta insistir
 			task.wait(1.5 * tentativa)
 		end
 	end

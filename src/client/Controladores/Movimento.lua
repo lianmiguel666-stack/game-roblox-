@@ -66,7 +66,6 @@ UserInputService.JumpRequest:Connect(function()
 		puloDuploUsado = true
 		local v = hrp.AssemblyLinearVelocity
 		hrp.AssemblyLinearVelocity = Vector3.new(v.X * 1.1, FORCA_PULO_DUPLO, v.Z * 1.1)
-		hum:ChangeState(Enum.HumanoidStateType.Jumping)
 		if not fx("playDoubleJump", player.Character) then
 			efeitoSimples(hrp, Color3.fromRGB(150, 230, 255))
 		end
