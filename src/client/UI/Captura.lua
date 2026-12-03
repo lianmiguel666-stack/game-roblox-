@@ -145,7 +145,7 @@ local function jogar(dados)
 	nomeL.Text = (dados.brilhante and "✨ " or "") .. dados.nome .. "  ·  Nv. " .. dados.nivel
 	nomeL.TextColor3 = rar.cor
 	bordaCab.Color = rar.cor
-	dicaL.Text = ("Acerte %d de %d pontos! Clique quando o anel encostar."):format(params.minimo, params.pontos)
+	dicaL.Text = ("Acerte %d de %d pontos! Clique quando o anel ficar VERDE (amarelo também vale)."):format(params.minimo, params.pontos)
 	for _, c in ipairs(bolinhas:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end
 	local marcas = {}
 	for i = 1, params.pontos do
@@ -210,7 +210,9 @@ local function jogar(dados)
 			if resultado then return end
 			local frac = (os.clock() - inicio) / params.tempo
 			local escalaAnel = 2.4 - 1.5 * frac
-			if escalaAnel <= 1.25 then resultado = "perfeito" else resultado = "bom" end
+			if escalaAnel <= 1.25 then resultado = "perfeito"
+			elseif escalaAnel <= 1.9 then resultado = "bom"
+			else resultado = "errou" end -- cedo demais!
 		end)
 		while not resultado and os.clock() - inicio < params.tempo do
 			local frac = (os.clock() - inicio) / params.tempo
@@ -221,11 +223,13 @@ local function jogar(dados)
 			end
 			local e = 2.4 - 1.5 * frac
 			anel.Size = UDim2.fromScale(e, e)
-			anelBorda.Color = e <= 1.25 and T.cores.verde or T.cores.amarelo
+			anelBorda.Color = e <= 1.25 and T.cores.verde or (e <= 1.9 and T.cores.amarelo or T.cores.vermelho)
 			RunService.RenderStepped:Wait()
 		end
 		con:Disconnect()
 		resultado = resultado or "errou"
+		-- espera o anel terminar mesmo se clicou antes (o servidor confere o tempo total)
+		if resultado ~= "errou" then task.wait(math.max(0, params.tempo * 0.35 - (os.clock() - inicio))) end
 		if resultado ~= "errou" then
 			acertos += 1
 			if resultado == "perfeito" then perfeitos += 1 end

@@ -83,7 +83,7 @@ function Captura.iniciar()
 		local p = Dados.perfil(player)
 		if not p then return end
 		-- confere se deu tempo de verdade de fazer o minigame
-		if duracao < s.params.pontos * s.params.tempo * 0.4 then
+		if duracao < s.params.pontos * s.params.tempo * 0.3 then
 			acertos = 0
 		end
 		local sucesso = acertos >= s.params.minimo
