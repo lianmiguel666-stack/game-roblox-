@@ -151,15 +151,15 @@ Config.BARCO_VELOCIDADE_VIP = 135
 -- GAME PASSES  ▶ troque id = 0 pelo id do passe (Creator Hub > seu jogo > Monetização > Passes)
 ---------------------------------------------------------------------
 Config.PASSES = {
-	{ chave = "VIP",          id = 0, nome = "VIP",             icone = "👑", preco = 299, desc = "+50% moedas, +25% gemas, barco turbo e tag VIP" },
-	{ chave = "Cliques2x",    id = 0, nome = "2x Cliques",      icone = "✌️", preco = 149, desc = "Todo clique vale o dobro de moedas e XP" },
-	{ chave = "AutoClique",   id = 0, nome = "Auto-clique Pro", icone = "🤖", preco = 199, desc = "+4 cliques automáticos por segundo" },
-	{ chave = "EquipeExtra",  id = 0, nome = "+2 na Equipe",    icone = "🧩", preco = 249, desc = "Leve 5 monstros na equipe em vez de 3" },
-	{ chave = "CapturaFacil", id = 0, nome = "Captura Fácil",   icone = "🎯", preco = 179, desc = "Alvos maiores e mais tempo na captura" },
-	{ chave = "SorteDupla",   id = 0, nome = "Sorte Dupla",     icone = "🍀", preco = 229, desc = "2x chance de brilhante e raros nos ovos" },
-	{ chave = "AsaDelta",     id = 0, nome = "Asa Delta Arco-íris", icone = "🪂", preco = 129, desc = "Ganha a asa delta na hora, colorida e 40% mais rápida" },
-	{ chave = "Apoiador",     id = 0, nome = "Apoie os Criadores", icone = "💖", preco = 49, desc = "Ajuda quem faz o jogo! Tag 💖 Apoiador, +20% moedas e +10% gemas" },
-	{ chave = "Velocidade",   id = 0, nome = "Tênis Turbo",     icone = "👟", preco = 99,  desc = "Corre 35% mais rápido e pula mais alto" },
+	{ chave = "VIP",          id = 2107259973, nome = "VIP",             icone = "👑", preco = 299, desc = "+50% moedas, +25% gemas, barco turbo e tag VIP" },
+	{ chave = "Cliques2x",    id = 2109298511, nome = "2x Cliques",      icone = "✌️", preco = 149, desc = "Todo clique vale o dobro de moedas e XP" },
+	{ chave = "AutoClique",   id = 2107278020, nome = "Auto-clique Pro", icone = "🤖", preco = 199, desc = "+4 cliques automáticos por segundo" },
+	{ chave = "EquipeExtra",  id = 2107433587, nome = "+2 na Equipe",    icone = "🧩", preco = 249, desc = "Leve 5 monstros na equipe em vez de 3" },
+	{ chave = "CapturaFacil", id = 2108956690, nome = "Captura Fácil",   icone = "🎯", preco = 179, desc = "Alvos maiores e mais tempo na captura" },
+	{ chave = "SorteDupla",   id = 2105424041, nome = "Sorte Dupla",     icone = "🍀", preco = 229, desc = "2x chance de brilhante e raros nos ovos" },
+	{ chave = "AsaDelta",     id = 2109322969, nome = "Asa Delta Arco-íris", icone = "🪂", preco = 129, desc = "Ganha a asa delta na hora, colorida e 40% mais rápida" },
+	{ chave = "Apoiador",     id = 2109598914, nome = "Apoie os Criadores", icone = "💖", preco = 49, desc = "Ajuda quem faz o jogo! Tag 💖 Apoiador, +20% moedas e +10% gemas" },
+	{ chave = "Velocidade",   id = 2109364991, nome = "Tênis Turbo",     icone = "👟", preco = 99,  desc = "Corre 35% mais rápido e pula mais alto" },
 }
 
 -- Contas que ganham TODOS os passes de graça. O dono do jogo (game.CreatorId) já ganha
