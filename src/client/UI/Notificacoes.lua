@@ -17,26 +17,36 @@ layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = caixa
 
 local CORES = { info = T.cores.azul, sucesso = T.cores.verde, erro = T.cores.vermelho, especial = T.cores.roxo, moeda = T.cores.amarelo }
+local ICONES = { info = "💬", sucesso = "✅", erro = "⛔", especial = "✨", moeda = "🪙" }
 local ordem = 0
 
 function N.mostrar(texto, tipo, duracao)
 	ordem += 1
 	local cor = CORES[tipo] or CORES.info
-	local f = T.novo("Frame", { Size = UDim2.new(1, 0, 0, 54), BackgroundColor3 = T.cores.fundo, LayoutOrder = ordem, Parent = caixa })
+	-- "vaga" invisível na lista; o cartão desliza dentro dela vindo da direita
+	local vaga = T.novo("Frame", { Size = UDim2.new(1, 0, 0, 0), BackgroundTransparency = 1, LayoutOrder = ordem, Parent = caixa })
+	local f = T.novo("Frame", { Size = UDim2.new(1, 0, 0, 56), Position = UDim2.new(1, 40, 0, 0), BackgroundColor3 = T.cores.fundo, Parent = vaga })
 	T.canto(f, 12)
 	T.borda(f, cor, 3)
-	local faixa = T.novo("Frame", { Size = UDim2.new(0, 8, 1, -12), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = cor, Parent = f })
-	T.canto(faixa, 4)
-	local l = T.novo("TextLabel", { Size = UDim2.new(1, -28, 1, -10), Position = UDim2.fromOffset(20, 5), Text = texto, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, Parent = f })
+	T.gradiente(f, Color3.new(1, 1, 1), Color3.fromRGB(215, 215, 225), 90)
+	local selo = T.novo("TextLabel", { Size = UDim2.fromOffset(40, 40), Position = UDim2.new(0, 8, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5), BackgroundColor3 = cor, BackgroundTransparency = 0, Text = ICONES[tipo] or ICONES.info, TextSize = 22, Parent = f })
+	T.canto(selo, 10)
+	T.borda(selo, T.cores.escuro, 2)
+	local l = T.novo("TextLabel", { Size = UDim2.new(1, -66, 1, -10), Position = UDim2.fromOffset(56, 5), Text = texto, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, Parent = f })
 	T.limiteTexto(l, 20)
-	local esc = T.escala(f)
-	esc.Scale = 0.3
-	T.tween(esc, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+	T.tween(vaga, 0.2, { Size = UDim2.new(1, 0, 0, 56) })
+	T.tween(f, 0.4, { Position = UDim2.new(0, 0, 0, 0) }, Enum.EasingStyle.Back)
+	-- selo dá um pulinho quando chega
+	local escSelo = T.escala(selo)
+	escSelo.Scale = 0.2
+	task.delay(0.2, function() T.tween(escSelo, 0.35, { Scale = 1 }, Enum.EasingStyle.Back) end)
 	if tipo == "erro" then T.som("erro", 0.4, 0.7) elseif tipo == "sucesso" then T.som("sucesso", 0.5, 1.3) end
 	task.delay(duracao or 4, function()
-		local tw = T.tween(esc, 0.25, { Scale = 0 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		T.tween(f, 0.3, { Position = UDim2.new(1, 40, 0, 0) }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		task.wait(0.25)
+		local tw = T.tween(vaga, 0.2, { Size = UDim2.new(1, 0, 0, 0) })
 		tw.Completed:Wait()
-		f:Destroy()
+		vaga:Destroy()
 	end)
 end
 

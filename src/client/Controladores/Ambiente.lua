@@ -18,17 +18,70 @@ local Amb = {}
 -- CARREGANDO
 ---------------------------------------------------------------------
 local guiCarregar = T.gui("Carregando", 100)
-local fundo = T.novo("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.cores.fundo, Parent = guiCarregar })
-T.gradiente(fundo, Color3.fromRGB(120, 0, 25), Color3.fromRGB(45, 8, 80), 45)
-local tituloC = T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.18), Position = UDim2.fromScale(0.5, 0.38), AnchorPoint = Vector2.new(0.5, 0.5), Text = Config.NOME_JOGO:upper(), Font = Enum.Font.Creepster, TextColor3 = Color3.fromRGB(255, 70, 85), TextStrokeTransparency = 0, Parent = fundo })
-T.limiteTexto(tituloC, 110)
-local subC = T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.06), Position = UDim2.fromScale(0.5, 0.52), AnchorPoint = Vector2.new(0.5, 0.5), Text = "Gerando as ilhas...", Parent = fundo })
+local fundo = T.novo("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), Parent = guiCarregar })
+T.gradiente(fundo, Color3.fromRGB(120, 200, 255), Color3.fromRGB(225, 245, 255), 90)
+-- nuvens quadradinhas passando
+local nuvens = {}
+for i = 1, 6 do
+	local n = T.novo("Frame", { Size = UDim2.fromOffset(110 + i * 14, 34), Position = UDim2.new((i - 1) / 6, 0, 0.08 + (i % 3) * 0.1, 0), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.15, Parent = fundo })
+	T.canto(n, 6)
+	local topo = T.novo("Frame", { Size = UDim2.new(0.5, 0, 0, 26), Position = UDim2.new(0.2, 0, 0, -20), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.15, Parent = n })
+	T.canto(topo, 6)
+	nuvens[i] = { f = n, x = (i - 1) / 6, v = 0.012 + (i % 3) * 0.006 }
+end
+-- chão de grama e terra em blocos
+local chao = T.novo("Frame", { Size = UDim2.new(1, 0, 0.16, 0), Position = UDim2.fromScale(0, 0.84), BackgroundColor3 = Color3.fromRGB(150, 95, 55), BorderSizePixel = 0, Parent = fundo })
+T.novo("Frame", { Size = UDim2.new(1, 0, 0, 22), BackgroundColor3 = Color3.fromRGB(95, 200, 75), BorderSizePixel = 0, Parent = chao })
+local CORES_LETRAS = {
+	Color3.fromRGB(255, 85, 85), Color3.fromRGB(255, 160, 50), Color3.fromRGB(255, 215, 50), Color3.fromRGB(90, 210, 90),
+	Color3.fromRGB(70, 170, 255), Color3.fromRGB(160, 110, 255), Color3.fromRGB(255, 110, 200),
+}
+local CONTORNO = Color3.fromRGB(30, 25, 60)
+-- título em bloquinhos de brinquedo
+local tituloC = T.novo("Frame", { Size = UDim2.fromOffset(560, 80), Position = UDim2.fromScale(0.5, 0.36), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Parent = fundo })
+T.escala(tituloC)
+local letrasC = {}
+do
+	local palavra = Config.NOME_JOGO:upper()
+	local n = #palavra
+	local passo = 560 / math.max(n, 1)
+	for i = 1, n do
+		local ch = palavra:sub(i, i)
+		if ch ~= " " then
+			local q = T.novo("TextLabel", {
+				Size = UDim2.fromOffset(passo - 6, 70), Position = UDim2.fromOffset((i - 1) * passo + 3, 5),
+				BackgroundColor3 = CORES_LETRAS[(i - 1) % #CORES_LETRAS + 1], BackgroundTransparency = 0, Text = ch, TextColor3 = Color3.new(1, 1, 1),
+				TextStrokeTransparency = 0, TextStrokeColor3 = CONTORNO, TextSize = 46, Font = T.FONTE, Parent = tituloC,
+			})
+			T.canto(q, 10)
+			T.borda(q, CONTORNO, 4)
+			T.gradiente(q, Color3.new(1, 1, 1), Color3.fromRGB(205, 205, 205), 90)
+			letrasC[#letrasC + 1] = { q = q, y = 5, i = i }
+		end
+	end
+end
+local subC = T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.06), Position = UDim2.fromScale(0.5, 0.52), AnchorPoint = Vector2.new(0.5, 0.5), Text = "Gerando as ilhas...", TextColor3 = Color3.new(1, 1, 1), TextStrokeColor3 = CONTORNO, TextStrokeTransparency = 0, Parent = fundo })
+-- barra de progresso em blocos
+local barra = T.novo("Frame", { Size = UDim2.fromOffset(360, 30), Position = UDim2.fromScale(0.5, 0.62), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(255, 255, 255), Parent = fundo })
+T.canto(barra, 8)
+T.borda(barra, CONTORNO, 4)
+local enche = T.novo("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(90, 210, 90), Parent = barra })
+T.canto(enche, 8)
+T.gradiente(enche, Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 190), 90)
+-- bloquinhos pulando em cima do chão
 local blocos = {}
 for i = 1, 5 do
-	local q = T.novo("Frame", { Size = UDim2.fromOffset(34, 34), Position = UDim2.new(0.5, (i - 3) * 48, 0.65, 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = (i % 2 == 0) and Color3.fromRGB(170, 70, 255) or Color3.fromRGB(255, 50, 70), Parent = fundo })
+	local q = T.novo("Frame", { Size = UDim2.fromOffset(34, 34), Position = UDim2.new(0.5, (i - 3) * 52, 0.84, -17), AnchorPoint = Vector2.new(0.5, 1), BackgroundColor3 = CORES_LETRAS[i], Parent = fundo })
 	T.canto(q, 8)
+	T.borda(q, CONTORNO, 3)
+	-- olhinhos
+	for k = -1, 1, 2 do
+		local olho = T.novo("Frame", { Size = UDim2.fromOffset(7, 9), Position = UDim2.new(0.5, k * 7, 0.42, 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = CONTORNO, Parent = q })
+		T.canto(olho, 3)
+	end
 	blocos[i] = q
 end
+local progresso = 0
 local dicas = {
 	"Clique no botão TREINAR para evoluir seus monstros!",
 	"Pegue um barco no porto para explorar outras ilhas.",
@@ -37,29 +90,41 @@ local dicas = {
 	"Baús do tesouro aparecem pelas ilhas. Fique de olho!",
 	"Os chefes ficam nas arenas. Vença para ganhar muitas gemas!",
 }
-local dicaC = T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.05), Position = UDim2.fromScale(0.5, 0.8), AnchorPoint = Vector2.new(0.5, 0.5), Text = dicas[math.random(1, #dicas)], TextColor3 = Color3.fromRGB(255, 240, 200), Parent = fundo })
-local con = RunService.RenderStepped:Connect(function()
+local dicaC = T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.05), Position = UDim2.fromScale(0.5, 0.92), AnchorPoint = Vector2.new(0.5, 0.5), Text = "💡 " .. dicas[math.random(1, #dicas)], TextColor3 = Color3.new(1, 1, 1), TextStrokeColor3 = CONTORNO, TextStrokeTransparency = 0.2, Parent = fundo })
+local con = RunService.RenderStepped:Connect(function(dt)
 	local t = os.clock()
 	for i, q in ipairs(blocos) do
-		q.Position = UDim2.new(0.5, (i - 3) * 48, 0.65, math.sin(t * 6 + i * 0.7) * -18)
-		q.Rotation = math.sin(t * 3 + i) * 20
+		local pulo = math.abs(math.sin(t * 4 + i * 0.8))
+		q.Position = UDim2.new(0.5, (i - 3) * 52, 0.84, -pulo * 40)
+		q.Rotation = math.sin(t * 4 + i * 0.8) * 8
+		q.Size = UDim2.fromOffset(34 + (1 - pulo) * 4, 34 - (1 - pulo) * 4)
 	end
-	tituloC.Rotation = math.sin(t * 1.5) * 2
+	for _, l in ipairs(letrasC) do
+		l.q.Position = UDim2.fromOffset(l.q.Position.X.Offset, l.y + math.sin(t * 3 + l.i * 0.5) * 6)
+	end
+	for _, n in ipairs(nuvens) do
+		n.x += n.v * dt
+		if n.x > 1.1 then n.x = -0.25 end
+		n.f.Position = UDim2.new(n.x, 0, n.f.Position.Y.Scale, 0)
+	end
+	enche.Size = UDim2.new(enche.Size.X.Scale + (progresso - enche.Size.X.Scale) * math.min(1, dt * 3), 0, 1, 0)
 end)
 task.spawn(function()
 	local t = 0
 	while not workspace:GetAttribute("MapaPronto") and t < 60 do
 		t += task.wait(0.5)
-		if math.floor(t) % 4 == 0 then dicaC.Text = dicas[math.random(1, #dicas)] end
+		progresso = math.min(0.85, progresso + 0.04)
+		if math.floor(t) % 4 == 0 then dicaC.Text = "💡 " .. dicas[math.random(1, #dicas)] end
 	end
 	repeat task.wait(0.2) until player.Character or t > 70
+	progresso = 1
 	subC.Text = "Pronto!"
-	task.wait(0.4)
+	task.wait(0.6)
 	T.tween(fundo, 0.6, { BackgroundTransparency = 1 })
 	for _, d in ipairs(fundo:GetDescendants()) do
-		if d:IsA("TextLabel") then T.tween(d, 0.5, { TextTransparency = 1, TextStrokeTransparency = 1 }) end
+		if d:IsA("TextLabel") then T.tween(d, 0.5, { TextTransparency = 1, TextStrokeTransparency = 1, BackgroundTransparency = 1 }) end
 		if d:IsA("Frame") then T.tween(d, 0.5, { BackgroundTransparency = 1 }) end
-		if d:IsA("UIGradient") then d.Enabled = false end
+		if d:IsA("UIStroke") then T.tween(d, 0.5, { Transparency = 1 }) end
 	end
 	task.wait(0.7)
 	con:Disconnect()

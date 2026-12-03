@@ -61,6 +61,7 @@ layoutMenu.VerticalAlignment = Enum.VerticalAlignment.Center
 layoutMenu.SortOrder = Enum.SortOrder.LayoutOrder
 layoutMenu.Parent = menu
 local bolinhas = {}
+local botoesMenu = {}
 
 local function botaoMenu(icone, texto, cor, painel, ordem)
 	local b = T.botao({ Size = UDim2.fromOffset(78, 70), Text = "", LayoutOrder = ordem, Parent = menu }, cor, function()
@@ -74,6 +75,7 @@ local function botaoMenu(icone, texto, cor, painel, ordem)
 	T.canto(dot, 9)
 	T.borda(dot, T.cores.branco, 2)
 	bolinhas[painel] = dot
+	botoesMenu[#botoesMenu + 1] = b
 	return b
 end
 botaoMenu("🐾", "Monstros", T.cores.rosa, "Inventario", 1)
@@ -112,7 +114,7 @@ local botaoTreinar = T.novo("TextButton", {
 T.canto(botaoTreinar, UDim.new(0.5, 0))
 T.borda(botaoTreinar, T.cores.branco, 5)
 T.gradiente(botaoTreinar, Color3.fromRGB(255, 140, 200), Color3.fromRGB(220, 40, 120), 90)
-T.novo("TextLabel", { Size = UDim2.fromScale(0.7, 0.4), Position = UDim2.fromScale(0.15, 0.14), Text = "👆", Parent = botaoTreinar })
+local maoTreinar = T.novo("TextLabel", { Size = UDim2.fromScale(0.7, 0.4), Position = UDim2.fromScale(0.15, 0.14), Text = "👆", Parent = botaoTreinar })
 T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.25), Position = UDim2.fromScale(0.1, 0.56), Text = "TREINAR", Parent = botaoTreinar })
 local escTreinar = T.escala(botaoTreinar)
 local anel = T.novo("Frame", { Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Parent = botaoTreinar })
@@ -215,6 +217,44 @@ task.spawn(function()
 		end
 	end
 end)
+
+---------------------------------------------------------------------
+-- ANIMAÇÕES DO HUD
+---------------------------------------------------------------------
+-- ícones vivos: moeda gira de leve, gema brilha, mãozinha do TREINAR chama o clique
+task.spawn(function()
+	local RunService = game:GetService("RunService")
+	RunService.RenderStepped:Connect(function()
+		local t = os.clock()
+		icMoeda.Rotation = math.sin(t * 2) * 12
+		icGema.Rotation = math.sin(t * 2.4 + 1) * 8
+		maoTreinar.Position = UDim2.fromScale(0.15, 0.14 + math.abs(math.sin(t * 3)) * -0.05)
+		maoTreinar.Rotation = math.sin(t * 3) * 6
+	end)
+end)
+
+-- entrada do HUD quando a tela de início fecha: menu desliza, moedas caem do topo
+function Hud.entrada(atraso)
+	atraso = atraso or 0.45
+	local escs = {}
+	for i, b in ipairs(botoesMenu) do
+		escs[i] = T.escala(b)
+		escs[i].Scale = 0
+	end
+	topo.Position = UDim2.new(0.5, 0, 0, -80)
+	base.Position = UDim2.new(0.5, 0, 1, 200)
+	task.delay(atraso, function()
+		for i, esc in ipairs(escs) do
+			task.delay(0.08 * i, function()
+				T.tween(esc, 0.4, { Scale = 1 }, Enum.EasingStyle.Back)
+			end)
+		end
+		T.tween(topo, 0.7, { Position = UDim2.new(0.5, 0, 0, 10) }, Enum.EasingStyle.Bounce)
+		task.delay(0.3, function()
+			T.tween(base, 0.55, { Position = UDim2.new(0.5, 0, 1, -14) }, Enum.EasingStyle.Back)
+		end)
+	end)
+end
 
 -- esconde o HUD durante batalha/captura
 function Hud.mostrar(visivel)
