@@ -1056,7 +1056,7 @@ local RELEVOS = {}
 local function pontoRelevo(ilha, rng, dmin, dmax)
 	local c, R = ilha.centro, ilha.raio
 	local _, dirP = Ilhas.porto(ilha)
-	local aP = math.atan(dirP.Z, dirP.X)
+	local aP = math.atan2(dirP.Z, dirP.X)
 	for _ = 1, 12 do
 		local a = rng:NextNumber(0, math.pi * 2)
 		local dif = math.abs(((a - aP) + math.pi) % (math.pi * 2) - math.pi)
@@ -1645,25 +1645,9 @@ end
 -- ANIMAÇÕES SIMPLES DO MAPA (gira/flutua)
 ---------------------------------------------------------------------
 local function animarMapa()
-	local RunService = game:GetService("RunService")
-	local bases = {}
-	RunService.Heartbeat:Connect(function()
-		local t = os.clock()
-		for _, p in ipairs(CollectionService:GetTagged("Girar")) do
-			if not bases[p] then bases[p] = p.CFrame end
-			p.CFrame = bases[p] * CFrame.Angles(0, t * 1.2 % (math.pi * 2), 0)
-		end
-	end)
-	task.spawn(function()
-		while true do
-			task.wait(1 / 15)
-			local t = os.clock()
-			for _, p in ipairs(CollectionService:GetTagged("Flutuar")) do
-				if not bases[p] then bases[p] = p.CFrame end
-				p.CFrame = bases[p] * CFrame.new(0, math.sin(t * 2) * 0.6, 0) * CFrame.Angles(0, math.sin(t) * 0.3, 0)
-			end
-		end
-	end)
+	-- As peças com a etiqueta "Girar" / "Flutuar" agora são animadas NO CLIENTE
+	-- (Controladores/AnimarMapa.lua), só perto da câmera. Antes o servidor mexia nelas
+	-- todo frame e mandava cada movimento pela rede para todos os jogadores.
 end
 
 ---------------------------------------------------------------------

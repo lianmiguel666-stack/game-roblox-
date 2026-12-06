@@ -1,5 +1,6 @@
 -- Selvagens.lua — monstros selvagens andando pelas ilhas (para capturar)
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
@@ -11,6 +12,11 @@ local Mapa = require(script.Parent.Mapa)
 local Selvagens = {}
 local MAX_POR_ILHA = 12
 local VIDA_MAXIMA = 240 -- segundos até sumir sozinho
+-- DESEMPENHO: só existem monstros nas ilhas que têm jogador perto.
+-- Ilha sem ninguém por TEMPO_SEM_JOGADOR segundos perde os monstros (o servidor não fica mexendo neles à toa).
+local DISTANCIA_JOGADOR = 450 -- studs além da borda da ilha
+local TEMPO_SEM_JOGADOR = 45
+local ultimoJogador = {} -- [ilhaId] = os.clock() da última vez que alguém estava perto
 local pasta
 local porIlha = {}
 
@@ -163,6 +169,25 @@ local function nascer(ilha)
 	task.spawn(andar, m, ilha)
 end
 
+local function temJogadorPerto(ilha)
+	for _, pl in ipairs(Players:GetPlayers()) do
+		local char = pl.Character
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		if hrp then
+			local d = hrp.Position - ilha.centro
+			local lim = ilha.raio + DISTANCIA_JOGADOR
+			if d.X * d.X + d.Z * d.Z < lim * lim and math.abs(d.Y) < 600 then return true end
+		end
+	end
+	return false
+end
+
+local function limparIlha(ilha)
+	for m in pairs(porIlha[ilha.id]) do
+		if m.Parent and not m:GetAttribute("EmCaptura") then Selvagens.remover(m, false) end
+	end
+end
+
 function Selvagens.iniciar()
 	pasta = Instance.new("Folder")
 	pasta.Name = "Selvagens"
@@ -171,10 +196,16 @@ function Selvagens.iniciar()
 	task.spawn(function()
 		Mapa.esperarPronto()
 		while true do
+			local agora = os.clock()
 			for _, ilha in ipairs(Ilhas.lista) do
-				if contar(ilha) < MAX_POR_ILHA then
-					local ok, err = pcall(nascer, ilha)
-					if not ok then warn("[Selvagens] " .. tostring(err)) end
+				if temJogadorPerto(ilha) then
+					ultimoJogador[ilha.id] = agora
+					if contar(ilha) < MAX_POR_ILHA then
+						local ok, err = pcall(nascer, ilha)
+						if not ok then warn("[Selvagens] " .. tostring(err)) end
+					end
+				elseif agora - (ultimoJogador[ilha.id] or -math.huge) > TEMPO_SEM_JOGADOR then
+					limparIlha(ilha)
 				end
 			end
 			task.wait(3)

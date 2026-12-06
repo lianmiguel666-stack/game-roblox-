@@ -173,6 +173,8 @@ Config.DIARIO = { -- recompensa por dia seguido (repete o último)
 ---------------------------------------------------------------------
 Config.BARCO_VELOCIDADE = 90
 Config.BARCO_VELOCIDADE_VIP = 135
+Config.BARCO_TEMPO_PARADO = 120 -- barco sem ninguém pilotando volta para o porto depois disso (segundos)
+Config.BARCO_TEMPO_LONGE = 20   -- ...ou bem antes, se o dono já foi para longe dele
 
 ---------------------------------------------------------------------
 -- GAME PASSES  ▶ troque id = 0 pelo id do passe (Creator Hub > seu jogo > Monetização > Passes)

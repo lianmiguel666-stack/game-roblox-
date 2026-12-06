@@ -81,13 +81,24 @@ local function pegarBarco(player, ilhaId)
 	task.wait(0.1)
 	banco:Sit(hum)
 	Net.get("BarcoControle"):FireClient(player, barco)
-	-- some sozinho se ficar abandonado
+	-- barco parado sem piloto VOLTA PARA O PORTO (some do mar): 2 minutos parado,
+	-- ou bem antes se o dono foi para longe. Assim não sobra barco esquecido pesando no servidor.
 	task.spawn(function()
 		local vazio = 0
-		while barco.Parent do
+		local PARADO = Config.BARCO_TEMPO_PARADO or 120
+		local LONGE = Config.BARCO_TEMPO_LONGE or 20
+		while barco.Parent and barcos[player] == barco do
 			task.wait(2)
+			if not barco.Parent then break end
 			if banco.Occupant == nil then vazio += 2 else vazio = 0 end
-			if vazio >= 20 then removerBarco(player) break end
+			local longe = false
+			local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			if not hrp or (hrp.Position - barco:GetPivot().Position).Magnitude > 150 then longe = true end
+			if vazio >= PARADO or (longe and vazio >= LONGE) then
+				removerBarco(player)
+				pcall(Economia.aviso, player, "⛵ Seu barco voltou para o porto.", "info")
+				break
+			end
 		end
 	end)
 end
