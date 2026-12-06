@@ -222,6 +222,9 @@ local function novaParte(tam, cf, cor, mat, nome)
 	p.Color = cor
 	p.Material = mat
 	p.Name = nome
+	-- DESEMPENHO: o chão não precisa avisar "encostou" (Touched) e não faz sombra embaixo da terra
+	p.CanTouch = false
+	if nome == "Bloco" then p.CastShadow = false end
 	p.Parent = pastaBlocos
 	return p
 end
@@ -265,7 +268,7 @@ local function destruir(r)
 end
 
 local function mesmaColuna(a, b)
-	return b and a.qt == b.qt and a.qb == b.qb and a.mat == b.mat and a.cor == b.cor and a.pint == b.pint and (a.cavado or false) == (b.cavado or false)
+	return b and a.qt == b.qt and a.qb == b.qb and a.mat == b.mat and a.cor == b.cor and a.pint == b.pint and (a.qt < (a.orig or a.qt)) == (b.qt < (b.orig or b.qt))
 end
 
 -- junta as colunas de um pedaço TILE x TILE em retângulos (guloso)
@@ -296,7 +299,7 @@ local function juntarTile(tx, tz, feitos)
 				for x = ix, x1 do
 					for z = iz, z1 do feitos[chave(x, z)] = true end
 				end
-				construir({ x0 = ix, x1 = x1, z0 = iz, z1 = z1, qt = c.qt, qb = c.qb, mat = c.mat, cor = c.cor, pint = c.pint })
+				construir({ x0 = ix, x1 = x1, z0 = iz, z1 = z1, qt = c.qt, qb = c.qb, mat = c.mat, cor = c.cor, pint = c.pint, cavado = c.qt < (c.orig or c.qt) })
 			end
 		end
 	end
@@ -404,6 +407,35 @@ end
 
 local fila = {} -- colunas cavadas esperando voltar
 
+-- DESEMPENHO: quebrar/pintar separa as peças grandes em pedacinhos. Alguns segundos depois
+-- o pedaço (TILE x TILE) é refeito juntando de novo as colunas iguais (menos peças no jogo).
+local paraJuntar = {} -- [chave do tile] = { tx, tz, quando }
+local function marcarJuntar(c)
+	local tx, tz = math.floor(c.ix / TILE) * TILE, math.floor(c.iz / TILE) * TILE
+	paraJuntar[chave(tx, tz)] = { tx, tz, os.clock() + 4 }
+end
+local function reagrupar(tx, tz)
+	local vistos = {}
+	for ix = tx, tx + TILE - 1 do
+		for iz = tz, tz + TILE - 1 do
+			local c = grade[chave(ix, iz)]
+			if c then
+				if c.rect and not vistos[c.rect] then
+					vistos[c.rect] = true
+					destruir(c.rect)
+				end
+				c.rect = nil
+			end
+		end
+	end
+	juntarTile(tx, tz, {})
+end
+
+-- limite de blocos pintados no servidor: os mais antigos voltam à cor original
+local MAX_PINTADOS = CFG.MAX_PINTADOS or 2500
+local pintados = {} -- fila (mais antigo primeiro)
+local inicioPint = 1
+
 function Blocos.podeQuebrar(c)
 	if not c or c.prot then return false end
 	if c.agua then return false end
@@ -422,6 +454,7 @@ function Blocos.quebrarEm(pos)
 	c.qt -= H
 	refazerColuna(c)
 	fila[c] = os.clock() + VOLTA
+	marcarJuntar(c)
 	return Vector3.new(centro(c.ix), antes - H / 2, centro(c.iz)), c.mat
 end
 
@@ -433,6 +466,22 @@ function Blocos.pintarEm(pos, cor)
 	separar(c)
 	c.pint = cor
 	refazerColuna(c)
+	marcarJuntar(c)
+	if cor then
+		table.insert(pintados, c)
+		-- passou do limite: a tinta mais antiga sai
+		while #pintados - inicioPint + 1 > MAX_PINTADOS do
+			local velho = pintados[inicioPint]
+			pintados[inicioPint] = nil
+			inicioPint += 1
+			if velho and velho.pint and velho ~= c then
+				separar(velho)
+				velho.pint = nil
+				refazerColuna(velho)
+				marcarJuntar(velho)
+			end
+		end
+	end
 	return Vector3.new(centro(c.ix), c.qt, centro(c.iz))
 end
 
@@ -456,6 +505,7 @@ local function voltarBlocos()
 			if livre then
 				c.qt = math.min(c.orig, c.qt + H)
 				refazerColuna(c)
+				marcarJuntar(c)
 				if c.qt >= c.orig then fila[c] = nil else fila[c] = agora + 2 end
 			else
 				fila[c] = agora + 3
@@ -548,6 +598,17 @@ function Blocos.iniciar()
 		while true do
 			task.wait(1)
 			voltarBlocos()
+			-- junta de novo os pedaços que ficaram parados alguns segundos (no máximo 30 por segundo)
+			local agora, feitos = os.clock(), 0
+			for k, t in pairs(paraJuntar) do
+				if agora >= t[3] then
+					paraJuntar[k] = nil
+					local ok, err = pcall(reagrupar, t[1], t[2])
+					if not ok then warn("[Blocos] reagrupar: " .. tostring(err)) end
+					feitos += 1
+					if feitos >= 30 then break end
+				end
+			end
 		end
 	end)
 end
