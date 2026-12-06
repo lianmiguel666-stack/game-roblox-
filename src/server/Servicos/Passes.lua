@@ -160,6 +160,10 @@ function Passes.iniciar()
 		table.insert(p.recibos, info.PurchaseId)
 		while #p.recibos > 60 do table.remove(p.recibos, 1) end
 		Dados.sujo(player)
+		-- salva NA HORA: compra com Robux não pode se perder se o servidor cair
+		if Dados.salvarAgora(player) == false and not game:GetService("RunService"):IsStudio() then
+			return Enum.ProductPurchaseDecision.NotProcessedYet -- o Roblox tenta de novo (o recibo evita dar 2x)
+		end
 		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end
 end

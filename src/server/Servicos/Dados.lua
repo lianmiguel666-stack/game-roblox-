@@ -1,4 +1,6 @@
 -- Dados.lua — perfil de cada jogador (DataStore com salvamento automático)
+-- Salva: ao sair, a cada 60 s, ao fechar o servidor, logo depois de compras com Robux e trocas.
+-- Tudo que estiver dentro do perfil (tabela PADRAO abaixo) é salvo. Coisa nova do jogador → coloque aqui.
 -- Outros serviços usam: Dados.perfil(player) -> tabela; Dados.sujo(player) para enviar ao cliente.
 
 local Players = game:GetService("Players")
@@ -51,29 +53,62 @@ local sujos = {}
 
 local function chave(p) return "u_" .. p.UserId end
 
+-- TRAVA DE SESSÃO: o perfil guarda qual servidor está usando ele (_sessao).
+-- Se o jogador troca de servidor rápido, o servidor novo espera o antigo terminar de salvar,
+-- assim ninguém perde os últimos minutos de progresso (nem duplica monstro).
+local TRAVA_SEG = 150 -- trava mais velha que isso é de um servidor que caiu: pode pegar
+local salvando = {}    -- [player] = true enquanto um UpdateAsync está rodando
+
+local function pegarPerfil(player, forcar)
+	local resultado, ocupado
+	store:UpdateAsync(chave(player), function(velho)
+		if type(velho) ~= "table" then velho = {} end
+		local s = velho._sessao
+		if not forcar and type(s) == "table" and s.job ~= game.JobId and os.time() - (tonumber(s.t) or 0) < TRAVA_SEG then
+			ocupado = true
+			return nil -- não escreve nada: outro servidor ainda está com o perfil
+		end
+		velho._sessao = { job = game.JobId, t = os.time() }
+		resultado = velho
+		return velho
+	end)
+	return resultado, ocupado
+end
+
 local function carregar(player)
 	local dados
 	if store then
-		for tentativa = 1, 4 do
-			local ok, r = pcall(function() return store:GetAsync(chave(player)) end)
-			if ok then
+		local tentativa, esperas = 0, 0
+		while tentativa < 4 and player.Parent do
+			-- depois de ~20 s esperando o outro servidor, pega o perfil assim mesmo
+			local ok, r, ocupado = pcall(pegarPerfil, player, esperas >= 7)
+			if ok and not ocupado then
 				dados = r
 				carregado[player] = true
 				break
+			elseif ok and ocupado then
+				esperas += 1
+				task.wait(3)
+			else
+				tentativa += 1
+				warn(("[Dados] tentativa %d falhou para %s: %s"):format(tentativa, player.Name, tostring(r)))
+				if RunService:IsStudio() then break end -- no Studio sem API não adianta insistir
+				task.wait(1.5 * tentativa)
 			end
-			warn(("[Dados] tentativa %d falhou para %s: %s"):format(tentativa, player.Name, tostring(r)))
-			if RunService:IsStudio() then break end -- no Studio sem API não adianta insistir
-			task.wait(1.5 * tentativa)
 		end
 	end
-	if not store or (RunService:IsStudio() and not carregado[player]) then
-		-- No Studio sem "Enable Studio Access to API Services" os dados não salvam
-		carregado[player] = carregado[player] or false
-		if RunService:IsStudio() then
-			warn("[Dados] Sem acesso ao DataStore: progresso NÃO será salvo (ative API Services no Studio).")
+	if not carregado[player] then
+		carregado[player] = false
+		if RunService:IsStudio() or not store then
+			warn("[Dados] Sem acesso ao DataStore: progresso NÃO será salvo (no Studio: Arquivo > Configurações do jogo > Segurança > ative 'Enable Studio Access to API Services').")
+		elseif player.Parent then
+			-- no jogo de verdade: melhor pedir para entrar de novo do que jogar sem salvar
+			player:Kick("Não conseguimos carregar seu progresso agora. Entre de novo em alguns segundos! 🙏")
+			return nil
 		end
 	end
 	if type(dados) ~= "table" then dados = {} end
+	dados._sessao = nil
 	Util.completar(dados, PADRAO)
 	-- chaves de monstros voltam como string do DataStore: normaliza
 	local monstros = {}
@@ -82,20 +117,40 @@ local function carregar(player)
 	return dados
 end
 
-local function salvar(player)
-	local p = perfis[player]
-	if not p or not store or not carregado[player] then return end
-	local ok, err = pcall(function()
-		store:UpdateAsync(chave(player), function()
-			return p
+-- salva o perfil. soltar = true libera a trava (jogador saiu / servidor fechando).
+-- Devolve true se salvou.
+local function salvar(player, soltar, perfil)
+	local p = perfil or perfis[player]
+	if not p or not store or not carregado[player] then return false end
+	-- espera um salvamento que já está rodando (evita duas escritas ao mesmo tempo)
+	local t = 0
+	while salvando[player] and t < 15 do t += task.wait(0.2) end
+	salvando[player] = true
+	local copia = Util.copiar(p)
+	local ok, err
+	for tentativa = 1, 3 do
+		ok, err = pcall(function()
+			store:UpdateAsync(chave(player), function(velho)
+				local s = type(velho) == "table" and velho._sessao
+				-- outro servidor pegou o perfil (trava forçada): não sobrescreve o progresso dele
+				if type(s) == "table" and s.job ~= game.JobId and os.time() - (tonumber(s.t) or 0) < TRAVA_SEG then
+					return nil
+				end
+				copia._sessao = (not soltar) and { job = game.JobId, t = os.time() } or nil
+				return copia
+			end)
 		end)
-	end)
+		if ok then break end
+		task.wait(1 + tentativa)
+	end
+	salvando[player] = nil
 	if not ok then warn("[Dados] falha ao salvar " .. player.Name .. ": " .. tostring(err)) end
+	return ok
 end
 
 -- salva na hora (usado depois de uma troca, para ninguém perder nem duplicar monstro)
 function Dados.salvarAgora(player)
-	salvar(player)
+	return salvar(player)
 end
 
 function Dados.perfil(player)
@@ -175,7 +230,13 @@ function Dados.iniciar()
 		ls.Parent = player
 
 		local dados = carregar(player)
-		if not player.Parent then return end
+		if not dados then return end
+		if not player.Parent then
+			-- saiu enquanto carregava: devolve a trava sem mudar nada
+			if carregado[player] then task.spawn(salvar, player, true, dados) end
+			carregado[player] = nil
+			return
+		end
 		perfis[player] = dados
 		Dados.aoCarregar:Fire(player, dados)
 		enviar(player)
@@ -184,9 +245,12 @@ function Dados.iniciar()
 	Players.PlayerAdded:Connect(entrou)
 	for _, pl in ipairs(Players:GetPlayers()) do task.spawn(entrou, pl) end
 
+	local saindo = {} -- salvamentos de saída ainda rodando (o BindToClose espera por eles)
 	Players.PlayerRemoving:Connect(function(player)
 		Dados.aoSair:Fire(player)
-		salvar(player)
+		saindo[player] = true
+		salvar(player, true)
+		saindo[player] = nil
 		perfis[player] = nil
 		carregado[player] = nil
 		sujos[player] = nil
@@ -195,14 +259,16 @@ function Dados.iniciar()
 	game:BindToClose(function()
 		local pend = 0
 		for _, pl in ipairs(Players:GetPlayers()) do
-			pend += 1
-			task.spawn(function()
-				salvar(pl)
-				pend -= 1
-			end)
+			if perfis[pl] and not saindo[pl] then
+				pend += 1
+				task.spawn(function()
+					salvar(pl, true)
+					pend -= 1
+				end)
+			end
 		end
 		local t = 0
-		while pend > 0 and t < 25 do t += task.wait(0.2) end
+		while (pend > 0 or next(saindo)) and t < 25 do t += task.wait(0.2) end
 	end)
 
 	-- envia mudanças ao cliente no máximo 5x por segundo
