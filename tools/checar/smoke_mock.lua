@@ -293,3 +293,30 @@ do
 		return cacheE[tipo]
 	end })
 end
+do -- CollectionService com sinais de verdade
+	local CS = game:GetService("CollectionService")
+	local pr = rawget(CS, "_props")
+	local tags, add, rem = {}, {}, {}
+	local function sig(t, tag) t[tag] = t[tag] or SINAL() return t[tag] end
+	pr.AddTag = function(_, o, tag) tags[tag] = tags[tag] or {} table.insert(tags[tag], o) sig(add, tag):Fire(o) end
+	pr.RemoveTag = function(_, o, tag) local l = tags[tag] or {} for i, x in ipairs(l) do if x == o then table.remove(l, i) break end end sig(rem, tag):Fire(o) end
+	pr.GetTagged = function(_, tag) local r = {} for _, x in ipairs(tags[tag] or {}) do table.insert(r, x) end return r end
+	pr.HasTag = function(_, o, tag) for _, x in ipairs(tags[tag] or {}) do if x == o then return true end end return false end
+	pr.GetInstanceAddedSignal = function(_, tag) return sig(add, tag) end
+	pr.GetInstanceRemovedSignal = function(_, tag) return sig(rem, tag) end
+end
+do -- PivotTo de verdade (move as peças do modelo)
+	local I = getmetatable(Instance.new("Folder"))
+	local ant = I.__index
+	I.__index = function(s, k)
+		if k == "PivotTo" then
+			return function(self, cf)
+				local atual = self:GetPivot()
+				local delta = cf * atual:Inverse()
+				for _, d in ipairs(self:GetDescendants()) do if d.CFrame and d:IsA("BasePart") then d.CFrame = delta * d.CFrame end end
+				if self:IsA("BasePart") then self.CFrame = cf end
+			end
+		end
+		return ant(s, k)
+	end
+end

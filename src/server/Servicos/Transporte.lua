@@ -171,22 +171,75 @@ function Transporte.iniciar()
 		return teleportar(player, Transporte.pracaDe(ilha))
 	end
 
-	-- lançadores
+	-- LANÇADORES (para o Céu, Lua, Nebulosa e de volta ao Prado)
+	-- Antes só o evento Touched ligava o lançador, e ele às vezes não dispara no servidor.
+	-- Agora o servidor também confere 5x por segundo quem está em cima de um lançador,
+	-- pede para o Roblox já carregar o destino (StreamingEnabled) e, se o voo falhar,
+	-- coloca o jogador lá do mesmo jeito.
 	local cooldown = {}
-	local function ligarLancador(pad)
-		pad.Touched:Connect(function(hit)
-			local char = hit:FindFirstAncestorOfClass("Model")
-			local pl = char and Players:GetPlayerFromCharacter(char)
-			if not pl or (cooldown[pl] and os.clock() - cooldown[pl] < 4) then return end
-			cooldown[pl] = os.clock()
-			local ilha = Ilhas.porId[pad:GetAttribute("Destino") or "Ceu"]
-			if ilha then
-				Net.get("Lancar"):FireClient(pl, Transporte.pracaDe(ilha), ilha.id)
+	local pads = {}
+	local function lancar(pl, pad)
+		if not pl or not pad or not pad.Parent then return end
+		if cooldown[pl] and os.clock() - cooldown[pl] < 6 then return end
+		if pl:GetAttribute("EmBatalha") then return end
+		local char = pl.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if not hum or hum.Health <= 0 or hum.SeatPart then return end
+		local ilha = Ilhas.porId[pad:GetAttribute("Destino") or "Ceu"]
+		if not ilha then return end
+		cooldown[pl] = os.clock()
+		local destino = Transporte.pracaDe(ilha)
+		-- carrega o chão do destino antes de o jogador chegar (se o jogo usa StreamingEnabled)
+		task.spawn(function() pcall(function() pl:RequestStreamAroundAsync(destino, 8) end) end)
+		Net.get("Lancar"):FireClient(pl, destino, ilha.id)
+		-- plano B: se em 9 segundos ele não chegou na ilha, o servidor leva
+		task.delay(9, function()
+			if not pl.Parent then return end
+			local c = pl.Character
+			local hrp = c and c:FindFirstChild("HumanoidRootPart")
+			if not hrp then return end
+			local onde = Ilhas.naPosicao(hrp.Position)
+			if (not onde or onde.id ~= ilha.id) and (hrp.Position - destino).Magnitude > 60 then
+				warn(("[Lançador] %s não chegou em %s, levando pelo servidor"):format(pl.Name, ilha.id))
+				pcall(function() pl:RequestStreamAroundAsync(destino, 5) end)
+				c:PivotTo(CFrame.new(destino + Vector3.new(0, 4, 0)))
 			end
 		end)
 	end
+	local function ligarLancador(pad)
+		if not pad:IsA("BasePart") or pads[pad] then return end
+		pads[pad] = true
+		pad.Touched:Connect(function(hit)
+			local char = hit:FindFirstAncestorOfClass("Model")
+			lancar(char and Players:GetPlayerFromCharacter(char), pad)
+		end)
+	end
 	CollectionService:GetInstanceAddedSignal("Lancador"):Connect(ligarLancador)
+	CollectionService:GetInstanceRemovedSignal("Lancador"):Connect(function(pad) pads[pad] = nil end)
 	for _, pad in ipairs(CollectionService:GetTagged("Lancador")) do ligarLancador(pad) end
+	task.spawn(function()
+		while true do
+			task.wait(0.2)
+			for pad in pairs(pads) do
+				if pad.Parent then
+					local pp = pad.Position
+					local raio = math.max(pad.Size.Y, pad.Size.Z) / 2 + 1.5 -- o cilindro está "deitado": Y e Z são o diâmetro
+					for _, pl in ipairs(Players:GetPlayers()) do
+						local c = pl.Character
+						local hrp = c and c:FindFirstChild("HumanoidRootPart")
+						if hrp then
+							local d = hrp.Position - pp
+							if d.X * d.X + d.Z * d.Z < raio * raio and d.Y > -2 and d.Y < 7 then
+								lancar(pl, pad)
+							end
+						end
+					end
+				else
+					pads[pad] = nil
+				end
+			end
+		end
+	end)
 
 	Players.PlayerRemoving:Connect(function(pl)
 		removerBarco(pl)
