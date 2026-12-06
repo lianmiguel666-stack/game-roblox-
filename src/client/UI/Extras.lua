@@ -364,8 +364,18 @@ local function oferta()
 	T.escala(f).Scale = Hud.area.escala or 1
 	T.novo("TextLabel", { Size = UDim2.fromOffset(70, 70), Position = UDim2.fromOffset(10, 15), Text = "👑", Parent = f })
 	T.novo("TextLabel", { Size = UDim2.new(1, -190, 0, 34), Position = UDim2.fromOffset(84, 12), Text = "Vire VIP!", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = T.cores.amarelo, Parent = f })
-	local d = T.novo("TextLabel", { Size = UDim2.new(1, -190, 0, 40), Position = UDim2.fromOffset(84, 48), Text = "+50% moedas, +25% gemas e tag VIP", TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Parent = f })
+	local d = T.novo("TextLabel", { Size = UDim2.new(1, -190, 0, 40), Position = UDim2.fromOffset(84, 48), Text = ("Só R$ %d! +50%% moedas, +25%% gemas e tag VIP"):format(vip.preco), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Parent = f })
 	T.limiteTexto(d, 16)
+	if vip.id and vip.id ~= 0 then
+		-- mostra o preço de verdade do Creator Hub (se for diferente do Config)
+		task.spawn(function()
+			local mps = game:GetService("MarketplaceService")
+			local ok, info = pcall(mps.GetProductInfo, mps, vip.id, Enum.InfoType.GamePass)
+			if ok and info and typeof(info.PriceInRobux) == "number" and d.Parent then
+				d.Text = ("Só R$ %d! +50%% moedas, +25%% gemas e tag VIP"):format(info.PriceInRobux)
+			end
+		end)
+	end
 	local ver = T.botao({ Size = UDim2.fromOffset(90, 50), Position = UDim2.new(1, -100, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5), Text = "VER", Parent = f }, T.cores.verde, function()
 		if T.paineis.Passes then T.paineis.Passes.abrir() end
 		f:Destroy()
