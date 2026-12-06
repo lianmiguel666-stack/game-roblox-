@@ -6,7 +6,8 @@
 --      de 4x4 studs, a altura do topo, a base e o material.
 --   2) No fim, Blocos.materializar() junta colunas vizinhas iguais em peças maiores
 --      (no máximo 4x4 blocos = 16x16 studs) e cria as Parts dentro de workspace.Mapa.Chao.Blocos.
---   3) Com a Picareta o jogador quebra 1 bloco por vez (a coluna desce 4 studs).
+--   3) Com o Pincel o jogador PINTA o bloco de cima (clique) ou QUEBRA 1 bloco por vez
+--      (modo quebrar, tecla G): a coluna desce 4 studs. A tinta fica até o servidor reiniciar.
 --      O bloco volta sozinho depois de Config.BLOCOS.VOLTA_SEGUNDOS.
 --      Praças, arenas, portos, castelos etc. são protegidos (não quebram).
 
@@ -230,7 +231,7 @@ local function construir(r)
 	local w, d = (r.x1 - r.x0 + 1) * B, (r.z1 - r.z0 + 1) * B
 	local cx, cz = r.x0 * B + w / 2, r.z0 * B + d / 2
 	local h = r.qt - r.qb
-	local corTopo = corDe(r.mat, r.cor, r.x0, r.z0, r.qt)
+	local corTopo = corDe(r.mat, r.pint or r.cor, r.x0, r.z0, r.qt)
 	local solo = (not r.cavado) and SOLO[r.mat.Name]
 	r.partes = {}
 	if solo and h > 1.5 then
@@ -241,7 +242,8 @@ local function construir(r)
 		r.partes = { corpo, topo }
 	else
 		local mat = r.cavado and (SOLO[r.mat.Name] or r.mat) or r.mat
-		local cor = r.cavado and corDe(mat, (r.mat == M.Salt) and Color3.fromRGB(120, 70, 45) or nil, r.x0, r.z0, r.qt) or corTopo
+		local cor = (r.cavado and not r.pint) and corDe(mat, (r.mat == M.Salt) and Color3.fromRGB(120, 70, 45) or nil, r.x0, r.z0, r.qt) or corTopo
+		if r.pint then mat = M.SmoothPlastic end
 		r.partes = { novaParte(Vector3.new(w, h, d), CFrame.new(cx, r.qb + h / 2, cz), cor, matParte(mat), "Bloco") }
 	end
 	for _, p in ipairs(r.partes) do rects[p] = r end
@@ -263,7 +265,7 @@ local function destruir(r)
 end
 
 local function mesmaColuna(a, b)
-	return b and a.qt == b.qt and a.qb == b.qb and a.mat == b.mat and a.cor == b.cor and (a.cavado or false) == (b.cavado or false)
+	return b and a.qt == b.qt and a.qb == b.qb and a.mat == b.mat and a.cor == b.cor and a.pint == b.pint and (a.cavado or false) == (b.cavado or false)
 end
 
 -- junta as colunas de um pedaço TILE x TILE em retângulos (guloso)
@@ -294,7 +296,7 @@ local function juntarTile(tx, tz, feitos)
 				for x = ix, x1 do
 					for z = iz, z1 do feitos[chave(x, z)] = true end
 				end
-				construir({ x0 = ix, x1 = x1, z0 = iz, z1 = z1, qt = c.qt, qb = c.qb, mat = c.mat, cor = c.cor })
+				construir({ x0 = ix, x1 = x1, z0 = iz, z1 = z1, qt = c.qt, qb = c.qb, mat = c.mat, cor = c.cor, pint = c.pint })
 			end
 		end
 	end
@@ -382,7 +384,7 @@ local function separar(c)
 	destruir(r)
 	local function sub(x0, x1, z0, z1)
 		if x0 <= x1 and z0 <= z1 then
-			construir({ x0 = x0, x1 = x1, z0 = z0, z1 = z1, qt = r.qt, qb = r.qb, mat = r.mat, cor = r.cor, cavado = r.cavado })
+			construir({ x0 = x0, x1 = x1, z0 = z0, z1 = z1, qt = r.qt, qb = r.qb, mat = r.mat, cor = r.cor, pint = r.pint, cavado = r.cavado })
 		end
 	end
 	sub(r.x0, c.ix - 1, r.z0, r.z1)
@@ -396,7 +398,7 @@ local function refazerColuna(c)
 	if c.rect then destruir(c.rect) end
 	c.rect = nil
 	if c.qt > c.qb then
-		construir({ x0 = c.ix, x1 = c.ix, z0 = c.iz, z1 = c.iz, qt = c.qt, qb = c.qb, mat = c.mat, cor = c.cor, cavado = c.qt < c.orig })
+		construir({ x0 = c.ix, x1 = c.ix, z0 = c.iz, z1 = c.iz, qt = c.qt, qb = c.qb, mat = c.mat, cor = c.cor, pint = c.pint, cavado = c.qt < c.orig })
 	end
 end
 
@@ -421,6 +423,17 @@ function Blocos.quebrarEm(pos)
 	refazerColuna(c)
 	fila[c] = os.clock() + VOLTA
 	return Vector3.new(centro(c.ix), antes - H / 2, centro(c.iz)), c.mat
+end
+
+-- pinta a coluna que contém a posição (cor = nil volta a cor original); devolve o centro do topo
+function Blocos.pintarEm(pos, cor)
+	local c = grade[chave(celIdx(pos.X), celIdx(pos.Z))]
+	if not c or c.agua or c.qt <= c.qb then return nil end
+	if c.pint == cor then return nil end
+	separar(c)
+	c.pint = cor
+	refazerColuna(c)
+	return Vector3.new(centro(c.ix), c.qt, centro(c.iz))
 end
 
 function Blocos.parteEhBloco(p)
@@ -459,7 +472,7 @@ function Blocos.iniciar()
 		if not rects[parte] then return end
 		local char = player.Character
 		local hrp = char and char:FindFirstChild("HumanoidRootPart")
-		if not hrp or not char:FindFirstChild("Picareta") then return end
+		if not hrp or not char:FindFirstChild("Pincel") then return end
 		if (hrp.Position - pos).Magnitude > ALCANCE then return end
 		local agora = os.clock()
 		-- poder Quebra-Tudo (monstro de Terra): bate mais rápido e quebra os vizinhos juntos
@@ -489,14 +502,46 @@ function Blocos.iniciar()
 			end
 		end
 	end)
-	Players.PlayerRemoving:Connect(function(pl) ultimo[pl] = nil end)
+	-- PINCEL: pinta o bloco de cima da coluna (indice 0 = borracha, volta a cor original)
+	local ultimoPintar = {}
+	Net.get("PintarBloco").OnServerEvent:Connect(function(player, parte, pos, normal, indice)
+		if not Blocos.pronto then return end
+		if typeof(parte) ~= "Instance" or typeof(pos) ~= "Vector3" or typeof(normal) ~= "Vector3" or type(indice) ~= "number" then return end
+		if not rects[parte] then return end
+		local char = player.Character
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		if not hrp or not char:FindFirstChild("Pincel") then return end
+		if (hrp.Position - pos).Magnitude > ALCANCE then return end
+		local agora = os.clock()
+		if ultimoPintar[player] and agora - ultimoPintar[player] < (CFG.INTERVALO_PINTAR or 0.12) then return end
+		ultimoPintar[player] = agora
+		local cor
+		if indice ~= 0 then
+			local op = Config.CORES_PINCEL and Config.CORES_PINCEL[math.floor(indice)]
+			if not op then return end
+			cor = op.cor
+		end
+		local dentro = pos - (normal.Magnitude > 0.1 and normal.Unit or Vector3.yAxis) * 0.5
+		local onde = Blocos.pintarEm(dentro, cor)
+		if onde then
+			Net.get("BlocoPintado"):FireAllClients(onde, cor or Color3.new(1, 1, 1), player.UserId)
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(pl) ultimo[pl] = nil; ultimoPintar[pl] = nil end)
 
-	-- Picareta na mochila de todo mundo
-	local picareta = Blocos.criarPicareta()
-	picareta.Parent = game:GetService("StarterPack")
+	-- Pincel na mochila de todo mundo (tira a Picareta antiga se ainda existir)
+	local SP = game:GetService("StarterPack")
+	local velha = SP:FindFirstChild("Picareta")
+	if velha then velha:Destroy() end
+	local pincel = Blocos.criarPincel()
+	pincel.Parent = SP
 	for _, pl in ipairs(Players:GetPlayers()) do
 		local bp = pl:FindFirstChildOfClass("Backpack")
-		if bp and not bp:FindFirstChild("Picareta") then picareta:Clone().Parent = bp end
+		if bp then
+			local v = bp:FindFirstChild("Picareta")
+			if v then v:Destroy() end
+			if not bp:FindFirstChild("Pincel") then pincel:Clone().Parent = bp end
+		end
 	end
 
 	task.spawn(function()
@@ -507,39 +552,43 @@ function Blocos.iniciar()
 	end)
 end
 
--- ferramenta quadradona (cabo de madeira + cabeça de pedra)
-function Blocos.criarPicareta()
+-- PINCEL quadradão: cabo de madeira, anel de metal e cerdas com tinta na ponta.
+-- A ponta "Tinta" muda de cor no cliente quando o jogador escolhe outra cor.
+function Blocos.criarPincel()
 	local tool = Instance.new("Tool")
-	tool.Name = "Picareta"
-	tool.ToolTip = "Quebrar blocos do chão"
+	tool.Name = "Pincel"
+	tool.ToolTip = "Clique: pinta o bloco  •  G: quebrar"
 	tool.CanBeDropped = false
-	tool.Grip = CFrame.new(0, -1.1, 0) * CFrame.Angles(0, math.rad(90), 0)
+	tool.Grip = CFrame.new(0, -1.2, 0) * CFrame.Angles(0, math.rad(90), 0)
 	local cabo = Instance.new("Part")
 	cabo.Name = "Handle"
-	cabo.Size = Vector3.new(0.4, 3.4, 0.4)
-	cabo.Color = Color3.fromRGB(140, 95, 55)
+	cabo.Size = Vector3.new(0.45, 3, 0.45)
+	cabo.CFrame = CFrame.new()
+	cabo.Color = Color3.fromRGB(190, 130, 70)
 	cabo.Material = M.Wood
 	cabo.CanCollide = false
 	cabo.Massless = true
 	cabo.Parent = tool
-	local function peca(tam, off, cor, mat)
+	local function peca(nome, tam, off, cor, mat)
 		local p = Instance.new("Part")
+		p.Name = nome
 		p.Size = tam
 		p.CFrame = cabo.CFrame * off
 		p.Color = cor
 		p.Material = mat
 		p.CanCollide = false
 		p.Massless = true
-		p.Name = "Cabeca"
 		local w = Instance.new("WeldConstraint")
 		w.Part0 = cabo
 		w.Part1 = p
 		w.Parent = p
 		p.Parent = tool
+		return p
 	end
-	peca(Vector3.new(0.6, 0.6, 3.2), CFrame.new(0, 1.5, 0), Color3.fromRGB(150, 155, 170), M.Slate)
-	peca(Vector3.new(0.45, 0.45, 0.6), CFrame.new(0, 1.35, 1.75), Color3.fromRGB(110, 230, 255), M.Neon)
-	peca(Vector3.new(0.45, 0.45, 0.6), CFrame.new(0, 1.35, -1.75), Color3.fromRGB(110, 230, 255), M.Neon)
+	peca("Ponteira", Vector3.new(0.5, 0.3, 0.5), CFrame.new(0, -1.55, 0), Color3.fromRGB(240, 70, 70), M.SmoothPlastic)
+	peca("Anel", Vector3.new(0.75, 0.7, 0.5), CFrame.new(0, 1.8, 0), Color3.fromRGB(200, 205, 215), M.Metal)
+	peca("Cerdas", Vector3.new(0.85, 0.7, 0.42), CFrame.new(0, 2.45, 0), Color3.fromRGB(245, 225, 170), M.Fabric)
+	peca("Tinta", Vector3.new(0.88, 0.45, 0.45), CFrame.new(0, 2.95, 0), Config.CORES_PINCEL and Config.CORES_PINCEL[1].cor or Color3.fromRGB(240, 70, 70), M.SmoothPlastic)
 	return tool
 end
 

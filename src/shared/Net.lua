@@ -31,7 +31,9 @@ local EVENTOS = {
 	"TrocaResponder",   -- cliente -> servidor: aceitou/recusou o convite
 	"TrocaAcao",        -- cliente -> servidor: adicionar/tirar/pronto/confirmar/cancelar
 	"TrocaEstado",      -- servidor -> cliente: como está a troca agora (ou nil = fechou)
-	"QuebrarBloco",     -- cliente -> servidor: bateu a picareta num bloco do chão
+	"QuebrarBloco",     -- cliente -> servidor: quebrou um bloco do chão com o pincel
+	"PintarBloco",      -- cliente -> servidor: pintou um bloco do chão (índice da cor, 0 = borracha)
+	"BlocoPintado",     -- servidor -> todos: um bloco foi pintado (respingos de tinta)
 	"BlocoQuebrado",    -- servidor -> todos: um bloco quebrou (efeito de pedacinhos)
 }
 

@@ -42,7 +42,7 @@ Poderes.LISTA = {
 	},
 	QuebraTudo = {
 		nome = "Quebra-Tudo", icone = "⛏️", cor = rgb(200, 150, 90),
-		texto = "Sua picareta quebra vários blocos de uma vez e bate mais rápido.",
+		texto = "Seu pincel (modo quebrar) quebra vários blocos de uma vez e bate mais rápido.",
 		duracao = { 15, 22, 32 }, recarga = { 30, 26, 22 }, forca = { 1, 1.5, 2 },
 	},
 	Mola = {
