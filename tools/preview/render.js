@@ -91,7 +91,7 @@ function renderizar(cena, W, H) {
   }
   if (!cam.alvo) { camera.position.copy(alvo).addScaledVector(dir, d); camera.lookAt(alvo); }
   // céu
-  const ceus = { dia: ['#bfe3ff', '#f4fbff'], tarde: ['#ffb27a', '#ffe6c4'], noite: ['#1b2050', '#4a3f7a'], doce: ['#ffc4e1', '#fff0f7'], pirata: ['#7cc7ff', '#e9f7ff'], branco: ['#eef3f9', '#ffffff'] };
+  const ceus = { dia: ['#bfe3ff', '#f4fbff'], tarde: ['#ffb27a', '#ffe6c4'], noite: ['#1b2050', '#4a3f7a'], doce: ['#ffc4e1', '#fff0f7'], pirata: ['#7cc7ff', '#e9f7ff'], branco: ['#eef3f9', '#ffffff'], vulcao: ['#5a2a24', '#ff9a5c'], gelo: ['#cfe9ff', '#ffffff'], cidade: ['#2a2f6a', '#7a6ab8'], abismo: ['#1a0f2e', '#5a3a8a'], pantano: ['#9fb48f', '#e2ecd6'], deserto: ['#ffc77a', '#fff1d6'] };
   const [c1, c2] = ceus[cena.ceu] || ceus.dia;
   const cv = document.createElement('canvas'); cv.width = 2; cv.height = 256;
   const g = cv.getContext('2d'); const grad = g.createLinearGradient(0, 0, 0, 256); grad.addColorStop(0, c1); grad.addColorStop(1, c2);
@@ -108,7 +108,7 @@ function renderizar(cena, W, H) {
   s.add(sol);
   // chão
   if (cena.chao === 'agua') {
-    const agua = new THREE.Mesh(new THREE.PlaneGeometry(raio * 30, raio * 30), new THREE.MeshStandardMaterial({ color: new THREE.Color('#4fc3ee').convertSRGBToLinear(), roughness: 0.25, metalness: 0.1 }));
+    const agua = new THREE.Mesh(new THREE.PlaneGeometry(raio * 30, raio * 30), new THREE.MeshStandardMaterial({ color: new THREE.Color(cena.agua || '#4fc3ee').convertSRGBToLinear(), roughness: 0.25, metalness: 0.1 }));
     agua.rotation.x = -Math.PI / 2; agua.position.set(c.x, -0.05, c.z); agua.receiveShadow = true; s.add(agua);
   } else if (cena.chao !== false) {
     const sombra = new THREE.Mesh(new THREE.PlaneGeometry(raio * 6, raio * 6), new THREE.ShadowMaterial({ opacity: 0.22 }));

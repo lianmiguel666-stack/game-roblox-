@@ -8,6 +8,7 @@ local Shared = RS:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Ilhas = require(Shared.Ilhas)
 local Castelos = require(Shared.Castelos)
+local Identidade = require(Shared.IdentidadeIlhas)
 local Net = require(Shared.Net)
 local T = require(script.Parent.Parent.UI.Tema)
 local N = require(script.Parent.Parent.UI.Notificacoes)
@@ -157,6 +158,94 @@ local function aplicarClima(nome)
 	if cc then T.tween(cc, 2, { TintColor = p.tint, Saturation = p.sat }) end
 end
 
+
+---------------------------------------------------------------------
+-- CLIMA DE CADA ILHA: partículas em volta do jogador e cor da água
+-- (pétalas no Prado, folhas na Floresta, vagalumes no Pântano, areia no
+-- Deserto, brasas no Vulcão, neve na Geleira, chuva neon na Cidade...)
+---------------------------------------------------------------------
+local rgb = Color3.fromRGB
+local function seq(...) return ColorSequence.new(...) end
+local CLIMAS = {
+	petalas = { Rate = 6, Lifetime = NumberRange.new(6, 9), Speed = NumberRange.new(3, 5), Size = NumberSequence.new(0.35),
+		Color = seq(rgb(255, 170, 200), rgb(255, 255, 255)), RotSpeed = NumberRange.new(-90, 90), Acceleration = Vector3.new(2, -1, 0) },
+	brisa = { Rate = 4, Lifetime = NumberRange.new(4, 6), Speed = NumberRange.new(4, 8), Size = NumberSequence.new(0.25),
+		Color = seq(rgb(255, 255, 255)), Transparency = NumberSequence.new(0.3, 1), Acceleration = Vector3.new(6, 0, 2) },
+	folhas = { Rate = 10, Lifetime = NumberRange.new(6, 9), Speed = NumberRange.new(2, 4), Size = NumberSequence.new(0.5),
+		Color = seq(rgb(90, 170, 60), rgb(230, 160, 50)), RotSpeed = NumberRange.new(-120, 120), Acceleration = Vector3.new(1.5, -1.5, 1) },
+	vagalumes = { Rate = 8, Lifetime = NumberRange.new(4, 7), Speed = NumberRange.new(0.5, 1.5), Size = NumberSequence.new(0.3),
+		Color = seq(rgb(230, 255, 120)), LightEmission = 1, SpreadAngle = Vector2.new(180, 180), Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0), NumberSequenceKeypoint.new(0.7, 0.2), NumberSequenceKeypoint.new(1, 1) }), baixo = true },
+	areia = { Rate = 30, Lifetime = NumberRange.new(2, 3), Speed = NumberRange.new(2, 4), Size = NumberSequence.new(0.2),
+		Color = seq(rgb(240, 200, 140)), Transparency = NumberSequence.new(0.3, 1), Acceleration = Vector3.new(25, -2, 6), baixo = true },
+	brasas = { Rate = 18, Lifetime = NumberRange.new(3, 5), Speed = NumberRange.new(1, 3), Size = NumberSequence.new(0.3, 0),
+		Color = seq(rgb(255, 180, 60), rgb(255, 70, 30)), LightEmission = 1, Acceleration = Vector3.new(1, 6, 0), baixo = true },
+	neve = { Rate = 35, Lifetime = NumberRange.new(6, 8), Speed = NumberRange.new(4, 7), Size = NumberSequence.new(0.35),
+		Color = seq(rgb(255, 255, 255)), Acceleration = Vector3.new(1, -1, 0) },
+	neon = { Rate = 70, Lifetime = NumberRange.new(1, 1.4), Speed = NumberRange.new(55, 70), Size = NumberSequence.new(0.12),
+		Color = seq(rgb(140, 220, 255), rgb(255, 120, 230)), LightEmission = 0.6, Transparency = NumberSequence.new(0.3) },
+	plumas = { Rate = 5, Lifetime = NumberRange.new(7, 10), Speed = NumberRange.new(1, 3), Size = NumberSequence.new(0.5),
+		Color = seq(rgb(255, 255, 255), rgb(255, 220, 240)), RotSpeed = NumberRange.new(-40, 40), Acceleration = Vector3.new(1, -0.6, 0) },
+	pixels = { Rate = 10, Lifetime = NumberRange.new(2, 4), Speed = NumberRange.new(0, 2), Size = NumberSequence.new(0.4),
+		Color = seq(rgb(150, 80, 255), rgb(80, 255, 230)), LightEmission = 0.8, SpreadAngle = Vector2.new(180, 180), baixo = true },
+	estrelas = { Rate = 6, Lifetime = NumberRange.new(2, 4), Speed = NumberRange.new(0, 0.5), Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.4), NumberSequenceKeypoint.new(1, 0) }),
+		Color = seq(rgb(255, 245, 200)), LightEmission = 1, SpreadAngle = Vector2.new(180, 180), baixo = true },
+	confete = { Rate = 20, Lifetime = NumberRange.new(5, 7), Speed = NumberRange.new(3, 6), Size = NumberSequence.new(0.3),
+		Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 90, 140)), ColorSequenceKeypoint.new(0.33, rgb(255, 220, 70)),
+			ColorSequenceKeypoint.new(0.66, rgb(90, 200, 255)), ColorSequenceKeypoint.new(1, rgb(130, 230, 110)) }), RotSpeed = NumberRange.new(-200, 200) },
+}
+
+local peca = Instance.new("Part")
+peca.Name = "ClimaDaIlha"
+peca.Anchored = true
+peca.CanCollide = false
+peca.CanQuery = false
+peca.CanTouch = false
+peca.Transparency = 1
+peca.Size = Vector3.new(120, 1, 120)
+peca.Parent = workspace
+local emissor = Instance.new("ParticleEmitter")
+emissor.EmissionDirection = Enum.NormalId.Bottom
+emissor.Enabled = false
+emissor.Parent = peca
+local climaAtual
+local corAguaPadrao = workspace.Terrain.WaterColor
+
+RunService.RenderStepped:Connect(function()
+	if not emissor.Enabled then return end
+	local cam = workspace.CurrentCamera
+	if not cam then return end
+	local alto = (climaAtual and CLIMAS[climaAtual] and CLIMAS[climaAtual].baixo) and 6 or 35
+	peca.CFrame = CFrame.new(cam.CFrame.Position + Vector3.new(0, alto, 0))
+end)
+
+local function aplicarClimaIlha(id)
+	local idt = id and Identidade.ILHAS[id]
+	local nome = idt and idt.clima
+	if nome ~= climaAtual then
+		climaAtual = nome
+		local cfg = nome and CLIMAS[nome]
+		if cfg then
+			emissor.Enabled = false
+			emissor.LightEmission, emissor.RotSpeed, emissor.SpreadAngle = 0, NumberRange.new(0), Vector2.new(0, 0)
+			emissor.Transparency, emissor.Acceleration = NumberSequence.new(0), Vector3.zero
+			emissor.Rotation = NumberRange.new(0, 360)
+			for k, v in pairs(cfg) do
+				if k ~= "baixo" then emissor[k] = v end
+			end
+			peca.Size = cfg.baixo and Vector3.new(70, 14, 70) or Vector3.new(120, 1, 120)
+			emissor.EmissionDirection = cfg.baixo and Enum.NormalId.Top or Enum.NormalId.Bottom
+			emissor.Shape = Enum.ParticleEmitterShape.Box
+			emissor.Enabled = true
+		else
+			emissor.Enabled = false
+		end
+	end
+	local agua = (idt and idt.agua) or corAguaPadrao
+	T.tween(workspace.Terrain, 3, { WaterColor = agua })
+end
+
 ---------------------------------------------------------------------
 -- FAIXA DA ILHA
 ---------------------------------------------------------------------
@@ -190,11 +279,13 @@ player:GetAttributeChangedSignal("IlhaAtual"):Connect(function()
 	local id = player:GetAttribute("IlhaAtual")
 	if id == "Mar" then
 		aplicarClima("mar")
+		aplicarClimaIlha(nil)
 		return
 	end
 	local ilha = Ilhas.porId[id]
 	if not ilha then return end
 	aplicarClima(ilha.ceu)
+	aplicarClimaIlha(id)
 	if ultimaIlha ~= id then
 		ultimaIlha = id
 		task.spawn(faixa, ilha, false)

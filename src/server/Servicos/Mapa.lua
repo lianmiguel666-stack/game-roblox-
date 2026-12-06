@@ -14,6 +14,8 @@ local NPCs = require(Shared.NPCs)
 local Cons = require(Shared.Construcoes)
 local Blocos = require(script.Parent.Blocos)
 local Castelos = require(Shared.Castelos)
+local Barcos = require(Shared.Barcos)
+local Identidade = require(Shared.IdentidadeIlhas)
 local vox = Blocos -- chão de blocos quadrados (mesma "cara" do Terrain: vox:FillCylinder, vox:FillBall...)
 
 local Mapa = {}
@@ -432,6 +434,24 @@ local function porto(pai, ilha)
 	Deco.poste(m, (ponta * CFrame.new(-5, 0.5, 6)).Position, Color3.fromRGB(255, 200, 120))
 	-- onde o barco aparece (água ao lado do píer)
 	local spawnBarco = ponta * CFrame.new(16, -2.5, 0)
+	-- arco de boas-vindas no começo do píer, com a cor e o nome da ilha
+	local corArco = ilha.cor
+	for _, x in ipairs({ -7.5, 7.5 }) do
+		bloco(m, Vector3.new(2.2, 12, 2.2), cf * CFrame.new(x, 9.5, 22), CORES.madeiraEscura, M.Wood, "ArcoPilar")
+		bloco(m, Vector3.new(2.8, 1, 2.8), cf * CFrame.new(x, 4, 22), corArco, M.SmoothPlastic, "ArcoBase")
+		local lanterna = bloco(m, Vector3.new(1.2, 1.2, 1.2), cf * CFrame.new(x, 16.4, 22), Color3.fromRGB(255, 220, 130), M.Neon, "ArcoLanterna")
+		luz(lanterna, Color3.fromRGB(255, 200, 120), 16, 1)
+	end
+	bloco(m, Vector3.new(19, 2.4, 2.6), cf * CFrame.new(0, 15, 22), corArco, M.SmoothPlastic, "ArcoViga")
+	bloco(m, Vector3.new(19.6, 0.6, 3), cf * CFrame.new(0, 16.4, 22), CORES.madeiraEscura, M.Wood, "ArcoTopo")
+	local placaArco = bloco(m, Vector3.new(11, 2.6, 0.5), cf * CFrame.new(0, 12.6, 21.4), Color3.fromRGB(255, 245, 220), M.WoodPlanks, "ArcoPlaca")
+	placa(placaArco, ilha.icone .. " " .. ilha.nome, Color3.fromRGB(255, 240, 200), UDim2.fromOffset(260, 40), Vector3.new(0, 0, 0), 80)
+	-- barquinho parado do outro lado do píer, com as cores da ilha (só enfeite)
+	local enfeite = Barcos.construir(ponta * CFrame.new(-16, -2.6, 6) * CFrame.Angles(0, 0.12, 0), { tema = ilha.id, ancorado = true })
+	enfeite.Name = "BarcoAncorado"
+	enfeite.Parent = m
+	local banco = enfeite:FindFirstChild("Leme")
+	if banco then banco.Disabled = true end
 	reservar(pos.X, pos.Z, 40)
 	return { cf = ponta, barco = spawnBarco }
 end
@@ -493,6 +513,17 @@ local function treinadores(pai, ilha, topo)
 		local m, torso = Mapa.npc(pai, cf, nomes[i], CORES_TREINADOR[ilha.indice], Color3.fromRGB(60, 40, 30), i == 1 and "palha" or nil)
 		local pp = prompt(torso, "Treinador", nomes[i], "Batalhar!", { Ilha = ilha.id, Indice = i })
 		pp.HoldDuration = 0.3
+		-- mascote: um monstrinho da ilha do lado do treinador
+		local ids = Monstros.porArea(ilha.id)
+		if #ids > 0 then
+			local idM = ids[((ilha.indice * 3 + i) % #ids) + 1]
+			local okM, mascote = pcall(Monstros.construir, idM, 2, cf * CFrame.new(i == 1 and 3.8 or -3.8, 0, -1.5), { pai = pai, escala = 0.55, semAura = true })
+			if okM and mascote then
+				mascote.Name = "Mascote_" .. nomes[i]
+				mascote.Parent = pai
+				CollectionService:AddTag(mascote, "Mascote")
+			end
+		end
 		table.insert(lista, { nome = nomes[i], cf = cf, indice = i, modelo = m })
 	end
 	return lista
@@ -681,11 +712,12 @@ end
 
 function BIOMAS.Vulcao(pai, ilha, rng)
 	local x, z = pontoLivre(ilha, rng)
-	for i = 0, 6 do
-		vox:FillCylinder(CFrame.new(x, 4 + i * 12, z), 12, 80 - i * 10, i < 4 and M.Basalt or M.CrackedLava)
+	-- vulcão grande em degraus (basalto embaixo, lava rachada em cima)
+	for i = 0, 8 do
+		vox:FillCylinder(CFrame.new(x, 4 + i * 12, z), 12, 125 - i * 13, i < 6 and M.Basalt or M.CrackedLava)
 	end
-	vox:FillCylinder(CFrame.new(x, 82, z), 14, 14, M.Air)
-	local lava = cilindro(pai, 2, 13, CFrame.new(x, 76, z), Color3.fromRGB(255, 100, 20), M.Neon)
+	vox:FillCylinder(CFrame.new(x, 106, z), 14, 18, M.Air)
+	local lava = cilindro(pai, 2, 17, CFrame.new(x, 100, z), Color3.fromRGB(255, 100, 20), M.Neon)
 	luz(lava, Color3.fromRGB(255, 120, 30), 60, 4)
 	particulas(lava, { Rate = 15, Lifetime = NumberRange.new(4, 6), Speed = NumberRange.new(10, 20), Size = NumberSequence.new(8, 20),
 		Color = ColorSequence.new(Color3.fromRGB(80, 70, 70)), Transparency = NumberSequence.new(0.3, 1), SpreadAngle = Vector2.new(20, 20), EmissionDirection = Enum.NormalId.Right })
@@ -1015,6 +1047,193 @@ local function castelo(pai, ilha, topo, matChao, angulo, dist)
 	return info.topo
 end
 
+
+---------------------------------------------------------------------
+-- RELEVO DE CADA ILHA (IdentidadeIlhas.relevo): cada uma tem um formato de chão
+---------------------------------------------------------------------
+local RELEVOS = {}
+
+-- ponto aleatório no anel [dmin, dmax] * raio, longe da direção do porto
+local function pontoRelevo(ilha, rng, dmin, dmax)
+	local c, R = ilha.centro, ilha.raio
+	local _, dirP = Ilhas.porto(ilha)
+	local aP = math.atan(dirP.Z, dirP.X)
+	for _ = 1, 12 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local dif = math.abs(((a - aP) + math.pi) % (math.pi * 2) - math.pi)
+		if dif > 0.3 then
+			local d = R * rng:NextNumber(dmin, dmax)
+			return c.X + math.cos(a) * d, c.Z + math.sin(a) * d, a
+		end
+	end
+	return c.X + R * dmin, c.Z, 0
+end
+
+-- Prado: colinas redondinhas (o jeito de sempre)
+function RELEVOS.colinas(ilha, rng, matChao, matMorro)
+	local R = ilha.raio
+	for _ = 1, 40 do
+		local x, z = pontoRelevo(ilha, rng, 0.5, 0.8)
+		local r = R * rng:NextNumber(0.1, 0.2)
+		local altura = rng:NextNumber(6, 28)
+		vox:FillBall(Vector3.new(x, TOPO + altura - r, z), r, rng:NextNumber() < 0.5 and matMorro or matChao)
+	end
+end
+
+-- Praia: chão baixinho com dunas pequenas e rochas de arenito na beira
+function RELEVOS.dunas(ilha, rng, matChao, matMorro)
+	local R = ilha.raio
+	for _ = 1, 26 do
+		local x, z = pontoRelevo(ilha, rng, 0.35, 0.8)
+		local r = R * rng:NextNumber(0.06, 0.12)
+		vox:FillBall(Vector3.new(x, TOPO + rng:NextNumber(2, 7) - r, z), r, matChao)
+	end
+	for _ = 1, 7 do
+		local x, z = pontoRelevo(ilha, rng, 0.8, 0.95)
+		local r = rng:NextNumber(14, 26)
+		vox:FillCylinder(CFrame.new(x, 4, z), rng:NextNumber(14, 26), r, matMorro)
+		vox:FillCylinder(CFrame.new(x + r * 0.3, 10, z), rng:NextNumber(10, 20), r * 0.6, matMorro)
+	end
+end
+
+-- Floresta: morros altos e cheios, um do lado do outro
+function RELEVOS.morros(ilha, rng, matChao, matMorro)
+	local R = ilha.raio
+	for _ = 1, 38 do
+		local x, z = pontoRelevo(ilha, rng, 0.42, 0.85)
+		local r = R * rng:NextNumber(0.09, 0.17)
+		vox:FillBall(Vector3.new(x, TOPO + rng:NextNumber(14, 40) - r, z), r, rng:NextNumber() < 0.7 and matChao or matMorro)
+	end
+end
+
+-- Pântano: tudo baixo e molhado, só uns montinhos de lama
+function RELEVOS.baixada(ilha, rng, matChao, matMorro)
+	local R = ilha.raio
+	for _ = 1, 22 do
+		local x, z = pontoRelevo(ilha, rng, 0.3, 0.85)
+		local r = R * rng:NextNumber(0.04, 0.09)
+		vox:FillBall(Vector3.new(x, TOPO + rng:NextNumber(2, 6) - r, z), r, rng:NextNumber() < 0.6 and matMorro or matChao)
+	end
+end
+
+-- Deserto: dunas compridas + mesas (morros de topo reto, cor de cânion)
+function RELEVOS.mesas(ilha, rng, matChao, matMorro)
+	local R = ilha.raio
+	for _ = 1, 14 do
+		local x, z, a = pontoRelevo(ilha, rng, 0.35, 0.85)
+		local dir = Vector3.new(math.cos(a + math.pi / 2), 0, math.sin(a + math.pi / 2))
+		local r = R * rng:NextNumber(0.05, 0.08)
+		for k = -2, 2 do
+			vox:FillBall(Vector3.new(x + dir.X * k * r * 0.9, TOPO + rng:NextNumber(3, 8) - r, z + dir.Z * k * r * 0.9), r, matChao)
+		end
+	end
+	for _ = 1, 6 do
+		local x, z = pontoRelevo(ilha, rng, 0.45, 0.82)
+		local r = rng:NextNumber(26, 44)
+		local alto = rng:NextNumber(24, 44)
+		vox:FillCylinder(CFrame.new(x, TOPO + alto / 2 - 4, z), alto, r, matMorro)
+		vox:FillCylinder(CFrame.new(x + r * 0.25, TOPO + alto + 4, z - r * 0.15), 16, r * 0.55, matMorro)
+	end
+end
+
+-- Vulcão: rochedos pontudos de pedra escura
+function RELEVOS.rochedos(ilha, rng, matChao, matMorro)
+	local R = ilha.raio
+	for _ = 1, 36 do
+		local x, z = pontoRelevo(ilha, rng, 0.4, 0.88)
+		local r = rng:NextNumber(12, 26)
+		local alto = rng:NextNumber(18, 50)
+		vox:FillCylinder(CFrame.new(x, TOPO + alto / 2 - 2, z), alto, r, rng:NextNumber() < 0.6 and M.Basalt or M.Rock)
+		vox:FillCylinder(CFrame.new(x, TOPO + alto + 3, z), 8, r * 0.5, M.Basalt)
+	end
+	for _ = 1, 14 do
+		local x, z = pontoRelevo(ilha, rng, 0.45, 0.85)
+		local r = R * rng:NextNumber(0.06, 0.1)
+		vox:FillBall(Vector3.new(x, TOPO + rng:NextNumber(4, 12) - r, z), r, matChao)
+	end
+end
+
+-- Geleira: picos em degraus com ponta de neve
+function RELEVOS.picos(ilha, rng, matChao, matMorro)
+	for _ = 1, 12 do
+		local x, z = pontoRelevo(ilha, rng, 0.48, 0.86)
+		local r = rng:NextNumber(30, 48)
+		local n = rng:NextInteger(4, 6)
+		for k = 0, n - 1 do
+			local rr = r * (1 - k / n)
+			local mat = (k >= n - 2) and M.Snow or ((k % 2 == 0) and M.Ice or M.Glacier)
+			vox:FillCylinder(CFrame.new(x, TOPO + k * 12 + 4, z), 12, math.max(5, rr), mat)
+		end
+	end
+	for _ = 1, 16 do
+		local x, z = pontoRelevo(ilha, rng, 0.4, 0.85)
+		local r = ilha.raio * rng:NextNumber(0.05, 0.09)
+		vox:FillBall(Vector3.new(x, TOPO + rng:NextNumber(2, 8) - r, z), r, matChao)
+	end
+end
+
+-- Cidade: chão reto com quarteirões-praça um pouco mais altos
+function RELEVOS.plano(ilha, rng, matChao, matMorro)
+	for _ = 1, 10 do
+		local x, z = pontoRelevo(ilha, rng, 0.35, 0.8)
+		local lado = rng:NextNumber(30, 46)
+		vox:FillBlock(CFrame.new(x, TOPO + 2, z), Vector3.new(lado, 4, lado), M.Grass)
+	end
+end
+
+-- Abismo: morros médios e fendas fundas que rasgam o chão
+function RELEVOS.fendas(ilha, rng, matChao, matMorro)
+	local R = ilha.raio
+	for _ = 1, 26 do
+		local x, z = pontoRelevo(ilha, rng, 0.5, 0.85)
+		local r = R * rng:NextNumber(0.08, 0.15)
+		vox:FillBall(Vector3.new(x, TOPO + rng:NextNumber(8, 30) - r, z), r, matMorro)
+	end
+	for _ = 1, 5 do
+		local x, z, a = pontoRelevo(ilha, rng, 0.35, 0.75)
+		local dir = Vector3.new(math.cos(a + math.pi / 2), 0, math.sin(a + math.pi / 2))
+		for k = -6, 6 do
+			local q = Vector3.new(x, 0, z) + dir * k * 9 + Vector3.new(math.sin(k) * 5, 0, math.cos(k) * 5)
+			vox:FillCylinder(CFrame.new(q.X, TOPO + 4, q.Z), 30, 13 - math.abs(k) * 0.9, M.Air)
+		end
+	end
+end
+
+-- Baía Banguela: falésias de pedra na beira e colinas no meio
+function RELEVOS.falesias(ilha, rng, matChao, matMorro)
+	local R = ilha.raio
+	for _ = 1, 12 do
+		local x, z = pontoRelevo(ilha, rng, 0.78, 0.92)
+		local r = rng:NextNumber(22, 36)
+		local alto = rng:NextNumber(20, 38)
+		vox:FillCylinder(CFrame.new(x, alto / 2 - 2, z), alto + 4, r, matMorro)
+		vox:FillCylinder(CFrame.new(x, alto + 1, z), 4, r * 0.85, matChao)
+	end
+	for _ = 1, 22 do
+		local x, z = pontoRelevo(ilha, rng, 0.45, 0.75)
+		local r = R * rng:NextNumber(0.08, 0.15)
+		vox:FillBall(Vector3.new(x, TOPO + rng:NextNumber(5, 18) - r, z), r, matChao)
+	end
+end
+
+-- Vale Brigadeiro: gotinhas de bala de goma coloridas
+local CORES_GOMA = { Color3.fromRGB(255, 120, 170), Color3.fromRGB(130, 220, 120), Color3.fromRGB(255, 220, 90),
+	Color3.fromRGB(140, 200, 255), Color3.fromRGB(200, 140, 255), Color3.fromRGB(255, 160, 90) }
+function RELEVOS.gotinhas(ilha, rng, matChao, matMorro)
+	local R = ilha.raio
+	for _ = 1, 34 do
+		local x, z = pontoRelevo(ilha, rng, 0.45, 0.85)
+		local r = R * rng:NextNumber(0.05, 0.1)
+		local cor = CORES_GOMA[rng:NextInteger(1, #CORES_GOMA)]
+		vox:FillBall(Vector3.new(x, TOPO + r * 0.9 - r, z), r, M.Salt, cor)
+	end
+	for _ = 1, 10 do
+		local x, z = pontoRelevo(ilha, rng, 0.5, 0.8)
+		local r = R * rng:NextNumber(0.1, 0.15)
+		vox:FillBall(Vector3.new(x, TOPO + rng:NextNumber(8, 20) - r, z), r, matMorro)
+	end
+end
+
 local function gerarIlha(ilha)
 	local rng = Random.new(1000 + ilha.indice * 77)
 	local c = ilha.centro
@@ -1035,14 +1254,10 @@ local function gerarIlha(ilha)
 	task.wait()
 	-- platô principal
 	vox:FillCylinder(CFrame.new(c.X, TOPO - 20, c.Z), 40, R * 0.78, matChao)
-	-- morros
-	for _ = 1, 40 do
-		local a = rng:NextNumber(0, math.pi * 2)
-		local d = R * rng:NextNumber(0.5, 0.8)
-		local r = R * rng:NextNumber(0.1, 0.2)
-		local altura = rng:NextNumber(6, 28)
-		vox:FillBall(Vector3.new(c.X + math.cos(a) * d, TOPO + altura - r, c.Z + math.sin(a) * d), r, rng:NextNumber() < 0.5 and matMorro or matChao)
-	end
+	-- relevo com o jeito da ilha (colinas, dunas, picos, mesas, falésias...)
+	local relevo = RELEVOS[Identidade.get(ilha.id).relevo] or RELEVOS.colinas
+	local okR, errR = pcall(relevo, ilha, rng, matChao, matMorro, matBeira)
+	if not okR then warn("[Mapa] relevo " .. ilha.id .. ": " .. tostring(errR)) end
 	-- garante a praça plana no meio
 	vox:FillCylinder(CFrame.new(c.X, TOPO - 10, c.Z), 20, 66, matChao)
 	vox:FillCylinder(CFrame.new(c.X, TOPO + 25, c.Z), 50, 66, M.Air)

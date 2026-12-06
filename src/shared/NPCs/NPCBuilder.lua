@@ -643,6 +643,75 @@ end
 ---------------------------------------------------------------------
 Builder.CABELOS, Builder.CHAPEUS, Builder.ROUPAS, Builder.EXTRAS, Builder.ITENS = CABELOS, CHAPEUS, ROUPAS, EXTRAS, ITENS
 
+---------------------------------------------------------------------
+-- ACABAMENTO (leva 2): bordas de luz e sombra, cílios e brilho duplo nos
+-- olhos, dedão nas mãos, cinto com fivela, costura da roupa, cadarço e
+-- sombra do queixo. Deixa todo NPC com mais cara de boneco caprichado.
+---------------------------------------------------------------------
+local SEM_CINTO = { manto = true, jaleco = true, macacao = true, avental = true }
+local function acabamento(ctx, r)
+	local s = ctx.spec
+	local cab = ctx.dim("Cabeca")
+	local z = -cab.Z / 2 - 0.03
+	-- luz em cima e sombra embaixo da cabeça
+	ctx.add("Cabeca", V3(cab.X + 0.04, 0.12, cab.Z + 0.04), clarear(ctx.pele, 0.18), V3(0, cab.Y / 2 - 0.06, 0), nil, nil, "BordaClara")
+	ctx.add("Cabeca", V3(cab.X + 0.04, 0.14, cab.Z + 0.04), escurecer(ctx.pele, 0.14), V3(0, -cab.Y / 2 + 0.07, 0), nil, nil, "BordaEscura")
+	-- olhos: cílio por cima e um brilho pequeno embaixo
+	if (s.rosto or "feliz") ~= "sono" then
+		for _, lado in ipairs({ -1, 1 }) do
+			local x = lado * 0.5
+			ctx.add("Cabeca", V3(0.58, 0.07, 0.07), ESCURO, V3(x, 0.34, z - 0.005), nil, nil, "Cilio")
+			ctx.add("Cabeca", V3(0.14, 0.07, 0.07), ESCURO, V3(x + lado * 0.3, 0.38, z - 0.005), CFrame.Angles(0, 0, lado * 0.5), nil, "Cilio")
+			ctx.add("Cabeca", V3(0.06, 0.06, 0.09), BRANCO, V3(x - 0.02, -0.12, z - 0.035), nil, M.Neon, "Brilho")
+		end
+	end
+	-- dedão nas mãos
+	for _, lado in ipairs({ -1, 1 }) do
+		local nome = lado < 0 and "BracoE" or "BracoD"
+		ctx.add(nome, V3(0.25, 0.3, 0.25), escurecer(ctx.pele, 0.04), V3(-lado * 0.0, -BRACO.Y / 2 + 0.3, -BRACO.Z / 2 - 0.1), nil, nil, "Dedao")
+	end
+	-- costura da roupa nas laterais do corpo
+	for _, lado in ipairs({ -1, 1 }) do
+		ctx.add("Corpo", V3(0.05, TORSO.Y * 0.8, 0.12), escurecer(r.camisa, 0.22), V3(lado * (TORSO.X / 2 + 0.01), 0, 0), nil, M.Fabric, "Costura")
+	end
+	-- cinto com fivela
+	if not SEM_CINTO[r.estilo or "camisa"] then
+		local corCinto = r.cinto or rgb(70, 45, 30)
+		ctx.add("Corpo", V3(TORSO.X + 0.1, 0.26, TORSO.Z + 0.1), corCinto, V3(0, -TORSO.Y / 2 + 0.36, 0), nil, M.Fabric, "Cinto")
+		ctx.add("Corpo", V3(0.42, 0.34, 0.1), OURO, V3(0, -TORSO.Y / 2 + 0.36, -TORSO.Z / 2 - 0.08), nil, M.Metal, "Fivela")
+		ctx.add("Corpo", V3(0.2, 0.14, 0.11), escurecer(OURO, 0.4), V3(0, -TORSO.Y / 2 + 0.36, -TORSO.Z / 2 - 0.09), nil, nil, "Fivela")
+	end
+	-- cadarço nos sapatos
+	for _, np in ipairs({ "PernaE", "PernaD" }) do
+		for k = 0, 1 do
+			ctx.add(np, V3(0.5, 0.06, 0.08), BRANCO, V3(0, -PERNA.Y / 2 + 0.47 - k * 0.0, -PERNA.Z / 2 - 0.2 - k * 0.18), nil, nil, "Cadarco")
+		end
+	end
+	-- bolso no peito (com aba) e barra da calça
+	if not SEM_CINTO[r.estilo or "camisa"] and r.estilo ~= "traje" then
+		ctx.add("Corpo", V3(0.55, 0.5, 0.08), escurecer(r.camisa, 0.12), V3(0.5, 0.3, -TORSO.Z / 2 - 0.05), nil, M.Fabric, "Bolso")
+		ctx.add("Corpo", V3(0.6, 0.14, 0.1), escurecer(r.camisa, 0.25), V3(0.5, 0.52, -TORSO.Z / 2 - 0.06), nil, M.Fabric, "BolsoAba")
+	end
+	for _, np in ipairs({ "PernaE", "PernaD" }) do
+		ctx.add(np, V3(PERNA.X + 0.05, 0.16, PERNA.Z + 0.05), clarear(r.calca, 0.18), V3(0, -PERNA.Y / 2 + 0.55, 0), nil, M.Fabric, "BarraCalca")
+	end
+	-- treinador: cinto com 3 cápsulas de monstro; quem trabalha: crachá no peito
+	if s.funcao == "treinador" then
+		for k, x in ipairs({ -0.75, 0.45, 0.85 }) do
+			local corC = ({ rgb(230, 50, 60), rgb(60, 140, 240), rgb(255, 200, 40) })[k]
+			ctx.add("Corpo", V3(0.34, 0.17, 0.3), corC, V3(x, -TORSO.Y / 2 + 0.45, -TORSO.Z / 2 - 0.17), nil, nil, "Capsula")
+			ctx.add("Corpo", V3(0.34, 0.17, 0.3), BRANCO, V3(x, -TORSO.Y / 2 + 0.28, -TORSO.Z / 2 - 0.17), nil, nil, "Capsula")
+			ctx.add("Corpo", V3(0.12, 0.12, 0.05), ESCURO, V3(x, -TORSO.Y / 2 + 0.365, -TORSO.Z / 2 - 0.33), nil, nil, "CapsulaBotao")
+		end
+	elseif s.funcao and s.funcao ~= "npc" and s.funcao ~= "mestre" then
+		ctx.add("Corpo", V3(0.55, 0.38, 0.06), BRANCO, V3(-0.5, 0.35, -TORSO.Z / 2 - 0.1), nil, nil, "Cracha")
+		ctx.add("Corpo", V3(0.55, 0.1, 0.07), s.corCracha or rgb(80, 160, 255), V3(-0.5, 0.49, -TORSO.Z / 2 - 0.1), nil, nil, "CrachaFaixa")
+		ctx.add("Corpo", V3(0.35, 0.06, 0.07), rgb(120, 120, 130), V3(-0.5, 0.3, -TORSO.Z / 2 - 0.11), nil, nil, "CrachaNome")
+	end
+	-- sombra do queixo no pescoço
+	ctx.add("Corpo", V3(1.1, 0.12, 0.8), escurecer(ctx.pele, 0.25), V3(0, TORSO.Y / 2 + 0.03, -0.05), nil, nil, "SombraQueixo")
+end
+
 function Builder.buildSpec(spec, cframe, opts)
 	opts = opts or {}
 	local s = (spec.escala or 1) * (opts.escala or 1)
@@ -705,6 +774,10 @@ function Builder.buildSpec(spec, cframe, opts)
 	rosto(ctx)
 	local estiloRoupa = ROUPAS[r.estilo or "camisa"] or ROUPAS.camisa
 	estiloRoupa(ctx, r)
+	if opts.acabamento ~= false then
+		local okA, errA = pcall(acabamento, ctx, r)
+		if not okA then warn("[NPCBuilder] acabamento: " .. tostring(errA)) end
+	end
 	if spec.cabelo and CABELOS[spec.cabelo.estilo] then CABELOS[spec.cabelo.estilo](ctx, spec.cabelo.cor) end
 	if spec.barba and BARBAS[spec.barba.estilo] then BARBAS[spec.barba.estilo](ctx, spec.barba.cor or (spec.cabelo and spec.cabelo.cor) or ESCURO) end
 	if spec.chapeu and CHAPEUS[spec.chapeu.tipo] then CHAPEUS[spec.chapeu.tipo](ctx, spec.chapeu.cor, spec.chapeu.cor2) end
