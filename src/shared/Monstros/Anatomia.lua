@@ -1022,7 +1022,7 @@ function P.peixe(k, p)
 			k:add("Cabeca", V3(0.25, hh * 0.18, 0.18), escurecer(c.corpo, 0.4), V3(lado * (hw / 2 + 0.02), -0.1 * i, fz + hd * 0.55 + i * 0.22), nil, nil, "Dente") -- dentes laterais (gengiva)
 		end
 		-- olhos nas laterais
-		k:olho("Cabeca", CFrame.new(lado * (hw / 2 + 0.03), hh * 0.12, fz + hd * 0.35) * ang(0, lado * -math.pi / 2, 0), (tipo == "baleia") and 0.9 or 0.75, c.olho, lado < 0 and "E" or "D", { corPele = c.corpo })
+		k:olho("Cabeca", CFrame.new(lado * (hw / 2 + 0.03), hh * 0.12, fz + hd * 0.35) * ang(0, lado * -math.pi / 2, 0), p.olhoTam or ((tipo == "baleia") and 0.9 or 0.75), c.olho, lado < 0 and "E" or "D", { corPele = c.corpo })
 		-- guelras
 		if tipo ~= "baleia" then
 			for i = 0, 3 do
@@ -1123,7 +1123,7 @@ function P.serpente(k, p)
 	for _, lado in ipairs({ -1, 1 }) do
 		local suf = lado < 0 and "E" or "D"
 		k:add("Cabeca", V3(0.7, 0.9, 0.7), OSSO, V3(lado * hw * 0.24, -hh * 0.55, fz - 1.75), nil, nil, "Presa")
-		k:olho("Cabeca", CFrame.new(lado * hw * 0.42, hh * 0.22, fz + 0.4) * ang(0, lado * -0.55, 0), 0.75, c.olho, suf, { corPele = c.corpo })
+		k:olho("Cabeca", CFrame.new(lado * hw * 0.42, hh * 0.22, fz + 0.4) * ang(0, lado * -0.55, 0), p.olhoTam or 0.75, c.olho, suf, { corPele = c.corpo })
 		chifre(k, "Cabeca", V3(lado * hw * 0.32, hh * 0.45, fz + 1.8), lado, 1.3, c.extra, "tras")
 		-- babados (leque) nas laterais da cabeça
 		for i = 0, 2 do

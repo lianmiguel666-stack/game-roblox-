@@ -339,7 +339,7 @@ function RaidMar.invocar(id)
 	if not def then return false, "Chefe do mar inexistente." end
 	local pos = RaidMar.escolherPonto()
 	local cfFinal = CFrame.new(pos) * CFrame.Angles(0, math.rad(math.random(0, 359)), 0)
-	local modelo = ChefesMar.construir(def.id, cfFinal * CFrame.new(0, -45, 0), { pai = pasta, ancorado = true })
+	local modelo = ChefesMar.construir(def.id, cfFinal * CFrame.new(0, -12 * def.escala, 0), { pai = pasta, ancorado = true })
 	local n = math.max(1, #Players:GetPlayers())
 	atual = {
 		id = def.id, def = def, modelo = modelo, centro = pos,

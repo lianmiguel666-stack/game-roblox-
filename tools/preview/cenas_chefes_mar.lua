@@ -21,5 +21,19 @@ for _, c in ipairs(CM.LISTA) do
 		camera = { largura = 960, altura = 720, yaw = CAM[c.id].yaw, alt = CAM[c.id].alt },
 		montar = function(pai)
 			CM.construir(c.id, CFrame.new(), { pai = pai })
+			-- barquinho com jogador para mostrar o tamanho
+			local m = CM.get(c.id).escala
+			local cf = CFrame.new(-9 * m, 0, -9 * m) * CFrame.Angles(0, math.rad(60), 0)
+			local function bloco(t, off, cor)
+				local p = Instance.new("Part")
+				p.Size = t
+				p.CFrame = cf * CFrame.new(off)
+				p.Color = cor
+				p.Parent = pai
+			end
+			bloco(Vector3.new(5, 1.5, 11), Vector3.new(0, 0.5, 0), Color3.fromRGB(140, 90, 50))
+			bloco(Vector3.new(1, 2, 1), Vector3.new(0, 2.3, 1), Color3.fromRGB(40, 50, 90))
+			bloco(Vector3.new(2, 2, 1), Vector3.new(0, 4.3, 1), Color3.fromRGB(60, 140, 255))
+			bloco(Vector3.new(1.3, 1.3, 1.3), Vector3.new(0, 6, 1), Color3.fromRGB(255, 205, 160))
 		end })
 end
