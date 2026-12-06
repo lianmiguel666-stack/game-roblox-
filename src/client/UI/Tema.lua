@@ -150,6 +150,20 @@ end
 
 -- painel com título e botão de fechar. Retorna {frame, conteudo, abrir(), fechar(), aberto}
 local painelAberto = nil
+-- T.aoPainel dispara true quando algum painel abre e false quando todos fecham
+-- (o HUD usa para esconder o botão TREINAR enquanto um menu está aberto)
+T.aoPainel = Instance.new("BindableEvent")
+local avisado = false
+local function avisarPainel()
+	task.defer(function()
+		local agora = painelAberto ~= nil
+		if agora ~= avisado then
+			avisado = agora
+			T.aoPainel:Fire(agora)
+		end
+	end)
+end
+function T.algumPainelAberto() return painelAberto ~= nil end
 function T.painel(gui, titulo, tamanho, corTitulo)
 	local p = {}
 	local frame = T.novo("Frame", {
@@ -194,10 +208,12 @@ function T.painel(gui, titulo, tamanho, corTitulo)
 		T.tween(frame, 0.35, { Rotation = 0 }, Enum.EasingStyle.Back)
 		T.som("abrir", 0.4)
 		p.aoAbrir:Fire()
+		avisarPainel()
 	end
 	function p.fechar(rapido)
 		if painelAberto == p then painelAberto = nil end
 		p.aberto = false
+		avisarPainel()
 		if rapido then frame.Visible = false return end
 		local tw = T.tween(esc, 0.18, { Scale = 0.7 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
 		tw.Completed:Once(function()

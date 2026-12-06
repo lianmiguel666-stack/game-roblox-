@@ -214,7 +214,7 @@ local function aplicarLayout()
 
 	escBase.Scale = escala
 	posBase = UDim2.fromOffset(vp.X / 2, areaBaixo - 10)
-	base.Position = posBase
+	if not Hud.botaoEscondido then base.Position = posBase end
 
 	Hud.area = {
 		escala = escala, escalaMenu = escalaMenu, esquerda = margemX, direita = margemX,
@@ -351,7 +351,7 @@ function Hud.entrada(atraso)
 		escs[i].Scale = 0
 	end
 	topo.Position = posTopo - UDim2.fromOffset(0, 120)
-	base.Position = posBase + UDim2.fromOffset(0, 260)
+	if not Hud.botaoEscondido then base.Position = posBase + UDim2.fromOffset(0, 260) end
 	task.delay(atraso, function()
 		for i, esc in ipairs(escs) do
 			task.delay(0.08 * i, function()
@@ -360,18 +360,70 @@ function Hud.entrada(atraso)
 		end
 		T.tween(topo, 0.7, { Position = posTopo }, Enum.EasingStyle.Bounce)
 		task.delay(0.3, function()
-			T.tween(base, 0.55, { Position = posBase }, Enum.EasingStyle.Back)
+			if not Hud.botaoEscondido then T.tween(base, 0.55, { Position = posBase }, Enum.EasingStyle.Back) end
 		end)
 	end)
 end
 
--- esconde o HUD durante batalha/captura
+-- QUANDO O HUD SOME E VOLTA
+-- O botão TREINAR (com o cartão do líder) fica SEMPRE na tela, menos quando:
+--   • "cena": batalha, captura, abrir ovo... (Hud.mostrar(false)) — some o HUD todo
+--   • "painel": um menu está aberto (Monstros, Loja, Game Passes...) — o botão desce
+--     para fora da tela e volta sozinho quando o menu fecha; o menu da esquerda fica.
+-- Hud.aoMostrar(visivel) avisa a coluna da direita (presentes/códigos/ranking).
 Hud.aoMostrar = Instance.new("BindableEvent")
-function Hud.mostrar(visivel)
-	base.Visible = visivel
-	menu.Visible = visivel
-	Hud.aoMostrar:Fire(visivel)
+local motivos = {}
+local baseFora = false
+local tweenBase
+local function atualizarVisivel()
+	local cena = motivos.cena == true
+	local esconderBotao = cena or next(motivos) ~= nil
+	menu.Visible = not cena
+	if esconderBotao and not baseFora then
+		baseFora = true
+		Hud.botaoEscondido = true
+		if tweenBase then tweenBase:Cancel() end
+		if cena then
+			base.Visible = false
+		else
+			-- desce rapidinho para baixo da tela
+			tweenBase = T.tween(base, 0.18, { Position = posBase + UDim2.fromOffset(0, 260) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			tweenBase.Completed:Once(function()
+				if baseFora then base.Visible = false end
+			end)
+		end
+	elseif not esconderBotao and baseFora then
+		baseFora = false
+		Hud.botaoEscondido = false
+		if tweenBase then tweenBase:Cancel() end
+		base.Visible = true
+		base.Position = posBase + UDim2.fromOffset(0, 260)
+		tweenBase = T.tween(base, 0.3, { Position = posBase }, Enum.EasingStyle.Back)
+	elseif cena then
+		base.Visible = false
+	end
+	Hud.aoMostrar:Fire(not esconderBotao)
 end
+
+function Hud.esconder(motivo, sim)
+	motivos[motivo] = sim and true or nil
+	atualizarVisivel()
+end
+
+-- compatível com o código antigo: Hud.mostrar(false) = esconder tudo (batalha/captura)
+function Hud.mostrar(visivel)
+	Hud.esconder("cena", not visivel)
+end
+
+-- menu aberto (qualquer painel feito com T.painel) esconde o botão TREINAR
+T.aoPainel.Event:Connect(function(aberto) Hud.esconder("painel", aberto) end)
+-- segurança: se por algum motivo o painel fechou sem avisar, o botão volta
+task.spawn(function()
+	while true do
+		task.wait(2)
+		if motivos.painel and not T.algumPainelAberto() then Hud.esconder("painel", false) end
+	end
+end)
 
 Net.get("SubiuNivel").OnClientEvent:Connect(function(uid, nivel)
 	local p = Estado.perfil

@@ -395,6 +395,8 @@ do
 		end
 		Hud.aoLayout.Event:Connect(seguir)
 		seguir(Hud.area)
+		-- some junto com o botão TREINAR (menu aberto, batalha...) e volta com ele
+		if Hud.aoMostrar then Hud.aoMostrar.Event:Connect(function(v) gui.Enabled = v end) end
 	end
 end
 

@@ -19,3 +19,5 @@ e aperta todos os botões da tela. Mostra todo `warn` e erro de script.
 Acrescente `tools/checar/teste_blocos.lua` (pintar/quebrar/juntar peças) ou `tools/checar/teste_lanc.lua` (lançador do Céu) antes do `fim.lua`.
 As imitações do Roblox são simples: um erro pode ser falta da imitação, confira no código.
 O aviso "[TelaInicio] transição demorou" é esperado aqui (o relógio de teste não é o de verdade).
+
+Comandos de admin, itens de admin e o botão TREINAR sumindo com menus: acrescente `tools/checar/teste_admin.lua` antes do `fim.lua`.
