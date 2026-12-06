@@ -29,3 +29,10 @@ node tools/preview/render.js /tmp/blocos.json docs/previa-blocos 3
 python3 tools/preview/cena.py tools/preview/cenas_novidades.lua /tmp/nov.json   # ilhas, barcos, 19 mobs novos, antes×depois, NPCs, porto e mascote
 node tools/preview/render.js /tmp/nov.json /tmp/prev 2
 ```
+
+## Monstros companheiros e poderes
+
+```bash
+python3 tools/preview/cena.py tools/preview/cenas_poderes.lua /tmp/poderes.json   # monstros do lado do jogador + os 9 poderes
+node tools/preview/render.js /tmp/poderes.json docs/previa-poderes 2
+```

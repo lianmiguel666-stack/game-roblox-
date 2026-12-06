@@ -456,13 +456,31 @@ function Blocos.iniciar()
 		if not hrp or not char:FindFirstChild("Picareta") then return end
 		if (hrp.Position - pos).Magnitude > ALCANCE then return end
 		local agora = os.clock()
-		if ultimo[player] and agora - ultimo[player] < (CFG.INTERVALO or 0.22) then return end
+		-- poder Quebra-Tudo (monstro de Terra): bate mais rápido e quebra os vizinhos juntos
+		local ateQT = player:GetAttribute("Poder_QuebraTudo")
+		local quebraTudo = type(ateQT) == "number" and ateQT > workspace:GetServerTimeNow()
+		local intervalo = (CFG.INTERVALO or 0.22) * (quebraTudo and 0.55 or 1)
+		if ultimo[player] and agora - ultimo[player] < intervalo then return end
 		ultimo[player] = agora
 		-- o bloco atingido é o que fica "para dentro" da face clicada
 		local dentro = pos - (normal.Magnitude > 0.1 and normal.Unit or Vector3.yAxis) * 0.5
-		local onde, mat = Blocos.quebrarEm(dentro)
-		if onde then
-			Net.get("BlocoQuebrado"):FireAllClients(onde, mat and (CORES[mat.Name] or Color3.new(0.6, 0.6, 0.6)) or nil)
+		local alvos = { dentro }
+		if quebraTudo then
+			local forca = player:GetAttribute("PoderForca_QuebraTudo") or 1
+			-- estágio 1: cruz (5 blocos) · estágio 2 e 3: quadrado 3x3 (9 blocos)
+			for dx = -1, 1 do
+				for dz = -1, 1 do
+					if (dx ~= 0 or dz ~= 0) and (forca > 1.2 or dx == 0 or dz == 0) then
+						table.insert(alvos, dentro + Vector3.new(dx * B, 0, dz * B))
+					end
+				end
+			end
+		end
+		for _, alvo in ipairs(alvos) do
+			local onde, mat = Blocos.quebrarEm(alvo)
+			if onde then
+				Net.get("BlocoQuebrado"):FireAllClients(onde, mat and (CORES[mat.Name] or Color3.new(0.6, 0.6, 0.6)) or nil)
+			end
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(pl) ultimo[pl] = nil end)

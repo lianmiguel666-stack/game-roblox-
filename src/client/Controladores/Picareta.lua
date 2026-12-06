@@ -121,6 +121,7 @@ local function ligar(tool)
 		end
 		Net.get("QuebrarBloco"):FireServer(p, pos, normal)
 		pedacinhos(centroBloco, p.Color)
+		Pic.ultimoLocal = centroBloco
 	end)
 end
 
@@ -145,7 +146,7 @@ if player.Character then olharMochila(player.Character) end
 Net.get("BlocoQuebrado").OnClientEvent:Connect(function(pos, cor)
 	local char = player.Character
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
-	if hrp and (hrp.Position - pos).Magnitude < 25 then return end -- o meu já mostrou na hora
+	if Pic.ultimoLocal and (Pic.ultimoLocal - pos).Magnitude < 3 then return end -- o meu já mostrou na hora
 	if hrp and (hrp.Position - pos).Magnitude < 200 then pedacinhos(pos, cor) end
 end)
 
