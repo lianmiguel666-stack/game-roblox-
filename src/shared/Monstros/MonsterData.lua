@@ -840,4 +840,10 @@ do
 	for _, m in ipairs(Novos.LISTA) do table.insert(Data.LISTA, m) end
 end
 
+-- Leva extra: monstros novos em todas as ilhas (MonstrosExtras)
+do
+	local Extras = require(script.Parent.MonstrosExtras)
+	for _, m in ipairs(Extras.LISTA) do table.insert(Data.LISTA, m) end
+end
+
 return Data

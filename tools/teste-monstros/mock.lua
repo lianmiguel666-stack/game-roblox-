@@ -22,6 +22,7 @@ V.__mul=function(a,b)
 V.__div=function(a,b) if type(b)=="number" then return vec(a[1]/b,a[2]/b,a[3]/b) end return vec(a[1]/b[1],a[2]/b[2],a[3]/b[3]) end
 V.__tostring=function(v) return string.format("(%.2f,%.2f,%.2f)",v[1],v[2],v[3]) end
 Vector3 = {new=vec}
+Vector3.xAxis = vec(1,0,0) Vector3.yAxis = vec(0,1,0) Vector3.zAxis = vec(0,0,1) Vector3.zero = vec(0,0,0) Vector3.one = vec(1,1,1)
 Vector2 = {new=function(x,y) return {x,y} end}
 
 -- CFrame
@@ -35,6 +36,8 @@ CF.__index = function(c,k)
       local np={-(t[1]*p[1]+t[2]*p[2]+t[3]*p[3]), -(t[4]*p[1]+t[5]*p[2]+t[6]*p[3]), -(t[7]*p[1]+t[8]*p[2]+t[9]*p[3])}
       return setmetatable({p=np,r=t},CF) end
   elseif k=="X" then return c.p[1] elseif k=="Y" then return c.p[2] elseif k=="Z" then return c.p[3]
+  elseif k=="PointToObjectSpace" then return function(self, v) return self:Inverse() * v end
+  elseif k=="PointToWorldSpace" then return function(self, v) return self * v end
   end
 end
 local function cf(p,r) return setmetatable({p=p,r=r},CF) end

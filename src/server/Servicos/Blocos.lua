@@ -15,6 +15,8 @@ local RS = game:GetService("ReplicatedStorage")
 local Shared = RS:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Net = require(Shared.Net)
+local Ilhas = require(Shared.Ilhas)
+local Identidade = require(Shared.IdentidadeIlhas)
 
 local Blocos = {}
 
@@ -72,8 +74,15 @@ local function hash(a, b)
 	return h - math.floor(h)
 end
 
-local function corDe(mat, cor, ix, iz)
-	local base = cor or CORES[mat.Name] or Color3.fromRGB(160, 160, 160)
+-- cor do material na ilha onde o bloco está (cada ilha tem a sua paleta)
+local function corDaIlha(nome, ix, iz, y)
+	if not y then return nil end
+	local ilha = Ilhas.naPosicao(Vector3.new(ix * B, y, iz * B))
+	return ilha and Identidade.cor(ilha.id, nome) or nil
+end
+
+local function corDe(mat, cor, ix, iz, y)
+	local base = cor or corDaIlha(mat.Name, ix, iz, y) or CORES[mat.Name] or Color3.fromRGB(160, 160, 160)
 	-- cada pedaço 4x4 tem um tom um pouquinho diferente: dá o visual de "blocos"
 	local v = hash(math.floor(ix / TILE), math.floor(iz / TILE))
 	local f = (v - 0.5) * 0.12
@@ -221,18 +230,18 @@ local function construir(r)
 	local w, d = (r.x1 - r.x0 + 1) * B, (r.z1 - r.z0 + 1) * B
 	local cx, cz = r.x0 * B + w / 2, r.z0 * B + d / 2
 	local h = r.qt - r.qb
-	local corTopo = corDe(r.mat, r.cor, r.x0, r.z0)
+	local corTopo = corDe(r.mat, r.cor, r.x0, r.z0, r.qt)
 	local solo = (not r.cavado) and SOLO[r.mat.Name]
 	r.partes = {}
 	if solo and h > 1.5 then
 		local placa = 1.2
 		local corpo = novaParte(Vector3.new(w, h - placa, d), CFrame.new(cx, r.qb + (h - placa) / 2, cz),
-			corDe(solo, r.mat == M.Salt and Color3.fromRGB(120, 70, 45) or nil, r.x0, r.z0), solo, "Bloco")
+			corDe(solo, r.mat == M.Salt and Color3.fromRGB(120, 70, 45) or nil, r.x0, r.z0, r.qt), solo, "Bloco")
 		local topo = novaParte(Vector3.new(w, placa, d), CFrame.new(cx, r.qt - placa / 2, cz), corTopo, matParte(r.mat), "BlocoTopo")
 		r.partes = { corpo, topo }
 	else
 		local mat = r.cavado and (SOLO[r.mat.Name] or r.mat) or r.mat
-		local cor = r.cavado and corDe(mat, (r.mat == M.Salt) and Color3.fromRGB(120, 70, 45) or nil, r.x0, r.z0) or corTopo
+		local cor = r.cavado and corDe(mat, (r.mat == M.Salt) and Color3.fromRGB(120, 70, 45) or nil, r.x0, r.z0, r.qt) or corTopo
 		r.partes = { novaParte(Vector3.new(w, h, d), CFrame.new(cx, r.qb + h / 2, cz), cor, matParte(mat), "Bloco") }
 	end
 	for _, p in ipairs(r.partes) do rects[p] = r end

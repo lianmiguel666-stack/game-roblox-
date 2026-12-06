@@ -22,3 +22,10 @@ python3 tools/preview/cena.py tools/preview/cenas_mobs.lua /tmp/mobs.json      #
 node tools/preview/render.js /tmp/blocos.json docs/previa-blocos 3
 ```
 `mock_extra.lua` completa as imitações do Roblox (CFrame.lookAt, Enum, serviços, Random com limites).
+
+## Ilhas com cara própria, barcos, mobs novos e NPCs
+
+```bash
+python3 tools/preview/cena.py tools/preview/cenas_novidades.lua /tmp/nov.json   # ilhas, barcos, 19 mobs novos, antes×depois, NPCs, porto e mascote
+node tools/preview/render.js /tmp/nov.json /tmp/prev 2
+```

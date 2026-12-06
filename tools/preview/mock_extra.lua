@@ -164,3 +164,4 @@ Random = { new = function(seed)
 	function o:NextInteger(a, b) return a + math.floor(nxt() * (b - a + 1)) end
 	return o
 end }
+PhysicalProperties = PhysicalProperties or { new = function(...) return { ... } end }

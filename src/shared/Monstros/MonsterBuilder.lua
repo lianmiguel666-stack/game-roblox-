@@ -1824,6 +1824,143 @@ Builder.articular = articular
 -- CONSTRUÇÃO
 ---------------------------------------------------------------------
 -- spec: tabela com forma, cores, corpo?, rosto?, acessorios, estagio2?, estagio3?, escala?
+---------------------------------------------------------------------
+-- BELEZA (leva 4): cada monstro sorteia pelo id um padrão de pelagem
+-- (manchas, listras de tigre, pintinhas ou dorso escuro), um topete na
+-- cabeça e um brilho de "plástico" no topo. Fica cada um mais diferente e bonito.
+---------------------------------------------------------------------
+local CABECA_OCUPADA = { "chapeu", "coroa", "cartola", "capacete", "bone", "touca", "tampa", "crista", "copa", "cupula",
+	"lencol", "cogumelo", "folhas", "talo", "broto", "cereja", "velas", "pirulito", "juba", "orelhas", "antena", "aureola",
+	"chamas", "cobertura", "calda", "fones", "olho_topo", "chifre", "bico_foguete", "flor", "cocos", "grelha", "xicara",
+	"bocal", "janelas", "tela", "letreiro", "pipocas", "raios", "faixa", "bandana", "nuvem", "manteiga", "tostado" }
+local PELAGEM_PROPRIA = { "manchas", "pintas", "pixels", "granulado", "cobertura", "carapaca", "casca", "crateras", "rachaduras" }
+
+local function temAlgum(lista, padroes)
+	for _, a in ipairs(lista) do
+		for _, pd in ipairs(padroes) do
+			if string.find(a, pd, 1, true) then return true end
+		end
+	end
+	return false
+end
+
+local function mancha(ctx, pai, tam, cor, pos, eixo)
+	-- mancha = 2 retângulos sobrepostos (fica com borda "pixelada")
+	local fino = 0.06
+	local function v(a, b) return eixo == 1 and V3(fino, a, b) or (eixo == 2 and V3(a, fino, b) or V3(a, b, fino)) end
+	ctx.add(pai, v(tam, tam * 0.65), cor, pos, nil, nil, "Mancha")
+	ctx.add(pai, v(tam * 0.6, tam * 1.05), cor, pos, nil, nil, "Mancha")
+end
+
+local function beleza(ctx, lista)
+	local forma = ctx.spec.forma
+	if forma == "objeto" then return end
+	local h = hashId((ctx.spec.id or ctx.spec.nomeModelo or "x") .. "*")
+	local rng = Random.new(h)
+	local corpo = ctx.partes.Corpo
+	local d = ctx.dim("Corpo")
+	local base = ctx.cores.corpo
+	local escura = escurecer(base, 0.28)
+	if ctx.cores.detalhe ~= base then escura = escurecer(ctx.cores.detalhe, 0.12) end
+	local deitado = (forma == "quadrupede" or forma == "peixe")
+
+	-- 1) padrão de pelagem
+	local padrao = h % 5 -- 0 nada, 1 manchas, 2 listras, 3 pintinhas, 4 dorso
+	if temAlgum(lista, PELAGEM_PROPRIA) then padrao = 0 end
+	if padrao == 4 and not deitado then padrao = 2 end
+	if corpo and d then
+		if padrao == 1 then
+			for i = 1, 4 do
+				local tam = math.min(d.Y, d.Z) * (0.28 + rng:NextNumber() * 0.15)
+				if i <= 2 then
+					local lado = (i == 1) and -1 or 1
+					mancha(ctx, "Corpo", tam, escura, V3(lado * (d.X / 2 + 0.03), (rng:NextNumber() - 0.3) * d.Y * 0.4, (rng:NextNumber() - 0.5) * d.Z * 0.5), 1)
+				elseif deitado then
+					mancha(ctx, "Corpo", tam, escura, V3((rng:NextNumber() - 0.5) * d.X * 0.4, d.Y / 2 + 0.03, (i == 3 and -1 or 1) * d.Z * 0.22), 2)
+				else
+					mancha(ctx, "Corpo", tam, escura, V3((i == 3 and -1 or 1) * d.X * 0.2, (rng:NextNumber() - 0.4) * d.Y * 0.4, d.Z / 2 + 0.03), 3)
+				end
+			end
+			local c = ctx.dim("Cabeca")
+			if c and c.Y > 1.5 then
+				mancha(ctx, "Cabeca", math.min(c.X, c.Z) * 0.3, escura, V3(c.X * 0.22, c.Y / 2 + 0.03, c.Z * 0.1), 2)
+			end
+		elseif padrao == 2 then
+			local n = 3
+			for i = 1, n do
+				local f = (i - (n + 1) / 2) / n
+				if deitado then
+					local z = f * d.Z * 0.8
+					ctx.add("Corpo", V3(d.X * 0.55, 0.06, 0.26), escura, V3(0, d.Y / 2 + 0.03, z), nil, nil, "Listra")
+					for _, lado in ipairs({ -1, 1 }) do
+						ctx.add("Corpo", V3(0.06, d.Y * 0.42, 0.26), escura, V3(lado * (d.X / 2 + 0.03), d.Y * 0.25, z + lado * 0.05), nil, nil, "Listra")
+						ctx.add("Corpo", V3(0.06, d.Y * 0.18, 0.14), escura, V3(lado * (d.X / 2 + 0.03), d.Y * 0.0, z + 0.08), nil, nil, "Listra")
+					end
+				else
+					local y = f * d.Y * 0.75 + d.Y * 0.05
+					ctx.add("Corpo", V3(d.X * 0.5, 0.22, 0.06), escura, V3(0, y, d.Z / 2 + 0.03), nil, nil, "Listra")
+					for _, lado in ipairs({ -1, 1 }) do
+						ctx.add("Corpo", V3(0.06, 0.22, d.Z * 0.42), escura, V3(lado * (d.X / 2 + 0.03), y, d.Z * 0.28), nil, nil, "Listra")
+						ctx.add("Corpo", V3(0.06, 0.14, d.Z * 0.2), escura, V3(lado * (d.X / 2 + 0.03), y - 0.12, d.Z * 0.02), nil, nil, "Listra")
+					end
+				end
+			end
+			local c = ctx.dim("Cabeca")
+			if c and c.Y > 1.5 then
+				for _, x in ipairs({ -0.22, 0, 0.22 }) do
+					ctx.add("Cabeca", V3(0.24, 0.06, c.Z * (x == 0 and 0.42 or 0.3)), escura, V3(x * c.X, c.Y / 2 + 0.03, -c.Z * 0.18), nil, nil, "Listra")
+				end
+			end
+		elseif padrao == 3 then
+			local clara = clarear(base, 0.45)
+			for i = 1, 9 do
+				local tam = 0.22 + rng:NextNumber() * 0.16
+				local onde = i % 3
+				local pos, sz
+				if onde == 0 then
+					pos, sz = V3((rng:NextNumber() - 0.5) * d.X * 0.7, d.Y / 2 + 0.03, (rng:NextNumber() - 0.5) * d.Z * 0.7), V3(tam, 0.06, tam)
+				elseif deitado or onde == 1 then
+					local lado = (i % 2 == 0) and 1 or -1
+					pos, sz = V3(lado * (d.X / 2 + 0.03), (rng:NextNumber() - 0.2) * d.Y * 0.5, (rng:NextNumber() - 0.5) * d.Z * 0.7), V3(0.06, tam, tam)
+				else
+					pos, sz = V3((rng:NextNumber() - 0.5) * d.X * 0.7, (rng:NextNumber() - 0.4) * d.Y * 0.6, d.Z / 2 + 0.03), V3(tam, tam, 0.06)
+				end
+				ctx.add("Corpo", sz, clara, pos, nil, nil, "Pinta")
+			end
+		elseif padrao == 4 then
+			-- dorso escuro com borda em degraus
+			ctx.add("Corpo", V3(d.X * 0.7, 0.08, d.Z * 0.92), escura, V3(0, d.Y / 2 + 0.04, 0), nil, nil, "Dorso")
+			for _, lado in ipairs({ -1, 1 }) do
+				for i = 0, 3 do
+					local z = (i - 1.5) * d.Z * 0.24
+					local alto = d.Y * ((i % 2 == 0) and 0.3 or 0.2)
+					ctx.add("Corpo", V3(0.06, alto, d.Z * 0.22), escura, V3(lado * (d.X / 2 + 0.03), d.Y / 2 - alto / 2, z), nil, nil, "Dorso")
+				end
+			end
+		end
+	end
+
+	-- 2) topete (3 bloquinhos) quando a cabeça está livre
+	local c = ctx.dim("Cabeca")
+	local bit = math.floor(h / 7) % 3 ~= 0
+	if c and c.Y > 1.5 and bit and not temAlgum(lista, CABECA_OCUPADA) and forma ~= "peixe" then
+		local cor = (math.floor(h / 11) % 2 == 0) and escurecer(base, 0.12) or ctx.cores.detalhe
+		local t = c.Y / 2
+		ctx.add("Cabeca", V3(0.55, 0.75, 0.55), cor, V3(0, t + 0.3, -c.Z * 0.12), CFrame.Angles(-0.25, 0, 0), nil, "Topete")
+		ctx.add("Cabeca", V3(0.4, 0.5, 0.4), clarear(cor, 0.12), V3(-0.4, t + 0.18, -c.Z * 0.05), CFrame.Angles(0, 0, 0.45), nil, "Topete")
+		ctx.add("Cabeca", V3(0.4, 0.55, 0.4), escurecer(cor, 0.1), V3(0.38, t + 0.2, -c.Z * 0.02), CFrame.Angles(-0.1, 0, -0.5), nil, "Topete")
+	end
+
+	-- 3) brilho de plástico no canto de cima da cabeça
+	if c and c.Y >= 1 then
+		local b = ctx.add("Cabeca", V3(c.X * 0.42, 0.06, c.Z * 0.18), BRANCO, V3(-c.X * 0.2, c.Y / 2 + 0.035, -c.Z * 0.34), nil, nil, "BrilhoTopo")
+		if b then b.Transparency = 0.55 end
+		local b2 = ctx.add("Cabeca", V3(c.X * 0.12, 0.06, c.Z * 0.18), BRANCO, V3(c.X * 0.08, c.Y / 2 + 0.035, -c.Z * 0.34), nil, nil, "BrilhoTopo")
+		if b2 then b2.Transparency = 0.55 end
+	end
+end
+Builder._beleza = beleza
+
 function Builder.buildSpec(spec, estagio, cframe, opts)
 	opts = opts or {}
 	estagio = math.clamp(estagio or 1, 1, 3)
@@ -1907,6 +2044,10 @@ function Builder.buildSpec(spec, estagio, cframe, opts)
 	for _, a in ipairs(spec.acessorios or {}) do table.insert(lista, a) end
 	if estagio >= 2 then for _, a in ipairs(spec.estagio2 or {}) do table.insert(lista, a) end end
 	if estagio >= 3 then for _, a in ipairs(spec.estagio3 or {}) do table.insert(lista, a) end end
+	if opts.beleza ~= false then
+		local okB, errB = pcall(beleza, ctx, lista)
+		if not okB then warn("[MonsterBuilder] beleza: " .. tostring(errB)) end
+	end
 	for _, nome in ipairs(lista) do
 		local f = E[nome]
 		if f then
@@ -1985,5 +2126,7 @@ end
 
 -- enfeites novos das ilhas Doce e Pirata
 require(script.Parent.MonstrosNovos).registrarEnfeites(Builder)
+-- enfeites da leva extra (coelho, juba, nuvem, borboleta...)
+require(script.Parent.MonstrosExtras).registrarEnfeites(Builder)
 
 return Builder
