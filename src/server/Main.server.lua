@@ -33,6 +33,7 @@ if modulos.Mapa then
 	task.spawn(function()
 		local ok, err = pcall(modulos.Mapa.gerar)
 		if not ok then warn("[Main] erro ao gerar o mapa: " .. tostring(err)) end
+		workspace:SetAttribute("CarregandoProgresso", 1)
 		workspace:SetAttribute("MapaPronto", true)
 		Players.CharacterAutoLoads = true
 		for _, pl in ipairs(Players:GetPlayers()) do

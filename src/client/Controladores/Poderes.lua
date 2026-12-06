@@ -356,10 +356,11 @@ local function aplicar(id, info)
 	elseif id == "Sombra" then
 		passoSombrio(forca)
 	elseif id == "QuebraTudo" then
-		-- já pega a picareta na mão
+		-- já pega o pincel na mão, no modo QUEBRAR
 		local bp = player:FindFirstChildOfClass("Backpack")
-		local tool = bp and bp:FindFirstChild("Picareta")
-		if tool and hum then hum:EquipTool(tool) end
+		local tool = (bp and bp:FindFirstChild("Pincel")) or (player.Character and player.Character:FindFirstChild("Pincel"))
+		if tool then tool:SetAttribute("Modo", "Quebrar") end
+		if tool and hum and tool.Parent ~= player.Character then hum:EquipTool(tool) end
 	elseif id == "Lanterna" then
 		if hrp then anel(hrp.Position, Poderes.LISTA.Lanterna.cor, 20) end
 	end

@@ -62,7 +62,9 @@ do
 		end
 	end
 end
-local subC = T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.06), Position = UDim2.fromScale(0.5, 0.52), AnchorPoint = Vector2.new(0.5, 0.5), Text = "Gerando as ilhas...", TextColor3 = Color3.new(1, 1, 1), TextStrokeColor3 = CONTORNO, TextStrokeTransparency = 0, Parent = fundo })
+-- o fundo segura os cliques (nada atrás dele pode ser apertado sem querer)
+fundo.Active = true
+local subC = T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.06), Position = UDim2.fromScale(0.5, 0.52), AnchorPoint = Vector2.new(0.5, 0.5), Text = "Conectando ao servidor...", TextColor3 = Color3.new(1, 1, 1), TextStrokeColor3 = CONTORNO, TextStrokeTransparency = 0, Parent = fundo })
 -- barra de progresso em blocos
 local barra = T.novo("Frame", { Size = UDim2.fromOffset(360, 30), Position = UDim2.fromScale(0.5, 0.62), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(255, 255, 255), Parent = fundo })
 T.canto(barra, 8)
@@ -70,6 +72,8 @@ T.borda(barra, CONTORNO, 4)
 local enche = T.novo("Frame", { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(90, 210, 90), Parent = barra })
 T.canto(enche, 8)
 T.gradiente(enche, Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 190), 90)
+-- número da porcentagem em cima da barra
+local pctC = T.novo("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "0%", TextColor3 = Color3.new(1, 1, 1), TextStrokeColor3 = CONTORNO, TextStrokeTransparency = 0, TextSize = 20, Font = T.FONTE, ZIndex = 3, Parent = barra })
 -- bloquinhos pulando em cima do chão
 local blocos = {}
 for i = 1, 5 do
@@ -109,19 +113,15 @@ local con = RunService.RenderStepped:Connect(function(dt)
 		if n.x > 1.1 then n.x = -0.25 end
 		n.f.Position = UDim2.new(n.x, 0, n.f.Position.Y.Scale, 0)
 	end
-	enche.Size = UDim2.new(enche.Size.X.Scale + (progresso - enche.Size.X.Scale) * math.min(1, dt * 3), 0, 1, 0)
+	local x = enche.Size.X.Scale + (progresso - enche.Size.X.Scale) * math.min(1, dt * 4)
+	enche.Size = UDim2.new(x, 0, 1, 0)
+	pctC.Text = math.floor(x * 100 + 0.5) .. "%"
 end)
-task.spawn(function()
-	local t = 0
-	while not workspace:GetAttribute("MapaPronto") and t < 60 do
-		t += task.wait(0.5)
-		progresso = math.min(0.85, progresso + 0.04)
-		if math.floor(t) % 4 == 0 then dicaC.Text = "💡 " .. dicas[math.random(1, #dicas)] end
-	end
-	repeat task.wait(0.2) until player.Character or t > 70
-	progresso = 1
-	subC.Text = "Pronto!"
-	task.wait(0.6)
+-- Progresso de verdade: o servidor conta quanto do mapa já fez (CarregandoProgresso / CarregandoEtapa).
+-- Depois falta só o seu personagem nascer. Nunca trava: no máximo TEMPO_MAXIMO segundos.
+local TEMPO_MAXIMO = 75
+local function fecharCarregando()
+	if not guiCarregar.Parent then return end
 	T.tween(fundo, 0.6, { BackgroundTransparency = 1 })
 	for _, d in ipairs(fundo:GetDescendants()) do
 		if d:IsA("TextLabel") then T.tween(d, 0.5, { TextTransparency = 1, TextStrokeTransparency = 1, BackgroundTransparency = 1 }) end
@@ -131,6 +131,45 @@ task.spawn(function()
 	task.wait(0.7)
 	con:Disconnect()
 	guiCarregar:Destroy()
+end
+task.spawn(function()
+	local ok, err = pcall(function()
+		local t0 = os.clock()
+		local ultimaDica = 0
+		local function tempo() return os.clock() - t0 end
+		local function trocarDica()
+			if tempo() - ultimaDica > 4 then
+				ultimaDica = tempo()
+				dicaC.Text = "💡 " .. dicas[math.random(1, #dicas)]
+			end
+		end
+		-- 1) mapa (até 85% da barra)
+		while not workspace:GetAttribute("MapaPronto") and tempo() < TEMPO_MAXIMO do
+			local p = workspace:GetAttribute("CarregandoProgresso")
+			local etapa = workspace:GetAttribute("CarregandoEtapa")
+			if typeof(p) == "number" then progresso = math.max(progresso, p * 0.85) end
+			if typeof(etapa) == "string" then subC.Text = etapa end
+			trocarDica()
+			task.wait(0.15)
+		end
+		-- 2) personagem (até 100%)
+		progresso = math.max(progresso, 0.88)
+		subC.Text = "Chamando seu personagem..."
+		while not player.Character and tempo() < TEMPO_MAXIMO do
+			trocarDica()
+			task.wait(0.15)
+		end
+		progresso = 1
+		if tempo() >= TEMPO_MAXIMO then
+			subC.Text = "Demorou um pouco... entrando assim mesmo!"
+			warn("[Carregando] passou de " .. TEMPO_MAXIMO .. "s; fechando a tela mesmo assim")
+		else
+			subC.Text = "Pronto!"
+		end
+		task.wait(0.6)
+	end)
+	if not ok then warn("[Carregando] erro: " .. tostring(err)) end
+	fecharCarregando()
 end)
 
 ---------------------------------------------------------------------

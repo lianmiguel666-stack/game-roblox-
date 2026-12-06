@@ -133,7 +133,7 @@ Config.BAU_INTERVALO = 90     -- segundos entre baús novos por ilha
 Config.BAU_MAX_POR_ILHA = 3
 Config.BAU_CASTELO_INTERVALO = 240 -- segundos para o Baú Dourado voltar no topo de cada castelo
 
--- Chão de blocos (Servicos/Blocos.lua) e Picareta
+-- Chão de blocos (Servicos/Blocos.lua) e Pincel (pinta e quebra)
 Config.BLOCOS = {
 	TAMANHO = 8,         -- largura de cada bloco do chão (studs)
 	ALTURA = 4,          -- altura de cada degrau (4 dá para subir pulando)
@@ -142,6 +142,21 @@ Config.BLOCOS = {
 	FUNDO_MAX = 3,       -- quantos blocos dá para cavar para baixo do chão original
 	ALCANCE = 22,        -- distância máxima (studs) do jogador até o bloco
 	INTERVALO = 0.22,    -- tempo mínimo entre uma batida e outra
+	INTERVALO_PINTAR = 0.12, -- tempo mínimo entre uma pincelada e outra
+}
+-- cores do Pincel (a última opção do jogo é a borracha, que devolve a cor original)
+Config.CORES_PINCEL = {
+	{ nome = "Vermelho", cor = Color3.fromRGB(240, 70, 70) },
+	{ nome = "Laranja",  cor = Color3.fromRGB(255, 150, 40) },
+	{ nome = "Amarelo",  cor = Color3.fromRGB(255, 215, 50) },
+	{ nome = "Verde",    cor = Color3.fromRGB(80, 205, 80) },
+	{ nome = "Ciano",    cor = Color3.fromRGB(70, 220, 230) },
+	{ nome = "Azul",     cor = Color3.fromRGB(60, 130, 255) },
+	{ nome = "Roxo",     cor = Color3.fromRGB(150, 90, 255) },
+	{ nome = "Rosa",     cor = Color3.fromRGB(255, 110, 190) },
+	{ nome = "Marrom",   cor = Color3.fromRGB(140, 90, 55) },
+	{ nome = "Branco",   cor = Color3.fromRGB(245, 245, 245) },
+	{ nome = "Preto",    cor = Color3.fromRGB(35, 30, 45) },
 }
 Config.DIARIO = { -- recompensa por dia seguido (repete o último)
 	{ moedas = 200,  gemas = 5 },
