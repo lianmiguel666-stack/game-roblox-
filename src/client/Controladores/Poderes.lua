@@ -378,7 +378,24 @@ lay.HorizontalAlignment = Enum.HorizontalAlignment.Center
 lay.Padding = UDim.new(0, 8)
 lay.SortOrder = Enum.SortOrder.LayoutOrder
 lay.Parent = barra
-if mobile then T.escala(barra).Scale = 0.85 end
+local escBarra = T.escala(barra)
+if mobile then escBarra.Scale = 0.85 end
+
+-- se o HUD compacto existir (Hud.aoLayout), a barra acompanha o tamanho e a posição do cartão do líder
+do
+	local okHud, Hud = pcall(require, UI.Hud)
+	if okHud and type(Hud) == "table" and Hud.aoLayout then
+		local function seguir(area)
+			if type(area) ~= "table" or not area.baixo then return end
+			local e = area.escala or 1
+			local vp = area.tela or workspace.CurrentCamera.ViewportSize
+			escBarra.Scale = math.max(0.7, e)
+			barra.Position = UDim2.fromOffset(vp.X / 2, area.baixo - 10 - 104 * e - 10)
+		end
+		Hud.aoLayout.Event:Connect(seguir)
+		seguir(Hud.area)
+	end
+end
 
 local dica = T.novo("Frame", { Size = UDim2.fromOffset(320, 64), Position = UDim2.new(0.5, 0, 0, -8), AnchorPoint = Vector2.new(0.5, 1),
 	BackgroundColor3 = T.cores.fundo, BackgroundTransparency = 0.1, Visible = false, Parent = barra })
