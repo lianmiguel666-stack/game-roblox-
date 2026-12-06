@@ -36,7 +36,7 @@ local EVENTOS = {
 local FUNCOES = {
 	"ComprarUpgrade", "ComprarOvo", "Renascer", "Equipar", "DefinirLider",
 	"Soltar", "ComprarPasse", "ViajarPara", "PegarBarco", "ComprarProduto", "PegarDiario", "PedirDados", "Apelidar",
-	"ComprarAsaDelta",
+	"ComprarAsaDelta", "UsarCodigo", "PegarPresente",
 }
 
 local Net = {}

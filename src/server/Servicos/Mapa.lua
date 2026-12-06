@@ -1312,6 +1312,47 @@ local function extrasPrado()
 	cilindro(pastaChao, 2, 22, CFrame.new(pF + Vector3.new(0, 0.5, 0)), Color3.fromRGB(70, 70, 85), M.Metal).Name = "BaseFoguete"
 	foguete(pai, CFrame.new(pF + Vector3.new(-10, 1.5, 0)), Color3.fromRGB(240, 240, 250), Color3.fromRGB(230, 60, 60))
 	padLancador(pai, pF + Vector3.new(9, 1, 0), "Lua", "🌙 FOGUETE PARA A LUA DE QUEIJO (Nv. 80)", Color3.fromRGB(255, 210, 80))
+	-- placar do ranking (quem mais clicou no mundo todo) virado para o spawn
+	local aR = math.rad(330)
+	local posR = c + Vector3.new(math.cos(aR) * 42, 0, math.sin(aR) * 42)
+	local pR = noChao(posR.X, posR.Z) or posR
+	local olhar = c + Vector3.new(0, 0, 22)
+	local cfR = CFrame.lookAt(pR + Vector3.new(0, 10, 0), Vector3.new(olhar.X, pR.Y + 10, olhar.Z))
+	local mR = modelo(pai, "PlacarRanking")
+	for _, x in ipairs({ -8.5, 8.5 }) do
+		bloco(mR, Vector3.new(1.4, 20, 1.4), cfR * CFrame.new(x, -1, 0.6), CORES.madeiraEscura, M.Wood)
+	end
+	local tela = bloco(mR, Vector3.new(16, 15, 0.6), cfR * CFrame.new(0, 1, 0), Color3.fromRGB(28, 20, 48), M.SmoothPlastic, "Tela")
+	bloco(mR, Vector3.new(17.4, 1, 1.2), cfR * CFrame.new(0, 9, 0), Color3.fromRGB(255, 205, 50), M.Neon)
+	bloco(mR, Vector3.new(17.4, 1, 1.2), cfR * CFrame.new(0, -7, 0), Color3.fromRGB(255, 80, 150), M.Neon)
+	local sg = Instance.new("SurfaceGui")
+	sg.Name = "RankingGui"
+	sg.Face = Enum.NormalId.Front
+	sg.CanvasSize = Vector2.new(640, 600)
+	sg.LightInfluence = 0
+	sg.Parent = tela
+	local tit = Instance.new("TextLabel")
+	tit.BackgroundTransparency = 1
+	tit.Size = UDim2.new(1, -20, 0, 80)
+	tit.Position = UDim2.fromOffset(10, 6)
+	tit.Font = Enum.Font.FredokaOne
+	tit.TextScaled = true
+	tit.TextColor3 = Color3.fromRGB(255, 205, 50)
+	tit.TextStrokeTransparency = 0
+	tit.Text = "🏆 TOP CLICADORES 🏆"
+	tit.Parent = sg
+	local corpo = Instance.new("Frame")
+	corpo.Name = "Corpo"
+	corpo.BackgroundTransparency = 1
+	corpo.Size = UDim2.new(1, -30, 1, -110)
+	corpo.Position = UDim2.fromOffset(15, 96)
+	corpo.Parent = sg
+	local lay = Instance.new("UIListLayout")
+	lay.Padding = UDim.new(0, 6)
+	lay.SortOrder = Enum.SortOrder.LayoutOrder
+	lay.Parent = corpo
+	luz(tela, Color3.fromRGB(255, 205, 50), 18, 1.5)
+	CollectionService:AddTag(tela, "PlacarRanking")
 end
 
 ---------------------------------------------------------------------
