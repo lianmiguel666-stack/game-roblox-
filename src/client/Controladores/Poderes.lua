@@ -386,7 +386,7 @@ do
 	local okHud, Hud = pcall(require, UI.Hud)
 	if okHud and type(Hud) == "table" and Hud.aoLayout then
 		local function seguir(area)
-			if type(area) ~= "table" or not area.baixo then return end
+			if type(area) ~= "table" or not area.baixo or area.baixo <= 0 then return end
 			local e = area.escala or 1
 			local vp = area.tela or workspace.CurrentCamera.ViewportSize
 			escBarra.Scale = math.max(0.7, e)
