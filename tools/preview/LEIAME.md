@@ -29,3 +29,16 @@ node tools/preview/render.js /tmp/blocos.json docs/previa-blocos 3
 python3 tools/preview/cena.py tools/preview/cenas_novidades.lua /tmp/nov.json   # ilhas, barcos, 19 mobs novos, antes×depois, NPCs, porto e mascote
 node tools/preview/render.js /tmp/nov.json /tmp/prev 2
 ```
+
+## Animações dos monstros (vídeo) e modelos caprichados (ovo, baú, casas)
+
+```bash
+# vídeo: roda o MonsterAnimator de verdade, quadro a quadro (ANIM_CENA = "andando" ou "parado")
+printf 'ANIM_SEG = 6\nANIM_CENA = "andando"\n' > /tmp/pre.lua
+CENA_PRE=/tmp/pre.lua python3 tools/preview/cena.py tools/preview/cenas_anim.lua /tmp/anim.json
+node tools/preview/anim.js /tmp/anim.json /tmp/quadros
+ffmpeg -framerate 24 -i /tmp/quadros/q%04d.png -pix_fmt yuv420p animacoes.mp4
+# fotos dos modelos novos e da vila do Prado
+python3 tools/preview/cena.py tools/preview/cenas_modelos.lua /tmp/mod.json && node tools/preview/render.js /tmp/mod.json /tmp/pm 3 640 520
+python3 tools/preview/cena.py tools/preview/cenas_prado_casas.lua /tmp/prado.json && node tools/preview/render.js /tmp/prado.json /tmp/pp 3
+```

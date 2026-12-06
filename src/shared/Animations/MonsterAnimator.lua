@@ -37,6 +37,7 @@ local Config = require(script.Parent.Config)
 local Util = require(script.Parent.Util)
 local Effects = require(script.Parent.Effects)
 local WaterDetector = require(script.Parent.WaterDetector)
+local Styles = require(script.Parent.MonsterStyles)
 
 local MonsterAnimator = {}
 MonsterAnimator.__index = MonsterAnimator
@@ -146,8 +147,10 @@ function MonsterAnimator.new(model)
 	end
 	self.nextBlink = rng:NextNumber(1, 4)
 	self.sec = {} -- estado das juntas secundárias (joelho, cotovelo, cauda)
-	self.fidgetTimer = rng:NextNumber(3, 8)
+	self.fidgetTimer = rng:NextNumber(2, 6)
 	self.quadrupede = model:GetAttribute("Forma") == "quadrupede"
+	self.turn = 0 -- velocidade de giro (para inclinar nas curvas)
+	self.inWater = false
 
 	if self.joints.Body then
 		self.bodyMode = "motor"
@@ -169,6 +172,7 @@ function MonsterAnimator.new(model)
 	self.emberAcc = 0
 	self.waterTimer = rng:NextNumber(0, 0.3)
 	self.conns = {}
+	self.estilo = Styles.escolher(model) -- jeito próprio de andar/parar/manias
 
 	local ok, cf, size = pcall(function()
 		return model:GetBoundingBox()
@@ -182,8 +186,10 @@ function MonsterAnimator.new(model)
 	table.insert(
 		self.conns,
 		model.AttributeChanged:Connect(function(attr)
-			if attr == "Locomocao" then
+			if attr == "Locomocao" or attr == "Forma" or attr == "Elemento" then
 				self.locomotion = model:GetAttribute("Locomocao") or "anda"
+				self.quadrupede = model:GetAttribute("Forma") == "quadrupede"
+				self.estilo = Styles.escolher(model)
 			elseif attr == "Fase" then
 				local f = model:GetAttribute("Fase")
 				if typeof(f) == "number" and f ~= self.phase then
@@ -374,138 +380,15 @@ end
 --------------------------------------------------------------------------
 -- Loop contínuo (idle / andar / correr / luta) por tipo de locomoção
 --------------------------------------------------------------------------
+-- Cada monstro tem um estilo próprio (ver MonsterStyles.lua): bípede marcha ou ginga,
+-- quadrúpede trota, blob bamboleia, objeto anda de pinguim, voador bate asas/plana/zumbe,
+-- peixe nada em "S", e os que "pulam" só pulam quando andam.
 function MonsterAnimator:_loopPose(state, dt)
-	local t, s = self.t, self.scale
-	local loco = self.locomotion
-	local seed = self.seed
-	local pose = {}
-	local body = ID
-	local breath = math.sin(t * 2.2)
-
+	local e = self.estilo
 	if state == "Walk" or state == "Run" then
-		local run = state == "Run"
-		local cadence = math.clamp(self.speed / (3.2 * math.max(s, 0.3)), 0.8, 4) * (run and 1.15 or 1)
-		self.walkPhase += dt * cadence * math.pi
-		local ph = self.walkPhase
-		local sw = math.sin(ph)
-
-		if loco == "voa" then
-			local flap = math.sin(t * 20)
-			body = CFrame.new(0, (1.5 + math.sin(t * 3) * 0.3) * s, 0)
-				* ang(run and -0.4 or -0.25, 0, math.sin(ph * 0.5) * 0.08)
-			pose.WingL = ang(0, 0, -0.1 - flap * 0.8)
-			pose.WingR = ang(0, 0, 0.1 + flap * 0.8)
-			pose.LegL = ang(-0.5, 0, -0.05)
-			pose.LegR = ang(-0.45, 0, 0.05)
-			pose.ArmL = ang(-0.3, 0, -0.25 + flap * 0.1)
-			pose.ArmR = ang(-0.3, 0, 0.25 - flap * 0.1)
-			pose.Head = ang(0.25, 0, 0)
-			pose.Tail = ang(0.2 + math.sin(t * 6) * 0.15, math.sin(t * 4) * 0.2, 0)
-		elseif loco == "pula" then
-			local hop = math.abs(math.sin(ph))
-			body = CFrame.new(0, hop * (run and 2.6 or 1.8) * s, 0) * ang(-0.12 - 0.12 * hop, 0, math.cos(ph) * 0.06)
-			pose.LegL = ang(-0.5 * hop, 0, -0.1)
-			pose.LegR = ang(-0.5 * hop, 0, 0.1)
-			pose.ArmL = ang(0.4 * hop, 0, -0.6 * hop - 0.1)
-			pose.ArmR = ang(0.4 * hop, 0, 0.6 * hop + 0.1)
-			pose.Head = ang(0.1 - 0.1 * hop, 0, 0)
-			pose.Tail = ang(0.4 * hop, 0, 0)
-			local hopIdx = math.floor(ph / math.pi)
-			if hopIdx ~= self.lastStep then
-				self.lastStep = hopIdx
-				self:_footDust(run and 1.2 or 0.8)
-			end
-		elseif loco == "nada" then
-			body = CFrame.new(0, math.sin(t * 2) * 0.25 * s, 0) * ang(-0.1, math.sin(ph) * 0.22, math.sin(ph) * 0.06)
-			pose.Tail = ang(0, math.sin(ph + 1.4) * 0.9, 0)
-			pose.ArmL = ang(0, 0, -0.4 - sw * 0.5)
-			pose.ArmR = ang(0, 0, 0.4 + sw * 0.5)
-			pose.LegL = ang(sw * 0.4, 0, 0)
-			pose.LegR = ang(-sw * 0.4, 0, 0)
-			pose.Head = ang(0, -math.sin(ph) * 0.15, 0)
-		else -- "anda"
-			local amp = run and 0.95 or 0.6
-			body = CFrame.new(0, math.abs(math.cos(ph)) * (run and 0.45 or 0.22) * s, 0)
-				* ang(run and -0.2 or -0.06, sw * 0.07, math.cos(ph) * 0.05)
-			pose.LegL = ang(sw * amp, 0, 0)
-			pose.LegR = ang(-sw * amp, 0, 0)
-			pose.ArmL = ang(-sw * amp * 0.85, 0, -0.12)
-			pose.ArmR = ang(sw * amp * 0.85, 0, 0.12)
-			pose.Head = ang(run and 0.15 or 0.05, -sw * 0.06, 0)
-			pose.Tail = ang(0.1, math.sin(ph) * 0.4, 0)
-			pose.WingL = ang(0, 0, -0.15 - math.abs(sw) * 0.15)
-			pose.WingR = ang(0, 0, 0.15 + math.abs(sw) * 0.15)
-			local stepIdx = math.floor(ph / math.pi)
-			if stepIdx ~= self.lastStep then
-				self.lastStep = stepIdx
-				if run then
-					self:_footDust(0.8)
-				end
-			end
-		end
-	else
-		local k = (state == "Battle") and 1 or 0
-		if loco == "voa" then
-			local flap = math.sin(t * (k == 1 and 18 or 13))
-			body = CFrame.new(0, (1.3 + math.sin(t * 2.4) * 0.45) * s, 0)
-				* ang(math.sin(t * 1.2) * 0.05 - 0.1 * k, 0, math.sin(t * 1.7) * 0.06)
-			pose.WingL = ang(0, 0, -0.2 - flap * 0.75)
-			pose.WingR = ang(0, 0, 0.2 + flap * 0.75)
-			pose.LegL = ang(0.2 + math.sin(t * 2.4 + 1) * 0.15, 0, -0.05)
-			pose.LegR = ang(0.2 + math.sin(t * 2.4 + 1.4) * 0.15, 0, 0.05)
-			pose.ArmL = ang(0.2 + 0.6 * k, 0, -0.25 + math.sin(t * 2.4) * 0.1)
-			pose.ArmR = ang(0.2 + 0.6 * k, 0, 0.25 - math.sin(t * 2.4) * 0.1)
-		elseif loco == "pula" then
-			local period = k == 1 and 0.7 or 1.6
-			local ph = ((t + seed) % period) / period
-			local hop = ph < 0.4 and math.sin(ph / 0.4 * math.pi) or 0
-			local crouch = ph > 0.8 and math.sin((ph - 0.8) / 0.2 * math.pi) or 0
-			body = CFrame.new(0, (hop * (k == 1 and 1.4 or 0.9) - crouch * 0.15) * s, 0)
-				* ang(-0.08 * hop + 0.06 * crouch, 0, math.sin(t * 1.3) * 0.04)
-			pose.ArmL = ang(0.3 * hop + 0.5 * k, 0, -0.2 - 0.4 * hop)
-			pose.ArmR = ang(0.3 * hop + 0.5 * k, 0, 0.2 + 0.4 * hop)
-			pose.LegL = ang(-0.3 * hop, 0, 0)
-			pose.LegR = ang(-0.3 * hop, 0, 0)
-			if hop > 0 then
-				self._hopUp = true
-			elseif self._hopUp then
-				self._hopUp = false
-				self:_footDust(0.5)
-			end
-		elseif loco == "nada" then
-			body = CFrame.new(0, math.sin(t * 1.6) * 0.35 * s, 0)
-				* ang(math.sin(t * 1.6 + 0.6) * 0.06, math.sin(t * 0.9) * 0.12, math.sin(t * 1.1) * 0.04)
-			pose.Tail = ang(0, math.sin(t * 3) * 0.5, 0)
-			pose.ArmL = ang(0.3 * k, 0, -0.3 - math.sin(t * 3) * 0.3)
-			pose.ArmR = ang(0.3 * k, 0, 0.3 + math.sin(t * 3) * 0.3)
-			pose.LegL = ang(math.sin(t * 2) * 0.2, 0, 0)
-			pose.LegR = ang(-math.sin(t * 2) * 0.2, 0, 0)
-		else -- "anda"
-			if k == 1 then
-				local b = math.abs(math.sin(t * 5.5))
-				body = CFrame.new(0, b * 0.3 * s, 0) * ang(-0.1, 0, math.sin(t * 2.75) * 0.04)
-				pose.ArmL = ang(1.0 + b * 0.15, 0.2, -0.25)
-				pose.ArmR = ang(1.0 + (1 - b) * 0.15, -0.2, 0.25)
-				pose.LegL = ang(0.25, 0, -0.12)
-				pose.LegR = ang(-0.25, 0, 0.12)
-			else
-				body = CFrame.new(0, (breath * 0.5 + 0.5) * 0.08 * s, 0) * ang(0, 0, math.sin(t * 1.1) * 0.025)
-				pose.ArmL = ang(0.05 + breath * 0.06, 0, -0.08 - breath * 0.06)
-				pose.ArmR = ang(0.05 + breath * 0.06, 0, 0.08 + breath * 0.06)
-			end
-			pose.WingL = ang(0, 0, -0.1 - math.sin(t * 2) * 0.12)
-			pose.WingR = ang(0, 0, 0.1 + math.sin(t * 2) * 0.12)
-		end
-		-- cabeça olhando em volta
-		pose.Head = pose.Head
-			or ang(
-				math.noise(t * 0.35, seed) * 0.25 + breath * 0.03 - 0.05 * k,
-				math.noise(seed, t * 0.3) * 0.7 * (1 - k * 0.6),
-				math.noise(t * 0.2, seed + 5) * 0.08
-			)
-		pose.Tail = pose.Tail or ang(0.05, math.sin(t * 2.5) * 0.35, 0)
+		return Styles.andar(self, e, state == "Run", dt)
 	end
-	return pose, body
+	return Styles.parado(self, e, (state == "Battle") and 1 or 0, dt)
 end
 
 --------------------------------------------------------------------------
@@ -1510,6 +1393,17 @@ function MonsterAnimator:_update(dt)
 		hs = 0 -- teleporte
 	end
 	self.speed += (hs - self.speed) * (1 - math.exp(-8 * dt))
+	-- giro (rad/s) para inclinar o corpo nas curvas
+	local look = self:_baseCF().LookVector
+	local yaw = math.atan2(-look.X, -look.Z)
+	if self.lastYaw then
+		local dy = Util.wrapAngle(yaw - self.lastYaw) / math.max(dt, 1e-3)
+		if math.abs(dy) > 20 then
+			dy = 0
+		end
+		self.turn += (dy - self.turn) * (1 - math.exp(-6 * dt))
+	end
+	self.lastYaw = yaw
 
 	local M = Config.Monster
 	local state = self.forcedState or self.model:GetAttribute("AnimState")
@@ -1588,6 +1482,7 @@ function MonsterAnimator:_update(dt)
 		if self.waterTimer <= 0 then
 			self.waterTimer = (state == "Idle" or state == "Battle") and 0.9 or 0.3
 			local w = WaterDetector.query(self:_feetWorld() + Vector3.new(0, 0.2, 0), { self.model })
+			self.inWater = w ~= nil
 			if w then
 				local p = self:_bodyWorld()
 				Effects.ripple(Vector3.new(p.X, w.surfaceY, p.Z), math.sqrt(self.scale) * 1.2, nil)
@@ -1675,73 +1570,9 @@ function MonsterAnimator:_secundarias(pose, dt)
 end
 
 --------------------------------------------------------------------------
--- Manias: parado, de vez em quando o monstro faz uma gracinha
--- (olha em volta, pulinho, se espreguiça, dancinha, abana o rabo)
+-- Manias: parado, de vez em quando o monstro faz uma gracinha que combina com ele
+-- (a lista vem do MonsterStyles: forma + elemento)
 --------------------------------------------------------------------------
-local MANIAS = {}
-function MANIAS.olhar(self)
-	return 1.8, function(a)
-		local e = math.sin(a * math.pi)
-		return {
-			Head = ang(-0.1 * e, math.sin(a * math.pi * 2) * 0.8, math.sin(a * math.pi * 2) * 0.1),
-		}, ang(0, math.sin(a * math.pi * 2) * 0.15, 0)
-	end
-end
-function MANIAS.pulinho(self)
-	local s = self.scale
-	return 0.75, function(a)
-		local sobe = math.sin(math.clamp((a - 0.2) / 0.6, 0, 1) * math.pi)
-		local agacha = (a < 0.2 and math.sin(a / 0.2 * math.pi) or 0) + (a > 0.8 and math.sin((a - 0.8) / 0.2 * math.pi) or 0)
-		return {
-			LegL = ang(0.3 * agacha - 0.2 * sobe, 0, 0),
-			LegR = ang(0.3 * agacha - 0.2 * sobe, 0, 0),
-			KneeL = ang(-0.9 * agacha - 0.3 * sobe, 0, 0),
-			KneeR = ang(-0.9 * agacha - 0.3 * sobe, 0, 0),
-			ArmL = ang(0.4 * sobe, 0, -0.9 * sobe),
-			ArmR = ang(0.4 * sobe, 0, 0.9 * sobe),
-			Head = ang(-0.25 * sobe, 0, 0),
-		}, CFrame.new(0, (sobe * 1.6 - agacha * 0.35) * s, 0) * ang(-0.1 * agacha, 0, 0)
-	end
-end
-function MANIAS.espreguicar(self)
-	return 2.0, function(a)
-		local e = math.sin(math.clamp(a / 0.85, 0, 1) * math.pi)
-		return {
-			ArmL = ang(2.7 * e, 0, -0.25 * e),
-			ArmR = ang(2.7 * e, 0, 0.25 * e),
-			ElbowL = ang(0.1, 0, 0),
-			ElbowR = ang(0.1, 0, 0),
-			Head = ang(0.35 * e, 0, math.sin(a * 9) * 0.05 * e),
-		}, ang(0.12 * e, 0, 0)
-	end
-end
-function MANIAS.danca(self)
-	local s = self.scale
-	return 2.2, function(a, tt)
-		local e = math.sin(a * math.pi)
-		local b = math.sin(tt * 9)
-		return {
-			ArmL = ang(1.2 + b * 0.5, 0, -0.5) ,
-			ArmR = ang(1.2 - b * 0.5, 0, 0.5),
-			ElbowL = ang(1.0, 0, 0),
-			ElbowR = ang(1.0, 0, 0),
-			LegL = ang(math.max(0, b) * 0.5, 0, -0.1),
-			LegR = ang(math.max(0, -b) * 0.5, 0, 0.1),
-			Head = ang(0, 0, b * 0.2),
-			Tail = ang(0.2, b * 0.8, 0),
-		}, CFrame.new(0, math.abs(b) * 0.3 * s * e, 0) * ang(0, b * 0.25 * e, b * 0.12 * e)
-	end
-end
-function MANIAS.rabo(self)
-	return 1.4, function(a, tt)
-		local e = math.sin(a * math.pi)
-		return {
-			Tail = ang(0.3 * e, math.sin(tt * 16) * 0.9 * e, 0),
-			Head = ang(0, 0, math.sin(tt * 8) * 0.15 * e),
-		}, ang(0, 0, math.sin(tt * 8) * 0.05 * e)
-	end
-end
-
 function MonsterAnimator:_fidget(state, dt)
 	if state ~= "Idle" or self.action or self.held or self.inBattle or self.hidden then
 		return
@@ -1750,21 +1581,24 @@ function MonsterAnimator:_fidget(state, dt)
 	if self.fidgetTimer > 0 then
 		return
 	end
-	self.fidgetTimer = rng:NextNumber(4, 10)
-	local lista
-	if self.locomotion == "voa" or self.locomotion == "nada" then
-		lista = { "olhar" }
-	elseif self.locomotion == "pula" then
-		lista = { "olhar", "pulinho", "pulinho" }
-	else
-		lista = { "olhar", "pulinho", "espreguicar", "danca" }
-	end
-	if self.joints.Tail then
-		table.insert(lista, "rabo")
-	end
+	self.fidgetTimer = rng:NextNumber(3.5, 8)
+	local lista = Styles.manias(self, self.estilo)
 	local nome = lista[rng:NextInteger(1, #lista)]
-	local dur, fn = MANIAS[nome](self)
-	self:_play("mania_" .. nome, dur, fn, { weight = 0.5 })
+	if nome == self.lastMania and #lista > 1 then
+		nome = lista[rng:NextInteger(1, #lista)]
+	end
+	self.lastMania = nome
+	self:PlayMania(nome)
+end
+
+-- Toca uma mania pelo nome (também dá para chamar de fora: anim:PlayMania("acenar"))
+function MonsterAnimator:PlayMania(nome)
+	local f = Styles.MANIAS[nome]
+	if not f then
+		return
+	end
+	local dur, fn, eventos = f(self)
+	self:_play("mania_" .. nome, dur, fn, { weight = 0.5, events = eventos })
 end
 
 function MonsterAnimator:_blink(dt)

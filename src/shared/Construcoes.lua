@@ -420,20 +420,12 @@ function C.taverna(pai, cf)
 	return m
 end
 
--- Baú de tesouro aberto com moedas
+-- Baú de tesouro aberto com moedas (modelo caprichado: Shared.Caprichados)
 function C.bau(pai, cf, rng)
-	local m = modelo(pai, "Bau")
-	bloco(m, V3(6, 3.4, 4), cf * CFrame.new(0, 1.7, 0), MAD, M.Wood, "Caixa")
-	for _, x in ipairs({ -2.2, 2.2 }) do
-		bloco(m, V3(0.5, 3.5, 4.1), cf * CFrame.new(x, 1.75, 0), OURO, M.Metal, "Faixa")
-	end
-	bloco(m, V3(6, 1.6, 4), cf * CFrame.new(0, 4.4, 2.6) * CFrame.Angles(1.1, 0, 0), MAD_ESC, M.Wood, "Tampa")
-	bloco(m, V3(5.4, 1, 3.4), cf * CFrame.new(0, 3.4, 0), OURO, M.Neon, "Ouro")
+	local m = require(script.Parent.Caprichados).bau(pai, cf, { aberto = true, escala = 1.4, nome = "Bau" })
 	for _ = 1, 10 do
 		bloco(m, V3(1, 0.25, 1), cf * CFrame.new((rng:NextNumber() - 0.5) * 9, 0.15, -2.5 - rng:NextNumber() * 3) * CFrame.Angles(0, rng:NextNumber() * 3, 0), OURO, M.Metal, "Moeda")
 	end
-	bloco(m, V3(1, 1.4, 1), cf * CFrame.new(-0.8, 4, -0.5) * CFrame.Angles(0, 0.5, 0.3), rgb(255, 60, 90), M.Neon, "Joia")
-	bloco(m, V3(1, 1.4, 1), cf * CFrame.new(1.2, 4, 0.3) * CFrame.Angles(0, 0.2, -0.3), rgb(60, 200, 255), M.Neon, "Joia")
 	return m
 end
 
@@ -603,36 +595,9 @@ function C.cogumelo(pai, cf, rng, gigante)
 	return m
 end
 
--- Casinha com telhado em degraus, chaminé, porta com degrau, janelas com moldura e floreira
+-- Casinha: chalé, sobrado ou cabana de troncos (modelos caprichados em Shared.Caprichados)
 function C.casa(pai, cf, rng, corParede)
-	local m = modelo(pai, "Casa")
-	local w, d, h = 16, 14, 10
-	corParede = corParede or ({ rgb(255, 230, 200), rgb(200, 230, 255), rgb(255, 210, 230), rgb(220, 255, 210) })[rng:NextInteger(1, 4)]
-	local telhado = ({ rgb(220, 70, 70), rgb(70, 120, 220), rgb(240, 150, 40) })[rng:NextInteger(1, 3)]
-	bloco(m, V3(w + 1, 1, d + 1), cf * CFrame.new(0, 0.5, 0), rgb(150, 150, 160), M.Cobblestone, "Base")
-	bloco(m, V3(w, h, d), cf * CFrame.new(0, h / 2 + 1, 0), corParede, M.SmoothPlastic, "Parede")
-	for _, x in ipairs({ -w / 2, w / 2 }) do
-		for _, z in ipairs({ -d / 2, d / 2 }) do
-			bloco(m, V3(1.2, h, 1.2), cf * CFrame.new(x, h / 2 + 1, z), rgb(140, 95, 55), M.Wood, "Viga")
-		end
-	end
-	for i = 0, 4 do
-		bloco(m, V3(w + 2.4 - i * 0.3, 1.4, d + 2 - i * 3.2), cf * CFrame.new(0, h + 1.7 + i * 1.4, 0), (i % 2 == 0) and telhado or tom(telhado, -0.12), M.SmoothPlastic, "Telhado")
-	end
-	bloco(m, V3(2, 5, 2), cf * CFrame.new(w * 0.28, h + 4.5, d * 0.15), rgb(160, 80, 60), M.Brick, "Chamine")
-	bloco(m, V3(4, 7, 0.4), cf * CFrame.new(0, 4.5, -d / 2 - 0.1), rgb(95, 62, 36), M.Wood, "Porta")
-	bloco(m, V3(0.5, 0.5, 0.3), cf * CFrame.new(1.2, 4.5, -d / 2 - 0.35), OURO, M.Metal, "Macaneta")
-	bloco(m, V3(6, 0.6, 2), cf * CFrame.new(0, 1.3, -d / 2 - 1), rgb(140, 140, 150), M.Slate, "Degrau")
-	for _, x in ipairs({ -5, 5 }) do
-		bloco(m, V3(3.6, 3.6, 0.3), cf * CFrame.new(x, 7, -d / 2 - 0.05), BRANCO, M.SmoothPlastic, "Moldura")
-		local jan = bloco(m, V3(3, 3, 0.4), cf * CFrame.new(x, 7, -d / 2 - 0.1), rgb(255, 235, 150), M.Neon, "Janela")
-		jan.Transparency = 0.2
-		bloco(m, V3(3.8, 1, 1), cf * CFrame.new(x, 4.8, -d / 2 - 0.6), rgb(140, 95, 55), M.Wood, "Floreira")
-		for k = -1, 1 do
-			bloco(m, V3(0.7, 0.7, 0.7), cf * CFrame.new(x + k * 1.1, 5.5, -d / 2 - 0.6), ({ rgb(255, 90, 120), rgb(255, 230, 80), rgb(150, 120, 255) })[k + 2], M.SmoothPlastic, "Flor")
-		end
-	end
-	return m
+	return require(script.Parent.Caprichados).casa(pai, cf, rng, corParede)
 end
 
 -- Poste com lanterna e base
