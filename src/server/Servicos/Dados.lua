@@ -35,6 +35,8 @@ local PADRAO = {
 	tutorial = false,
 	asaDelta = false,
 	passesPresente = {}, -- passes dados de presente pelo admin: [chave] = true
+	codigos = {},        -- códigos já usados: [CODIGO] = true
+	boasVindas = false,  -- já ganhou o presente de boas-vindas
 }
 
 local store

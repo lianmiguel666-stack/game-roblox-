@@ -39,6 +39,7 @@ local function moedaBox(icone, cor, ordem)
 end
 local fMoedas, lMoedas, icMoeda = moedaBox("🪙", T.cores.moeda, 1)
 local fGemas, lGemas, icGema = moedaBox("💎", T.cores.gema, 2)
+Hud.fMoedas, Hud.fGemas = fMoedas, fGemas
 local cMoedas = T.contador(lMoedas, Util.formatar)
 local cGemas = T.contador(lGemas, Util.formatar)
 local ultimoMoedas, ultimoGemas = nil, nil
@@ -62,6 +63,7 @@ layoutMenu.SortOrder = Enum.SortOrder.LayoutOrder
 layoutMenu.Parent = menu
 local bolinhas = {}
 local botoesMenu = {}
+Hud.botoesPorPainel = {}
 
 local function botaoMenu(icone, texto, cor, painel, ordem)
 	local b = T.botao({ Size = UDim2.fromOffset(78, 70), Text = "", LayoutOrder = ordem, Parent = menu }, cor, function()
@@ -76,6 +78,7 @@ local function botaoMenu(icone, texto, cor, painel, ordem)
 	T.borda(dot, T.cores.branco, 2)
 	bolinhas[painel] = dot
 	botoesMenu[#botoesMenu + 1] = b
+	Hud.botoesPorPainel[painel] = b
 	return b
 end
 botaoMenu("🐾", "Monstros", T.cores.rosa, "Inventario", 1)
@@ -117,6 +120,7 @@ T.gradiente(botaoTreinar, Color3.fromRGB(255, 140, 200), Color3.fromRGB(220, 40,
 local maoTreinar = T.novo("TextLabel", { Size = UDim2.fromScale(0.7, 0.4), Position = UDim2.fromScale(0.15, 0.14), Text = "👆", Parent = botaoTreinar })
 T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.25), Position = UDim2.fromScale(0.1, 0.56), Text = "TREINAR", Parent = botaoTreinar })
 local escTreinar = T.escala(botaoTreinar)
+Hud.botaoTreinar, Hud.base = botaoTreinar, base
 local anel = T.novo("Frame", { Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Parent = botaoTreinar })
 T.canto(anel, UDim.new(0.5, 0))
 local anelBorda = T.borda(anel, T.cores.amarelo, 4, 1)
@@ -234,8 +238,10 @@ task.spawn(function()
 end)
 
 -- entrada do HUD quando a tela de início fecha: menu desliza, moedas caem do topo
+Hud.aoEntrar = Instance.new("BindableEvent")
 function Hud.entrada(atraso)
 	atraso = atraso or 0.45
+	task.delay(atraso, function() Hud.aoEntrar:Fire() end)
 	local escs = {}
 	for i, b in ipairs(botoesMenu) do
 		escs[i] = T.escala(b)
@@ -257,9 +263,11 @@ function Hud.entrada(atraso)
 end
 
 -- esconde o HUD durante batalha/captura
+Hud.aoMostrar = Instance.new("BindableEvent")
 function Hud.mostrar(visivel)
 	base.Visible = visivel
 	menu.Visible = visivel
+	Hud.aoMostrar:Fire(visivel)
 end
 
 Net.get("SubiuNivel").OnClientEvent:Connect(function(uid, nivel)

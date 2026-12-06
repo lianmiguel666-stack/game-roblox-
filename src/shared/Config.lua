@@ -216,4 +216,50 @@ function Config.produtoPorId(id: number)
 	return nil
 end
 
+---------------------------------------------------------------------
+-- COMBO DE CLIQUES (clique rápido seguido = mais moedas)
+---------------------------------------------------------------------
+Config.COMBO_JANELA = 0.8        -- segundos sem clicar que zeram o combo
+Config.COMBO_MAX_BONUS = 1.0     -- +100% de moedas no combo máximo
+Config.COMBO_MAX = 100           -- combo em que o bônus chega no máximo
+Config.COMBO_MARCOS = { 10, 25, 50, 100, 200, 500 } -- aparece texto grande na tela
+function Config.multCombo(combo: number): number
+	local frac = math.clamp(combo / Config.COMBO_MAX, 0, 1)
+	-- sobe de 10% em 10% para o jogador sentir cada degrau
+	return 1 + math.floor(frac * Config.COMBO_MAX_BONUS * 10) / 10
+end
+
+---------------------------------------------------------------------
+-- PRESENTES GRÁTIS POR TEMPO JOGADO (voltam a zerar a cada vez que entra)
+---------------------------------------------------------------------
+Config.PRESENTES = {
+	{ minutos = 1,  moedas = 150 },
+	{ minutos = 3,  gemas = 5 },
+	{ minutos = 5,  moedas = 600 },
+	{ minutos = 8,  gemas = 10 },
+	{ minutos = 12, moedas = 2000 },
+	{ minutos = 17, gemas = 20 },
+	{ minutos = 23, boost = "Moedas2x", boostMin = 10 },
+	{ minutos = 30, gemas = 40, moedas = 5000 },
+}
+
+---------------------------------------------------------------------
+-- CÓDIGOS ▶ crie códigos novos aqui e divulgue (descrição do jogo, YouTube, Discord)
+-- maiúsculas/minúsculas não importam. Cada jogador usa cada código uma vez só.
+-- "ate" é opcional: dia em que o código para de funcionar (ano, mês, dia).
+---------------------------------------------------------------------
+Config.CODIGOS = {
+	LANCAMENTO = { moedas = 1000, gemas = 25 },
+	MONSTERCLICK = { gemas = 15 },
+	CLIQUE = { moedas = 500 },
+	-- NATAL = { gemas = 50, ate = { 2026, 12, 31 } },
+}
+
+-- BOAS-VINDAS: presente depois dos primeiros cliques de quem nunca jogou
+Config.BOAS_VINDAS_CLIQUES = 20
+Config.BOAS_VINDAS = { moedas = 300, gemas = 15 }
+
+-- RANKING (placar no Prado + painel): atualiza a cada X segundos
+Config.RANKING_INTERVALO = 90
+
 return Config

@@ -29,6 +29,14 @@ de ilhas para explorar de barco. Todo o código fica aqui no GitHub e vai para o
   recompensa diária, baús e coleção de monstros.
 - **Game Passes** e **produtos** (gemas e boost 2x moedas) prontos, é só colocar os ids. **O dono do jogo ganha todos
   os passes de graça** automaticamente (conta que publicou o jogo, ou o dono do grupo).
+- **Combo de cliques** 🔥: clique rápido sem parar para subir o combo (até +100% de moedas). Moedas voam até o
+  contador, a tela treme no crítico e aparecem textos gigantes no combo 10, 25, 50, 100...
+- **Presentes grátis** 🎁 (botão na direita): 8 presentes que abrem com o tempo jogado (1 a 30 min) e voltam toda vez
+  que o jogador entra. Faz a pessoa ficar mais tempo no jogo.
+- **Códigos** 🎟️: crie códigos em `Config.CODIGOS` (ex.: `LANCAMENTO`) e divulgue na descrição do jogo e no YouTube.
+- **Ranking** 🏆: placar dos maiores clicadores do mundo no Prado (perto do spawn) e no botão Ranking.
+- **Boas-vindas**: quem entra pela 1ª vez vê "CLIQUE AQUI!" e ganha um presente depois de 20 cliques. O Diário abre
+  sozinho quando tem prêmio e, depois de 6 minutos, aparece uma oferta do passe VIP (uma vez por vez que entra).
 - **Comandos de admin** no chat para o dono: dar presentes, banir, expulsar (veja a seção 6).
 
 ## 1. Instalar o Rojo (uma vez só)

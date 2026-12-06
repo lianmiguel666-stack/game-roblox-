@@ -10,13 +10,14 @@ local Equipe = require(script.Parent.Equipe)
 
 local Clique = {}
 local janela = {} -- [player] = {inicio, contagem}
+local combos = {} -- [player] = {n, ultimo}
 
 local function nivelUp(p, chave)
 	return p.upgrades[chave] or 0
 end
 
 -- aplica N cliques de uma vez (usado pelo jogador e pelo auto-clique)
-function Clique.aplicar(player, n, mostrar)
+function Clique.aplicar(player, n, mostrar, combo)
 	local p = Dados.perfil(player)
 	if not p or n <= 0 then return end
 	if player:GetAttribute("EmBatalha") then return end
@@ -32,6 +33,7 @@ function Clique.aplicar(player, n, mostrar)
 		end
 		totalMoedas += v
 	end
+	if combo and combo > 1 then totalMoedas *= Config.multCombo(combo) end
 	local ganho = Economia.dar(player, "Moedas", totalMoedas)
 	local xp = (Config.XP_BASE_CLIQUE + nivelUp(p, "Treino")) * mult2x * n
 	if p.lider then Equipe.darXP(player, p.lider, xp) end
@@ -40,7 +42,15 @@ function Clique.aplicar(player, n, mostrar)
 	end
 	p.stats.cliques += n
 	if mostrar then
-		Net.get("CliqueFx"):FireClient(player, ganho, crit, xp)
+		Net.get("CliqueFx"):FireClient(player, ganho, crit, xp, combo or 0)
+	end
+	-- presente de boas-vindas depois dos primeiros cliques
+	if not p.boasVindas and p.stats.cliques >= Config.BOAS_VINDAS_CLIQUES then
+		p.boasVindas = true
+		local bv = Config.BOAS_VINDAS
+		local m = Economia.dar(player, "Moedas", bv.moedas, true)
+		local g = Economia.dar(player, "Gemas", bv.gemas, true)
+		Net.get("Efeito"):FireClient(player, "BoasVindas", m, g)
 	end
 end
 
@@ -54,10 +64,17 @@ function Clique.iniciar()
 		end
 		j.contagem += 1
 		if j.contagem > Config.CLIQUES_POR_SEGUNDO_MAX then return end
-		Clique.aplicar(player, 1, true)
+		local c = combos[player]
+		if not c or agora - c.ultimo > Config.COMBO_JANELA then
+			c = { n = 0, ultimo = agora }
+			combos[player] = c
+		end
+		c.n += 1
+		c.ultimo = agora
+		Clique.aplicar(player, 1, true, c.n)
 	end)
 
-	Players.PlayerRemoving:Connect(function(pl) janela[pl] = nil end)
+	Players.PlayerRemoving:Connect(function(pl) janela[pl] = nil; combos[pl] = nil end)
 
 	-- auto-clique (upgrade + passe)
 	task.spawn(function()
