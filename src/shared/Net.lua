@@ -35,6 +35,7 @@ local EVENTOS = {
 	"PintarBloco",      -- cliente -> servidor: pintou um bloco do chão (índice da cor, 0 = borracha)
 	"BlocoPintado",     -- servidor -> todos: um bloco foi pintado (respingos de tinta)
 	"BlocoQuebrado",    -- servidor -> todos: um bloco quebrou (efeito de pedacinhos)
+	"SalvarAudio",      -- cliente -> servidor: opções de música/volume do jogador
 }
 
 local FUNCOES = {
