@@ -1,7 +1,7 @@
 -- TelaInicio.lua — tela de início do Monster CLICK, no estilo quadradão colorido do jogo.
 -- Aparece por baixo da tela de carregamento: a câmera passeia pelo Prado, o título entra
 -- letra por letra, os monstros pulam numa ilhota e os botões aparecem um depois do outro.
--- Ao apertar JOGAR, uma cortina de blocos coloridos cobre a tela e revela o jogo.
+-- Ao apertar JOGAR, a tela clareia rapidinho e o jogo aparece (sem travar nunca).
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -178,23 +178,29 @@ ola.Position = UDim2.fromOffset(16, -90)
 local base = T.novo("Frame", { Size = UDim2.fromScale(0.5, 0.2), Position = UDim2.fromScale(0.5, 0.835), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 7, Parent = raiz })
 local limB = Instance.new("UISizeConstraint"); limB.MaxSize = Vector2.new(560, 170); limB.Parent = base
 
-local cortina -- definida mais abaixo
+local transicao -- definida mais abaixo
 local function fechar(depois)
 	if not Tela.aberta then return end
 	Tela.aberta = false
 	T.som("sucesso", 0.6, 1.1)
-	cortina(function()
+	transicao(function()
 		-- com a tela coberta: some com o menu e devolve câmera e controles
 		raiz.Visible = false
 		camera.CameraType = Enum.CameraType.Custom
 		local char = player.Character
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		if hum then camera.CameraSubject = hum end
-		pcall(function() require(player.PlayerScripts:WaitForChild("PlayerModule")):GetControls():Enable() end)
 		pcall(function()
 			local Hud = require(script.Parent.Hud)
 			Hud.gui.Enabled = true
 			Hud.entrada()
+		end)
+		-- controles por último e sem esperar para sempre
+		task.spawn(function()
+			pcall(function()
+				local pm = player.PlayerScripts:WaitForChild("PlayerModule", 5)
+				if pm then require(pm):GetControls():Enable() end
+			end)
 		end)
 	end, function()
 		gui:Destroy()
@@ -275,40 +281,29 @@ task.spawn(function()
 end)
 
 ---------------------------------------------------------------------
--- CORTINA DE BLOCOS (transição para o jogo)
+-- TRANSIÇÃO PARA O JOGO: a tela clareia, troca o menu pelo jogo e volta.
+-- Tudo protegido: mesmo se der erro no meio, a tela some e o jogo continua.
 ---------------------------------------------------------------------
-local guiCortina = T.gui("CortinaBlocos", 120)
-function cortina(meio, fim)
-	local cols, lins = 12, 7
-	local blocos = {}
-	for cx = 0, cols - 1 do
-		for cy = 0, lins - 1 do
-			local b = T.novo("Frame", { Size = UDim2.new(1 / cols, 2, 1 / lins, 2), Position = UDim2.new((cx + 0.5) / cols, 0, (cy + 0.5) / lins, 0), AnchorPoint = Vector2.new(0.5, 0.5),
-				BackgroundColor3 = CORES_LETRAS[((cx + cy) % #CORES_LETRAS) + 1], ZIndex = 1, Parent = guiCortina })
-			local esc = T.escala(b)
-			esc.Scale = 0
-			b.Rotation = 45
-			table.insert(blocos, { f = b, esc = esc, atraso = (cx + cy) * 0.025 })
+function transicao(meio, fim)
+	local guiT = T.gui("TransicaoJogo", 120)
+	local veu = T.novo("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = CEU2, BackgroundTransparency = 1, Active = true, Parent = guiT })
+	-- trava de segurança: em 3 segundos o véu some de qualquer jeito
+	task.delay(3, function()
+		if guiT.Parent then
+			warn("[TelaInicio] transição demorou, fechando à força")
+			guiT:Destroy()
 		end
-	end
-	for _, b in ipairs(blocos) do
-		task.delay(b.atraso, function()
-			T.tween(b.esc, 0.25, { Scale = 1 }, Enum.EasingStyle.Back)
-			T.tween(b.f, 0.25, { Rotation = 0 })
-		end)
-	end
-	task.wait(0.25 + (cols + lins) * 0.025 + 0.1)
-	meio()
-	task.wait(0.15)
-	for _, b in ipairs(blocos) do
-		task.delay(b.atraso, function()
-			T.tween(b.esc, 0.22, { Scale = 0 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
-			T.tween(b.f, 0.22, { Rotation = -45 })
-		end)
-	end
-	task.wait(0.22 + (cols + lins) * 0.025 + 0.05)
-	guiCortina:Destroy()
-	fim()
+	end)
+	T.tween(veu, 0.25, { BackgroundTransparency = 0 })
+	task.wait(0.27)
+	local ok, err = pcall(meio)
+	if not ok then warn("[TelaInicio] erro ao abrir o jogo: " .. tostring(err)) end
+	task.wait(0.1)
+	if veu.Parent then T.tween(veu, 0.35, { BackgroundTransparency = 1 }) end
+	task.wait(0.37)
+	guiT:Destroy()
+	local ok2, err2 = pcall(fim)
+	if not ok2 then warn("[TelaInicio] erro depois de abrir o jogo: " .. tostring(err2)) end
 end
 
 ---------------------------------------------------------------------
@@ -354,7 +349,10 @@ local prado = Ilhas.porId.Prado
 task.spawn(function()
 	repeat task.wait(0.2) until workspace:GetAttribute("MapaPronto") or not Tela.aberta
 	if not Tela.aberta then return end
-	pcall(function() require(player.PlayerScripts:WaitForChild("PlayerModule")):GetControls():Disable() end)
+	pcall(function()
+		local pm = player.PlayerScripts:WaitForChild("PlayerModule", 5)
+		if pm and Tela.aberta then require(pm):GetControls():Disable() end
+	end)
 	local t0 = os.clock()
 	local con
 	con = RunService.RenderStepped:Connect(function()

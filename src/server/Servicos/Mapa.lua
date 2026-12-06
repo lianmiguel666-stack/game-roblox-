@@ -1685,9 +1685,18 @@ function Mapa.gerar()
 		if o:IsA("SpawnLocation") then o:Destroy() end
 	end
 
+	-- progresso de verdade para a tela de carregamento dos jogadores
+	local function etapa(p, texto)
+		workspace:SetAttribute("CarregandoProgresso", math.clamp(p, 0, 1))
+		if texto then workspace:SetAttribute("CarregandoEtapa", texto) end
+	end
+	etapa(0.02, "Acendendo o sol...")
 	iluminacao()
+	etapa(0.04, "Enchendo o mar...")
 	oceano()
-	for _, ilha in ipairs(Ilhas.lista) do
+	local totalIlhas = #Ilhas.lista
+	for i, ilha in ipairs(Ilhas.lista) do
+		etapa(0.05 + 0.55 * (i - 1) / totalIlhas, "Criando a ilha " .. (ilha.nome or ilha.id) .. "...")
 		local ok, err = pcall(function()
 			if ilha.espacial then
 				gerarEspaco(ilha)
@@ -1700,16 +1709,23 @@ function Mapa.gerar()
 		if not ok then warn("[Mapa] erro na ilha " .. ilha.id .. ": " .. tostring(err)) end
 		task.wait()
 	end
+	etapa(0.6, "Arrumando o Prado...")
 	local ok, err = pcall(extrasPrado)
 	if not ok then warn("[Mapa] extras do Prado: " .. tostring(err)) end
 	-- agora sim cria as peças do chão de blocos
-	local okB, nBlocos = pcall(Blocos.materializar, pastaChao)
+	etapa(0.62, "Colocando os blocos do chão...")
+	local okB, nBlocos = pcall(Blocos.materializar, pastaChao, function(f)
+		etapa(0.62 + 0.33 * f)
+	end)
 	if okB then
 		print(("[Mapa] chão de blocos: %d peças"):format(nBlocos))
 	else
 		warn("[Mapa] erro nos blocos: " .. tostring(nBlocos))
 	end
-	animarMapa()
+	etapa(0.96, "Dando vida ao mapa...")
+	local okA, errA = pcall(animarMapa)
+	if not okA then warn("[Mapa] animações do mapa: " .. tostring(errA)) end
+	etapa(1, "Mapa pronto!")
 	Mapa.pronto = true
 	Mapa.aoFicarPronto:Fire()
 	print(("[Mapa] gerado em %.1fs"):format(os.clock() - t0))

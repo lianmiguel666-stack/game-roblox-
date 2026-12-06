@@ -309,7 +309,8 @@ function Blocos._reiniciar()
 	Blocos.referencia = 6
 end
 
-function Blocos.materializar(pastaPai)
+-- aoProgresso(fração 0..1) é opcional: avisa a tela de carregamento
+function Blocos.materializar(pastaPai, aoProgresso)
 	pastaBlocos = Instance.new("Folder")
 	pastaBlocos.Name = "Blocos"
 	pastaBlocos.Parent = pastaPai
@@ -338,12 +339,17 @@ function Blocos.materializar(pastaPai)
 		end)
 	end
 	local feitos = {}
-	local n = 0
+	local n, totalTiles = 0, 0
+	for _ in pairs(tiles) do totalTiles += 1 end
 	for _, t in pairs(tiles) do
 		juntarTile(t[1], t[2], feitos)
 		n += 1
-		if n % 400 == 0 then task.wait() end
+		if n % 400 == 0 then
+			if aoProgresso then pcall(aoProgresso, n / math.max(totalTiles, 1)) end
+			task.wait()
+		end
 	end
+	if aoProgresso then pcall(aoProgresso, 1) end
 	-- água dos lagos e poças (Terrain, alinhado com os blocos)
 	local terrain = workspace.Terrain
 	for _, c in pairs(grade) do
