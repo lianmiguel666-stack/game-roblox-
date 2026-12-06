@@ -170,6 +170,12 @@ end
 function Util.modelScale(model)
 	local t = model:GetAttribute("Tamanho")
 	if typeof(t) == "number" and t > 0 then
+		-- O MonsterBuilder grava "Tamanho" como ALTURA em studs (e também grava "Escala").
+		-- Antes isso era lido como fator e tudo ficava ~7x maior: os monstros pareciam
+		-- estar sempre pulando. Altura em studs -> fator (1 = monstro de 7 studs).
+		if model:GetAttribute("Escala") ~= nil or model:GetAttribute("MonstroId") ~= nil or t > 3.5 then
+			return math.clamp(t / 7, 0.2, 12)
+		end
 		return t
 	end
 	local ok, size = pcall(function()

@@ -7,35 +7,16 @@ local Net = require(Shared.Net)
 local Mapa = require(script.Parent.Mapa)
 local Economia = require(script.Parent.Economia)
 local Interacoes = require(script.Parent.Interacoes)
+local Caprichados = require(Shared.Caprichados)
 
 local Baus = {}
 local pasta
 local ativos = {}
 
 local function criarBau(ilha, pos, dourado, semLimite)
-	local m = Instance.new("Model")
-	m.Name = dourado and "BauDourado" or "Bau"
-	local cf = CFrame.new(pos + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, math.random() * 6, 0)
-	local corMadeira = dourado and Color3.fromRGB(255, 200, 60) or Color3.fromRGB(140, 90, 50)
-	local corMetal = dourado and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 200, 60)
-	local function b(tam, off, cor, mat, nome)
-		local p = Instance.new("Part")
-		p.Anchored = true
-		p.Size = tam
-		p.CFrame = cf * CFrame.new(off)
-		p.Color = cor
-		p.Material = mat or Enum.Material.WoodPlanks
-		p.Name = nome or "Parte"
-		p.Parent = m
-		return p
-	end
-	local base = b(Vector3.new(4, 2.4, 3), Vector3.new(0, 0, 0), corMadeira, nil, "Base")
-	b(Vector3.new(4.1, 1.2, 3.1), Vector3.new(0, 1.8, 0), corMadeira, nil, "Tampa")
-	b(Vector3.new(4.2, 0.3, 0.4), Vector3.new(0, 0.6, -1.4), corMetal, Enum.Material.Metal)
-	b(Vector3.new(0.4, 3.6, 3.2), Vector3.new(-1.4, 0.6, 0), corMetal, Enum.Material.Metal)
-	b(Vector3.new(0.4, 3.6, 3.2), Vector3.new(1.4, 0.6, 0), corMetal, Enum.Material.Metal)
-	local fech = b(Vector3.new(0.7, 0.8, 0.3), Vector3.new(0, 1.2, -1.6), corMetal, Enum.Material.Neon, "Fechadura")
-	m.PrimaryPart = base
+	-- modelo caprichado (tábuas, cantoneiras, tampa arredondada, cadeado); a tampa abre na dobradiça
+	local cf = CFrame.new(pos + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, math.random() * 6, 0)
+	local m, base, _, fech = Caprichados.bau(nil, cf, { dourado = dourado })
 	local luz = Instance.new("PointLight")
 	luz.Color = dourado and Color3.fromRGB(255, 220, 90) or Color3.fromRGB(255, 190, 120)
 	luz.Range = 14
@@ -86,7 +67,8 @@ function Baus.iniciar()
 		end
 		local tampa = m:FindFirstChild("Tampa")
 		if tampa then
-			game:GetService("TweenService"):Create(tampa, TweenInfo.new(0.4, Enum.EasingStyle.Back), { CFrame = tampa.CFrame * CFrame.new(0, 0.8, 1.2) * CFrame.Angles(math.rad(-70), 0, 0) }):Play()
+			-- gira na dobradiça (as peças da tampa estão soldadas nela)
+			game:GetService("TweenService"):Create(tampa, TweenInfo.new(0.45, Enum.EasingStyle.Back), { CFrame = tampa.CFrame * CFrame.Angles(math.rad(105), 0, 0) }):Play()
 		end
 		prompt.Enabled = false
 		task.delay(2, function() m:Destroy() end)

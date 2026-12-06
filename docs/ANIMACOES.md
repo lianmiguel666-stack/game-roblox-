@@ -192,3 +192,20 @@ CharacterFx.stopGlide(character)                  -- ao fechar ou pousar
   inclinar junto com o corpo.
 - Para os **outros jogadores** também verem, o servidor pode marcar o atributo
   `Planando = true` no personagem. Se a asa se chamar `AsaDelta`, ela é achada sozinha.
+
+## Estilos próprios de cada monstro (MonsterStyles.lua)
+
+O andar, o "parado" e as manias agora vêm de `src/shared/Animations/MonsterStyles.lua`,
+escolhidos pela forma (Forma), locomoção (Locomocao), elemento e um sorteio fixo pelo id:
+
+- bípede: passo normal, marcha, gingado ou fofinho · quadrúpede: trote (galope correndo; "pesado" balança de lado)
+- blob: bamboleia arrastando os pés (não pula) · objeto: anda de pinguim
+- voa: bate asas, plana (3 batidas + planar) ou zumbe como inseto; inclina nas curvas
+- peixe que nada: nada no ar em "S" · peixe que anda: rasteja como cobra
+- "pula": só pula quando anda; parado fica quietinho
+- manias por forma (sentar, farejar, coçar a orelha, acenar, bocejar, girar, tampa pulando, looping, bolhas...)
+  e por elemento (Fogo espirra, Gelo treme, Elétrico solta faísca, Planta toma sol, Água se sacode, Sombra afunda, Terra bate o pé)
+- `anim:PlayMania("acenar")` toca uma mania pelo nome.
+
+Correção importante: o MonsterBuilder grava `Tamanho` como altura em studs; o `Util.modelScale`
+agora converte para fator (altura / 7). Antes tudo ficava ~7x maior e os monstros pareciam pular o tempo todo.

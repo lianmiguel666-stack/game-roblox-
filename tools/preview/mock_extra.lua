@@ -165,3 +165,71 @@ Random = { new = function(seed)
 	return o
 end }
 PhysicalProperties = PhysicalProperties or { new = function(...) return { ... } end }
+
+-- math do Luau que não existe no Lua 5.4 (para rodar o MonsterAnimator nas prévias)
+math.atan2 = math.atan2 or function(y, x) return math.atan(y, x) end
+if not math.noise then
+	-- ruído suave simples (não é o Perlin do Roblox, mas serve para a prévia)
+	local function h(i, j) local n = math.sin(i * 127.1 + j * 311.7) * 43758.5453 return (n - math.floor(n)) * 2 - 1 end
+	math.noise = function(x, y)
+		x, y = x or 0, y or 0
+		local xi, yi = math.floor(x), math.floor(y)
+		local fx, fy = x - xi, y - yi
+		local sx, sy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+		local a = h(xi, yi) + (h(xi + 1, yi) - h(xi, yi)) * sx
+		local b = h(xi, yi + 1) + (h(xi + 1, yi + 1) - h(xi, yi + 1)) * sx
+		return (a + (b - a) * sy) * 0.5
+	end
+end
+
+-- CFrame:Lerp (interpola posição e rotação com quaternions)
+do
+	local CFm = getmetatable(CFrame.new())
+	local antes = CFm.__index
+	local function paraQ(m)
+		local tr = m[1] + m[5] + m[9]
+		local w, x, y, z
+		if tr > 0 then
+			local s = math.sqrt(tr + 1) * 2
+			w = 0.25 * s; x = (m[8] - m[6]) / s; y = (m[3] - m[7]) / s; z = (m[4] - m[2]) / s
+		elseif m[1] > m[5] and m[1] > m[9] then
+			local s = math.sqrt(1 + m[1] - m[5] - m[9]) * 2
+			w = (m[8] - m[6]) / s; x = 0.25 * s; y = (m[2] + m[4]) / s; z = (m[3] + m[7]) / s
+		elseif m[5] > m[9] then
+			local s = math.sqrt(1 + m[5] - m[1] - m[9]) * 2
+			w = (m[3] - m[7]) / s; x = (m[2] + m[4]) / s; y = 0.25 * s; z = (m[6] + m[8]) / s
+		else
+			local s = math.sqrt(1 + m[9] - m[1] - m[5]) * 2
+			w = (m[4] - m[2]) / s; x = (m[3] + m[7]) / s; y = (m[6] + m[8]) / s; z = 0.25 * s
+		end
+		return w, x, y, z
+	end
+	local function deQ(w, x, y, z)
+		local n = math.sqrt(w * w + x * x + y * y + z * z); w, x, y, z = w / n, x / n, y / n, z / n
+		return { 1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w),
+			2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w),
+			2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y) }
+	end
+	CFm.__index = function(c, k)
+		if k == "Lerp" then
+			return function(a, b, t)
+				local w1, x1, y1, z1 = paraQ(a.r)
+				local w2, x2, y2, z2 = paraQ(b.r)
+				local d = w1 * w2 + x1 * x2 + y1 * y2 + z1 * z2
+				if d < 0 then w2, x2, y2, z2, d = -w2, -x2, -y2, -z2, -d end
+				local w, x, y, z
+				if d > 0.9995 then
+					w, x, y, z = w1 + (w2 - w1) * t, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, z1 + (z2 - z1) * t
+				else
+					local th = math.acos(d)
+					local s1, s2 = math.sin((1 - t) * th) / math.sin(th), math.sin(t * th) / math.sin(th)
+					w, x, y, z = w1 * s1 + w2 * s2, x1 * s1 + x2 * s2, y1 * s1 + y2 * s2, z1 * s1 + z2 * s2
+				end
+				local p = { a.p[1] + (b.p[1] - a.p[1]) * t, a.p[2] + (b.p[2] - a.p[2]) * t, a.p[3] + (b.p[3] - a.p[3]) * t }
+				return setmetatable({ p = p, r = deQ(w, x, y, z) }, CFm)
+			end
+		end
+		if k == "Position" then return Vector3.new(c.p[1], c.p[2], c.p[3]) end
+		return antes(c, k)
+	end
+end

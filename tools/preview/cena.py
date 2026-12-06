@@ -13,6 +13,8 @@ RAIZ = os.path.abspath(os.path.join(AQUI, '..', '..'))
 def luau2lua(code):
     out = []
     for line in code.split('\n'):
+        # "x *= f(" com a chamada continuando nas linhas de baixo
+        line = re.sub(r'^(\s*)([\w\.\[\]"]+) ([+\-*/])= (.*\($)', lambda m: f'{m.group(1)}{m.group(2)} = {m.group(2)} {m.group(3)} {m.group(4)}', line)
         line = re.sub(r'([\w\.\[\]"]+) ([+\-*/])= (.+?)(\s+end\b|$)',
                       lambda m: f'{m.group(1)} = {m.group(1)} {m.group(2)} ({m.group(3)}){m.group(4)}', line)
         # tipos do Luau nas funções: function f(a: number, b: string?): number  ->  function f(a, b)
@@ -76,6 +78,8 @@ end
 SRC = { shared = no(RAIZ_SRC .. "/shared"), server = no(RAIZ_SRC .. "/server") }
 ''')
 
+if os.environ.get('CENA_PRE'):
+    L.execute(open(os.environ['CENA_PRE']).read())
 L.execute(ler(sys.argv[1]))
 cenas = L.globals().CENAS
 saida = []
@@ -103,6 +107,7 @@ for i in range(1, len(cenas) + 1):
         'chao': c.chao, 'ceu': c.ceu or 'dia',
         'camera': {k: (list(v.values()) if 'LuaTable' in type(v).__name__ else v) for k, v in cam.items()} if cam else None,
         'pecas': lista,
+        'rotulos': [list(c.rotulos[k].values()) for k in range(1, len(c.rotulos) + 1)] if c.rotulos else None,
     })
     print(f"{c.nome}: {len(lista)} peças")
 warns = L.globals().WARNS
