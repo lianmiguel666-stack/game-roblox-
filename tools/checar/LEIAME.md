@@ -16,6 +16,6 @@ e aperta todos os botões da tela. Mostra todo `warn` e erro de script.
     tools/checar/lr/target/release/lr tools/checar/boot.lua tools/teste-monstros/mock.lua \
       tools/preview/mock_extra.lua tools/checar/smoke_mock.lua tools/checar/smoke_srv.lua tools/checar/fim.lua
 
-Acrescente `tools/checar/teste_blocos.lua` antes do `fim.lua` para testar pintar/quebrar/juntar peças.
+Acrescente `tools/checar/teste_blocos.lua` (pintar/quebrar/juntar peças) ou `tools/checar/teste_lanc.lua` (lançador do Céu) antes do `fim.lua`.
 As imitações do Roblox são simples: um erro pode ser falta da imitação, confira no código.
 O aviso "[TelaInicio] transição demorou" é esperado aqui (o relógio de teste não é o de verdade).
