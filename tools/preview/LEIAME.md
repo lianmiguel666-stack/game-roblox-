@@ -30,6 +30,12 @@ python3 tools/preview/cena.py tools/preview/cenas_novidades.lua /tmp/nov.json   
 node tools/preview/render.js /tmp/nov.json /tmp/prev 2
 ```
 
+## Monstros companheiros e poderes
+
+```bash
+python3 tools/preview/cena.py tools/preview/cenas_poderes.lua /tmp/poderes.json   # monstros do lado do jogador + os 9 poderes
+node tools/preview/render.js /tmp/poderes.json docs/previa-poderes 2
+
 ## Animações dos monstros (vídeo) e modelos caprichados (ovo, baú, casas)
 
 ```bash

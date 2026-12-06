@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local MarketplaceService = game:GetService("MarketplaceService")
 local Shared = RS:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Util = require(Shared.Util)
@@ -15,6 +16,17 @@ local Estado = require(script.Parent.Parent.Estado)
 local L = {}
 local gui = Hud.gui
 local player = Players.LocalPlayer
+
+-- Preço de verdade (o que está no Creator Hub). Se o Roblox não responder, fica o preço do Config.
+local function precoReal(id, tipo, botao, aindaVale)
+	if not id or id == 0 then return end
+	task.spawn(function()
+		local ok, info = pcall(MarketplaceService.GetProductInfo, MarketplaceService, id, tipo)
+		if ok and info and typeof(info.PriceInRobux) == "number" and (not aindaVale or aindaVale()) then
+			botao.Text = "R$ " .. info.PriceInRobux
+		end
+	end)
+end
 
 local function invocar(nome, ...)
 	local args = table.pack(...)
@@ -90,9 +102,10 @@ for i, prod in ipairs(Config.PRODUTOS) do
 	T.novo("TextLabel", { Size = UDim2.fromOffset(60, 60), Position = UDim2.fromOffset(8, 7), Text = prod.icone, ZIndex = 24, Parent = f })
 	T.novo("TextLabel", { Size = UDim2.new(1, -260, 0, 34), Position = UDim2.fromOffset(76, 6), Text = prod.nome, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 24, Parent = f })
 	T.novo("TextLabel", { Size = UDim2.new(1, -260, 0, 24), Position = UDim2.fromOffset(76, 42), Text = prod.gemas and ("+" .. prod.gemas .. " gemas") or "Dobra as moedas ganhas", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = T.cores.gema, ZIndex = 24, Parent = f })
-	T.botao({ Size = UDim2.fromOffset(170, 54), Position = UDim2.new(1, -180, 0, 10), Text = "R$ " .. prod.preco, ZIndex = 24, Parent = f }, T.cores.verde, function()
+	local bp = T.botao({ Size = UDim2.fromOffset(170, 54), Position = UDim2.new(1, -180, 0, 10), Text = "R$ " .. prod.preco, ZIndex = 24, Parent = f }, T.cores.verde, function()
 		invocar("ComprarProduto", prod.chave)
 	end)
+	precoReal(prod.id, Enum.InfoType.Product, bp)
 end
 
 -- renascer
@@ -157,6 +170,7 @@ for i, ps in ipairs(Config.PASSES) do
 		invocar("ComprarPasse", ps.chave)
 	end)
 	cartoesP[ps.chave] = { botao = b, icone = ic }
+	precoReal(ps.id, Enum.InfoType.GamePass, b, function() return not player:GetAttribute("Passe_" .. ps.chave) end)
 end
 local function atualizarPasses()
 	for chave, cp in pairs(cartoesP) do

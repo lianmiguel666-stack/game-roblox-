@@ -6,7 +6,7 @@ local Servicos = script.Parent:WaitForChild("Servicos")
 Players.CharacterAutoLoads = false
 
 local ordem = {
-	"Dados", "Economia", "Interacoes", "Equipe", "Clique", "Loja", "Passes",
+	"Dados", "Economia", "Interacoes", "Equipe", "Poderes", "Clique", "Loja", "Passes",
 	"Mapa", "Blocos", "Selvagens", "Captura", "Baus", "Transporte", "Batalha", "Aventura", "Admin", "Troca", "Recompensas", "Ranking",
 }
 

@@ -19,7 +19,6 @@ local Extras = {}
 local player = Players.LocalPlayer
 local gui = Hud.gui
 local fx = T.gui("ExtrasFx", 46) -- moedas voando ficam por cima do HUD
-local mobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 
 local function invocar(nome, ...)
 	local args = table.pack(...)
@@ -38,25 +37,34 @@ end
 ---------------------------------------------------------------------
 -- COLUNA DA DIREITA: 🎁 Presentes, 🎟️ Códigos, 🏆 Ranking
 ---------------------------------------------------------------------
-local coluna = T.novo("Frame", { Size = UDim2.fromOffset(84, 250), Position = UDim2.new(1, -12, 0.4, 0), AnchorPoint = Vector2.new(1, 0.5), BackgroundTransparency = 1, Parent = gui })
+local coluna = T.novo("Frame", { Size = UDim2.fromOffset(64, 64 * 3 + 8 * 2), Position = UDim2.new(1, -10, 0.45, 0), AnchorPoint = Vector2.new(1, 0.5), BackgroundTransparency = 1, Parent = gui })
 local layoutCol = Instance.new("UIListLayout")
-layoutCol.Padding = UDim.new(0, 10)
+layoutCol.Padding = UDim.new(0, 8)
 layoutCol.VerticalAlignment = Enum.VerticalAlignment.Center
 layoutCol.SortOrder = Enum.SortOrder.LayoutOrder
 layoutCol.Parent = coluna
-if mobile then T.escala(coluna).Scale = 0.8 end
+local escCol = T.escala(coluna)
+-- segue o mesmo tamanho e as mesmas margens do menu da esquerda (Hud.aplicarLayout)
+local function posicionarColuna(area)
+	escCol.Scale = area.escalaMenu or 1
+	local larg = area.tela and area.tela.X or workspace.CurrentCamera.ViewportSize.X
+	coluna.Position = UDim2.fromOffset(larg - (area.direita or 0) - 10, area.centroY or 300)
+end
+Hud.aoLayout.Event:Connect(posicionarColuna)
+if Hud.area and Hud.area.tela then posicionarColuna(Hud.area) end
 
 local function botaoCol(icone, texto, cor, painel, ordem)
 	-- moldura sem corte: o brilho corta o que passa da borda do botão, e o selinho fica para fora
-	local moldura = T.novo("Frame", { Size = UDim2.fromOffset(78, 70), BackgroundTransparency = 1, LayoutOrder = ordem, Parent = coluna })
+	local moldura = T.novo("Frame", { Size = UDim2.fromOffset(64, 64), BackgroundTransparency = 1, LayoutOrder = ordem, Parent = coluna })
 	local b = T.botao({ Size = UDim2.fromScale(1, 1), Text = "", Parent = moldura }, cor, function()
 		local p = T.paineis[painel]
 		if p then p.alternar() end
 	end)
-	local ic = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0.6, 0), Position = UDim2.fromScale(0, 0.04), Text = icone, Parent = b })
-	local l = T.novo("TextLabel", { Size = UDim2.new(1, -6, 0.3, 0), Position = UDim2.new(0, 3, 0.66, 0), Text = texto, Parent = b })
-	T.limiteTexto(l, 16)
-	local dot = T.novo("TextLabel", { Size = UDim2.fromOffset(22, 22), Position = UDim2.new(1, -12, 0, -8), BackgroundColor3 = T.cores.vermelho, BackgroundTransparency = 0, Text = "!", Visible = false, ZIndex = 3, Parent = moldura })
+	T.canto(b, 14)
+	local ic = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0.58, 0), Position = UDim2.fromScale(0, 0.06), Text = icone, TextStrokeTransparency = 1, Parent = b })
+	local l = T.novo("TextLabel", { Size = UDim2.new(1, -6, 0.26, 0), Position = UDim2.new(0, 3, 0.66, 0), Text = texto, Parent = b })
+	T.limiteTexto(l, 13)
+	local dot = T.novo("TextLabel", { Size = UDim2.fromOffset(20, 20), Position = UDim2.new(1, -12, 0, -8), BackgroundColor3 = T.cores.vermelho, BackgroundTransparency = 0, Text = "!", Visible = false, ZIndex = 3, Parent = moldura })
 	T.canto(dot, 11)
 	T.borda(dot, T.cores.branco, 2)
 	return b, l, dot, ic
@@ -234,7 +242,7 @@ RS:GetAttributeChangedSignal("RankingCliques"):Connect(function() if ranking.abe
 -- COMBO DE CLIQUES + MOEDAS VOANDO + TREMIDA NO CRÍTICO
 ---------------------------------------------------------------------
 -- fica em cima do cartão do monstro, para não brigar com os números que sobem do botão
-local comboF = T.novo("Frame", { Size = UDim2.fromOffset(200, 64), Position = UDim2.new(0, 165, 0, 22), AnchorPoint = Vector2.new(0.5, 1), BackgroundTransparency = 1, Visible = false, Parent = Hud.base })
+local comboF = T.novo("Frame", { Size = UDim2.fromOffset(180, 54), Position = UDim2.new(0, 131, 0, 4), AnchorPoint = Vector2.new(0.5, 1), BackgroundTransparency = 1, Visible = false, Parent = Hud.base })
 local comboL = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0.65, 0), Text = "COMBO x1", TextColor3 = T.cores.amarelo, TextStrokeTransparency = 0, Parent = comboF })
 local comboB = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0.35, 0), Position = UDim2.fromScale(0, 0.65), Text = "", TextColor3 = T.cores.branco, TextStrokeTransparency = 0, Parent = comboF })
 local barraComboF = T.novo("Frame", { Size = UDim2.new(0.8, 0, 0, 6), Position = UDim2.new(0.1, 0, 1, 2), BackgroundColor3 = T.cores.escuro, Parent = comboF })
@@ -275,8 +283,9 @@ end)
 local function moedaVoando(origem)
 	local alvoF = Hud.fMoedas
 	if not alvoF or not alvoF.Parent then return end
-	local alvo = alvoF.AbsolutePosition + Vector2.new(24, alvoF.AbsoluteSize.Y / 2)
-	local l = T.novo("TextLabel", { Size = UDim2.fromOffset(34, 34), Position = UDim2.fromOffset(origem.X, origem.Y), AnchorPoint = Vector2.new(0.5, 0.5), Text = "🪙", Parent = fx })
+	local alvo = alvoF.AbsolutePosition + Vector2.new(alvoF.AbsoluteSize.Y / 2, alvoF.AbsoluteSize.Y / 2)
+	local e = Hud.area.escala or 1
+	local l = T.novo("TextLabel", { Size = UDim2.fromOffset(34 * e, 34 * e), Position = UDim2.fromOffset(origem.X, origem.Y), AnchorPoint = Vector2.new(0.5, 0.5), Text = "🪙", Parent = fx })
 	-- sobe um pouco para o lado e depois voa até o contador
 	local meio = origem + Vector2.new(math.random(-70, 70), -math.random(40, 90))
 	local t1 = T.tween(l, 0.22, { Position = UDim2.fromOffset(meio.X, meio.Y), Rotation = math.random(-90, 90) }, Enum.EasingStyle.Quad)
@@ -319,7 +328,7 @@ end)
 ---------------------------------------------------------------------
 -- BOAS-VINDAS: dica "CLIQUE AQUI" para quem acabou de chegar
 ---------------------------------------------------------------------
-local dica = T.novo("Frame", { Size = UDim2.fromOffset(230, 86), Position = UDim2.new(1, -75, 0, -110), AnchorPoint = Vector2.new(0.5, 1), BackgroundColor3 = T.cores.fundo, Visible = false, Parent = Hud.base })
+local dica = T.novo("Frame", { Size = UDim2.fromOffset(200, 72), Position = UDim2.new(1, -52, 0, -12), AnchorPoint = Vector2.new(0.5, 1), BackgroundColor3 = T.cores.fundo, Visible = false, Parent = Hud.base })
 T.canto(dica, 16)
 T.borda(dica, T.cores.amarelo, 3)
 local dicaT = T.novo("TextLabel", { Size = UDim2.new(1, -16, 0.55, 0), Position = UDim2.fromOffset(8, 4), Text = "CLIQUE AQUI! 👇", TextColor3 = T.cores.amarelo, Parent = dica })
@@ -352,10 +361,21 @@ local function oferta()
 	T.canto(f, 16)
 	T.borda(f, T.cores.amarelo, 4)
 	T.gradiente(f, Color3.fromRGB(110, 80, 20), T.cores.fundo, 0)
+	T.escala(f).Scale = Hud.area.escala or 1
 	T.novo("TextLabel", { Size = UDim2.fromOffset(70, 70), Position = UDim2.fromOffset(10, 15), Text = "👑", Parent = f })
 	T.novo("TextLabel", { Size = UDim2.new(1, -190, 0, 34), Position = UDim2.fromOffset(84, 12), Text = "Vire VIP!", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = T.cores.amarelo, Parent = f })
-	local d = T.novo("TextLabel", { Size = UDim2.new(1, -190, 0, 40), Position = UDim2.fromOffset(84, 48), Text = "+50% moedas, +25% gemas e tag VIP", TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Parent = f })
+	local d = T.novo("TextLabel", { Size = UDim2.new(1, -190, 0, 40), Position = UDim2.fromOffset(84, 48), Text = ("Só R$ %d! +50%% moedas, +25%% gemas e tag VIP"):format(vip.preco), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Parent = f })
 	T.limiteTexto(d, 16)
+	if vip.id and vip.id ~= 0 then
+		-- mostra o preço de verdade do Creator Hub (se for diferente do Config)
+		task.spawn(function()
+			local mps = game:GetService("MarketplaceService")
+			local ok, info = pcall(mps.GetProductInfo, mps, vip.id, Enum.InfoType.GamePass)
+			if ok and info and typeof(info.PriceInRobux) == "number" and d.Parent then
+				d.Text = ("Só R$ %d! +50%% moedas, +25%% gemas e tag VIP"):format(info.PriceInRobux)
+			end
+		end)
+	end
 	local ver = T.botao({ Size = UDim2.fromOffset(90, 50), Position = UDim2.new(1, -100, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5), Text = "VER", Parent = f }, T.cores.verde, function()
 		if T.paineis.Passes then T.paineis.Passes.abrir() end
 		f:Destroy()

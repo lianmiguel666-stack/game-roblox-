@@ -1,10 +1,14 @@
--- Pets.lua — desenha a equipe de cada jogador andando atrás dele (feito no cliente: liso e leve)
+-- Pets.lua — desenha a equipe de cada jogador andando AO LADO dele (feito no cliente: liso e leve).
+-- Quando um monstro usa o poder dele (Shared.Poderes), ele muda de lugar: carrega o jogador voando,
+-- vai na frente congelando a água, flutua no ombro com a lanterna...
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
 local Shared = RS:WaitForChild("Shared")
 local Monstros = require(Shared.MonstrosAdapter)
+local Poderes = require(Shared.Poderes)
+local PoderesFx = require(Shared.PoderesFx)
 
 local Pets = {}
 local pasta = Instance.new("Folder")
@@ -16,12 +20,14 @@ local ESCALA = 0.55
 
 local params = RaycastParams.new()
 params.FilterType = Enum.RaycastFilterType.Exclude
+params.IgnoreWater = false -- na água o monstro fica boiando em cima
 
 local function limpar(pl)
 	local d = porJogador[pl]
 	if not d then return end
 	for _, p in ipairs(d.lista) do
 		if p.anim then pcall(function() p.anim:Destroy() end) end
+		if p.luz then p.luz:Destroy() end
 		if p.modelo then p.modelo:Destroy() end
 	end
 	porJogador[pl] = nil
@@ -50,7 +56,8 @@ local function construir(pl)
 			m:SetAttribute("AnimState", "Idle")
 			m.Parent = pasta
 			local anim = Monstros.animador(m)
-			table.insert(d.lista, { modelo = m, anim = anim, ajuste = m.PrimaryPart.Position.Y - (-500), andando = false })
+			local voa = Monstros.locomocao and Monstros.locomocao(v.id) == "voa"
+			table.insert(d.lista, { modelo = m, anim = anim, ajuste = m.PrimaryPart.Position.Y - (-500), voa = voa })
 		end
 	end
 end
@@ -62,6 +69,54 @@ end
 Players.PlayerAdded:Connect(aoJogador)
 for _, pl in ipairs(Players:GetPlayers()) do aoJogador(pl) end
 Players.PlayerRemoving:Connect(limpar)
+
+-- posição de cada monstro em volta do jogador: { lado (x), atrás (z) }
+-- os dois primeiros ficam bem do lado, os outros um pouco mais atrás (em leque)
+local LUGARES = {
+	{ 4.5, 0.5 }, { -4.5, 0.5 }, { 8, 3 }, { -8, 3 }, { 5.5, 7 }, { -5.5, 7 }, { 0, 9 }, { 10, 8 }, { -10, 8 },
+}
+
+local function poderLigado(pl, id)
+	local ate = pl:GetAttribute("Poder_" .. id)
+	return type(ate) == "number" and ate > workspace:GetServerTimeNow()
+end
+
+-- monstro que está usando um poder agora (para mudar o lugar e o jeito dele)
+local function poderDoSlot(pl, slot)
+	for _, id in ipairs(Poderes.ORDEM) do
+		if pl:GetAttribute("PoderSlot_" .. id) == slot and poderLigado(pl, id) then return id end
+	end
+	return nil
+end
+
+local function aoUsarPoder(pl, id)
+	local d = porJogador[pl]
+	local slot = pl:GetAttribute("PoderSlot_" .. id)
+	local p = d and slot and d.lista[slot]
+	if not p or not p.modelo then return end
+	p.festa = os.clock() -- pulinho de alegria
+	if p.anim then pcall(function() p.anim:Celebrate() end) end
+end
+
+local function ouvirPoderes(pl)
+	for _, id in ipairs(Poderes.ORDEM) do
+		pl:GetAttributeChangedSignal("Poder_" .. id):Connect(function()
+			if poderLigado(pl, id) then aoUsarPoder(pl, id) end
+		end)
+	end
+end
+Players.PlayerAdded:Connect(ouvirPoderes)
+for _, pl in ipairs(Players:GetPlayers()) do ouvirPoderes(pl) end
+
+local function luzDoPet(p, ligada, forca)
+	local m = p.modelo
+	if ligada and not p.luz then
+		p.luz = PoderesFx.luz(m.PrimaryPart, forca)
+	elseif not ligada and p.luz then
+		p.luz:Destroy()
+		p.luz = nil
+	end
+end
 
 RunService.Heartbeat:Connect(function(dt)
 	local t = os.clock()
@@ -75,26 +130,57 @@ RunService.Heartbeat:Connect(function(dt)
 				if escondido then
 					m:PivotTo(CFrame.new(0, -500, 0))
 					p.pos = nil
+					luzDoPet(p, false)
 				else
-					-- formação em leque atrás do jogador
-					local n = #d.lista
-					local lado = (i - (n + 1) / 2) * 4.5
-					local alvo = hrp.CFrame * CFrame.new(lado, 0, 6 + math.abs(lado) * 0.3)
+					local poder = poderDoSlot(pl, i)
+					local lugar = LUGARES[i] or { (i % 2 == 0 and -1 or 1) * (4 + i), 6 + i }
+					local alvo
+					local voando = p.voa
+					local subir = 0
+					if poder == "Voo" then
+						-- carona: o monstro fica em cima da cabeça, segurando o jogador
+						alvo = hrp.CFrame * CFrame.new(0, 5.6, 0.2)
+						voando = true
+					elseif poder == "Gelo" then
+						-- vai na frente soprando gelo no caminho
+						alvo = hrp.CFrame * CFrame.new(0, 0, -6)
+					elseif poder == "Lanterna" then
+						-- flutua no ombro iluminando tudo
+						alvo = hrp.CFrame * CFrame.new(2.5, 0, 1)
+						voando = true
+						subir = 3.5
+					else
+						alvo = hrp.CFrame * CFrame.new(lugar[1], 0, lugar[2])
+					end
+					luzDoPet(p, poder == "Lanterna", pl:GetAttribute("PoderForca_Lanterna"))
 					local atual = p.pos or alvo.Position
-					local novo = atual:Lerp(alvo.Position, math.min(1, dt * 6))
+					if (atual - alvo.Position).Magnitude > 80 then atual = alvo.Position end -- ficou muito longe: aparece do lado
+					local rapidez = poder == "Voo" and 25 or 7
+					local novo = atual:Lerp(alvo.Position, math.min(1, dt * rapidez))
 					local velocidade = (novo - atual).Magnitude / math.max(dt, 1e-3)
-					params.FilterDescendantsInstances = { pasta, char }
-					local r = workspace:Raycast(novo + Vector3.new(0, 6, 0), Vector3.new(0, -30, 0), params)
-					local y = r and r.Position.Y or (hrp.Position.Y - 3)
+					local y
+					if poder == "Voo" then
+						y = alvo.Position.Y - 3
+					else
+						params.FilterDescendantsInstances = { pasta, char, workspace:FindFirstChild("PoderesLocais") }
+						local r = workspace:Raycast(Vector3.new(novo.X, hrp.Position.Y + 6, novo.Z), Vector3.new(0, -30, 0), params)
+						y = r and r.Position.Y or (hrp.Position.Y - 3)
+						if voando then y += 2.5 + subir end
+					end
 					p.pos = Vector3.new(novo.X, y, novo.Z)
 					local andando = velocidade > 2
-					if andando ~= p.andando then
-						p.andando = andando
-						m:SetAttribute("AnimState", andando and "Walk" or "Idle")
+					local estado = poder == "Voo" and "Run" or (andando and "Walk" or "Idle")
+					if estado ~= p.estado then
+						p.estado = estado
+						m:SetAttribute("AnimState", estado)
 					end
 					-- pulinhos quando anda + flutuar parado
 					-- com o módulo de animações as pernas já andam; sem ele, o pet dá pulinhos
 					local pulo = Monstros.temAnimador and 0 or (andando and math.abs(math.sin(t * 10 + i)) * 0.9 or math.sin(t * 2 + i) * 0.15 + 0.15)
+					if voando then pulo += math.sin(t * 3 + i) * 0.5 end
+					if p.festa and t - p.festa < 0.6 then
+						pulo += math.sin((t - p.festa) / 0.6 * math.pi) * 3
+					end
 					local olhar = hrp.CFrame.LookVector
 					local cf = CFrame.lookAt(p.pos, p.pos + Vector3.new(olhar.X, 0, olhar.Z))
 					m:PivotTo(cf + Vector3.new(0, p.ajuste + pulo, 0))
