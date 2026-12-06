@@ -144,6 +144,24 @@ function A.info(id: string)
 	return info
 end
 
+-- jeito de andar do monstro: anda | voa | nada | pula
+function A.locomocao(id)
+	local info = A.info(id)
+	local l = info.cru and campo(info.cru, "locomocao", "Locomocao")
+	if l then return l end
+	if info.cru and campo(info.cru, "forma") == "voador" then return "voa" end
+	local r = RES_POR_ID[id]
+	if r and r.acc == "asas" then return "voa" end
+	return "anda"
+end
+
+-- poder especial fora da batalha (ver Shared.Poderes)
+local Poderes = require(script.Parent.Poderes)
+function A.poder(id)
+	local info = A.info(id)
+	return Poderes.escolher(info.elemento, A.locomocao(id))
+end
+
 function A.existe(id)
 	if M then return chamar(M.get, id) ~= nil end
 	return RES_POR_ID[id] ~= nil
