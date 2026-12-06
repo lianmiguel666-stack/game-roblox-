@@ -131,6 +131,18 @@ Config.BATALHA = {
 ---------------------------------------------------------------------
 Config.BAU_INTERVALO = 90     -- segundos entre baús novos por ilha
 Config.BAU_MAX_POR_ILHA = 3
+Config.BAU_CASTELO_INTERVALO = 240 -- segundos para o Baú Dourado voltar no topo de cada castelo
+
+-- Chão de blocos (Servicos/Blocos.lua) e Picareta
+Config.BLOCOS = {
+	TAMANHO = 8,         -- largura de cada bloco do chão (studs)
+	ALTURA = 4,          -- altura de cada degrau (4 dá para subir pulando)
+	JUNTAR = 8,          -- blocos iguais vizinhos viram 1 peça de até 8x8 (menos peças = menos lag)
+	VOLTA_SEGUNDOS = 90, -- o bloco quebrado volta sozinho depois disso
+	FUNDO_MAX = 3,       -- quantos blocos dá para cavar para baixo do chão original
+	ALCANCE = 22,        -- distância máxima (studs) do jogador até o bloco
+	INTERVALO = 0.22,    -- tempo mínimo entre uma batida e outra
+}
 Config.DIARIO = { -- recompensa por dia seguido (repete o último)
 	{ moedas = 200,  gemas = 5 },
 	{ moedas = 500,  gemas = 8 },

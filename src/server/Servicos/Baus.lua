@@ -12,7 +12,7 @@ local Baus = {}
 local pasta
 local ativos = {}
 
-local function criarBau(ilha, pos, dourado)
+local function criarBau(ilha, pos, dourado, semLimite)
 	local m = Instance.new("Model")
 	m.Name = dourado and "BauDourado" or "Bau"
 	local cf = CFrame.new(pos + Vector3.new(0, 1.5, 0)) * CFrame.Angles(0, math.random() * 6, 0)
@@ -59,7 +59,7 @@ local function criarBau(ilha, pos, dourado)
 	m:SetAttribute("Ilha", ilha.id)
 	m:SetAttribute("Dourado", dourado)
 	m.Parent = pasta
-	ativos[ilha.id][m] = true
+	if not semLimite then ativos[ilha.id][m] = true end
 	return m
 end
 
@@ -81,12 +81,33 @@ function Baus.iniciar()
 		Economia.aviso(player, ("Baú aberto! +%s moedas  +%d gemas"):format(require(Shared.Util).formatar(moedas), gemas), "sucesso")
 		Net.get("Efeito"):FireAllClients("Bau", m.PrimaryPart.Position, dourado)
 		ativos[ilha.id][m] = nil
+		if m:GetAttribute("Castelo") then
+			Economia.aviso(player, "🏰 Você pegou o tesouro do castelo! Ele volta em alguns minutos.", "sucesso")
+		end
 		local tampa = m:FindFirstChild("Tampa")
 		if tampa then
 			game:GetService("TweenService"):Create(tampa, TweenInfo.new(0.4, Enum.EasingStyle.Back), { CFrame = tampa.CFrame * CFrame.new(0, 0.8, 1.2) * CFrame.Angles(math.rad(-70), 0, 0) }):Play()
 		end
 		prompt.Enabled = false
 		task.delay(2, function() m:Destroy() end)
+	end)
+
+	-- Baú Dourado no topo da torre central de cada castelo
+	task.spawn(function()
+		Mapa.esperarPronto()
+		local bausCastelo = {}
+		while true do
+			for _, ilha in ipairs(Ilhas.lista) do
+				local d = Mapa.dados[ilha.id]
+				local b = bausCastelo[ilha.id]
+				if d and d.castelo and not (b and b.Parent) then
+					local novo = criarBau(ilha, d.castelo, true, true)
+					novo:SetAttribute("Castelo", true)
+					bausCastelo[ilha.id] = novo
+				end
+			end
+			task.wait(Config.BAU_CASTELO_INTERVALO or 240)
+		end
 	end)
 
 	task.spawn(function()

@@ -57,6 +57,15 @@ local JOINTS = {
 	Tail = { "Cauda", "Tail" },
 	WingL = { "AsaE", "LeftWing" },
 	WingR = { "AsaD", "RightWing" },
+	-- articulações (MonsterBuilder corta pernas, braços, asas e cauda em 2 partes)
+	KneeL = { "JoelhoE" },
+	KneeR = { "JoelhoD" },
+	ElbowL = { "CotoveloE" },
+	ElbowR = { "CotoveloD" },
+	WingTipL = { "DobraE" },
+	WingTipR = { "DobraD" },
+	Tail2 = { "CaudaJunta2" },
+	Tail3 = { "CaudaJunta3" },
 }
 
 MonsterAnimator.Timings = {
@@ -136,6 +145,9 @@ function MonsterAnimator.new(model)
 		end
 	end
 	self.nextBlink = rng:NextNumber(1, 4)
+	self.sec = {} -- estado das juntas secundárias (joelho, cotovelo, cauda)
+	self.fidgetTimer = rng:NextNumber(3, 8)
+	self.quadrupede = model:GetAttribute("Forma") == "quadrupede"
 
 	if self.joints.Body then
 		self.bodyMode = "motor"
@@ -1584,9 +1596,175 @@ function MonsterAnimator:_update(dt)
 	end
 
 	if near then
+		self:_fidget(state, dt)
+		self:_secundarias(pose, dt)
 		self:_apply(pose, body)
 		self:_blink(dt)
 	end
+end
+
+--------------------------------------------------------------------------
+-- Juntas secundárias: joelhos, cotovelos, ponta da asa e cauda em segmentos
+-- seguem o movimento das partes principais (com um pouquinho de atraso = mais "vivo").
+--------------------------------------------------------------------------
+local function eulerXZ(cf)
+	if not cf then
+		return 0, 0, 0
+	end
+	return cf:ToEulerAnglesXYZ()
+end
+
+function MonsterAnimator:_suave(nome, alvo, vel, dt)
+	local cur = self.sec[nome]
+	if cur == nil then
+		cur = alvo
+	end
+	cur += (alvo - cur) * (1 - math.exp(-vel * dt))
+	self.sec[nome] = cur
+	return cur
+end
+
+function MonsterAnimator:_secundarias(pose, dt)
+	local j = self.joints
+	local t = self.t
+	dt = math.max(dt, 1 / 240)
+	-- joelhos: um pouco dobrados parados; dobram mais quando a perna vai para a frente
+	for _, par in ipairs({ { "LegL", "KneeL" }, { "LegR", "KneeR" } }) do
+		if j[par[2]] and not pose[par[2]] then
+			local rx = eulerXZ(pose[par[1]])
+			local ant = self.sec["prev" .. par[1]] or rx
+			self.sec["prev" .. par[1]] = rx
+			local vel = (rx - ant) / dt
+			local alvo = 0.1 + math.max(0, rx) * 0.9 + math.clamp(vel * 0.09, 0, 0.8) + math.max(0, -rx) * 0.25
+			pose[par[2]] = ang(-self:_suave(par[2], alvo, 16, dt), 0, 0)
+		end
+	end
+	-- cotovelos: dobram para a frente (no quadrúpede as patas da frente dobram como joelho)
+	for _, par in ipairs({ { "ArmL", "ElbowL" }, { "ArmR", "ElbowR" } }) do
+		if j[par[2]] and not pose[par[2]] then
+			local rx = eulerXZ(pose[par[1]])
+			local ant = self.sec["prev" .. par[1]] or rx
+			self.sec["prev" .. par[1]] = rx
+			local vel = (rx - ant) / dt
+			if self.quadrupede then
+				local alvo = 0.1 + math.max(0, rx) * 0.9 + math.clamp(vel * 0.09, 0, 0.8)
+				pose[par[2]] = ang(-self:_suave(par[2], alvo, 16, dt), 0, 0)
+			else
+				local alvo = 0.3 + math.max(0, rx) * 0.55 + math.min(math.abs(vel) * 0.05, 0.5) + math.sin(t * 2.2 + self.seed) * 0.05
+				pose[par[2]] = ang(self:_suave(par[2], alvo, 12, dt), 0, 0)
+			end
+		end
+	end
+	-- ponta das asas: segue a batida com atraso (parece que a asa "chicoteia")
+	for _, par in ipairs({ { "WingL", "WingTipL" }, { "WingR", "WingTipR" } }) do
+		if j[par[2]] and not pose[par[2]] then
+			local _, _, rz = eulerXZ(pose[par[1]])
+			pose[par[2]] = ang(0, 0, self:_suave(par[2], rz * 0.8, 9, dt))
+		end
+	end
+	-- cauda em segmentos: cada pedaço repete o anterior um pouco depois
+	local _, ry, _ = eulerXZ(pose.Tail)
+	local rx = eulerXZ(pose.Tail)
+	local balanco = math.sin(t * 3.1 + self.seed) * 0.18
+	if j.Tail2 and not pose.Tail2 then
+		pose.Tail2 = ang(self:_suave("Tail2x", rx * 0.5, 8, dt), self:_suave("Tail2", ry * 0.9 + balanco, 7, dt), 0)
+	end
+	if j.Tail3 and not pose.Tail3 then
+		pose.Tail3 = ang(self:_suave("Tail3x", rx * 0.4, 6, dt), self:_suave("Tail3", (self.sec.Tail2 or 0) * 1.1 + balanco * 0.6, 5, dt), 0)
+	end
+end
+
+--------------------------------------------------------------------------
+-- Manias: parado, de vez em quando o monstro faz uma gracinha
+-- (olha em volta, pulinho, se espreguiça, dancinha, abana o rabo)
+--------------------------------------------------------------------------
+local MANIAS = {}
+function MANIAS.olhar(self)
+	return 1.8, function(a)
+		local e = math.sin(a * math.pi)
+		return {
+			Head = ang(-0.1 * e, math.sin(a * math.pi * 2) * 0.8, math.sin(a * math.pi * 2) * 0.1),
+		}, ang(0, math.sin(a * math.pi * 2) * 0.15, 0)
+	end
+end
+function MANIAS.pulinho(self)
+	local s = self.scale
+	return 0.75, function(a)
+		local sobe = math.sin(math.clamp((a - 0.2) / 0.6, 0, 1) * math.pi)
+		local agacha = (a < 0.2 and math.sin(a / 0.2 * math.pi) or 0) + (a > 0.8 and math.sin((a - 0.8) / 0.2 * math.pi) or 0)
+		return {
+			LegL = ang(0.3 * agacha - 0.2 * sobe, 0, 0),
+			LegR = ang(0.3 * agacha - 0.2 * sobe, 0, 0),
+			KneeL = ang(-0.9 * agacha - 0.3 * sobe, 0, 0),
+			KneeR = ang(-0.9 * agacha - 0.3 * sobe, 0, 0),
+			ArmL = ang(0.4 * sobe, 0, -0.9 * sobe),
+			ArmR = ang(0.4 * sobe, 0, 0.9 * sobe),
+			Head = ang(-0.25 * sobe, 0, 0),
+		}, CFrame.new(0, (sobe * 1.6 - agacha * 0.35) * s, 0) * ang(-0.1 * agacha, 0, 0)
+	end
+end
+function MANIAS.espreguicar(self)
+	return 2.0, function(a)
+		local e = math.sin(math.clamp(a / 0.85, 0, 1) * math.pi)
+		return {
+			ArmL = ang(2.7 * e, 0, -0.25 * e),
+			ArmR = ang(2.7 * e, 0, 0.25 * e),
+			ElbowL = ang(0.1, 0, 0),
+			ElbowR = ang(0.1, 0, 0),
+			Head = ang(0.35 * e, 0, math.sin(a * 9) * 0.05 * e),
+		}, ang(0.12 * e, 0, 0)
+	end
+end
+function MANIAS.danca(self)
+	local s = self.scale
+	return 2.2, function(a, tt)
+		local e = math.sin(a * math.pi)
+		local b = math.sin(tt * 9)
+		return {
+			ArmL = ang(1.2 + b * 0.5, 0, -0.5) ,
+			ArmR = ang(1.2 - b * 0.5, 0, 0.5),
+			ElbowL = ang(1.0, 0, 0),
+			ElbowR = ang(1.0, 0, 0),
+			LegL = ang(math.max(0, b) * 0.5, 0, -0.1),
+			LegR = ang(math.max(0, -b) * 0.5, 0, 0.1),
+			Head = ang(0, 0, b * 0.2),
+			Tail = ang(0.2, b * 0.8, 0),
+		}, CFrame.new(0, math.abs(b) * 0.3 * s * e, 0) * ang(0, b * 0.25 * e, b * 0.12 * e)
+	end
+end
+function MANIAS.rabo(self)
+	return 1.4, function(a, tt)
+		local e = math.sin(a * math.pi)
+		return {
+			Tail = ang(0.3 * e, math.sin(tt * 16) * 0.9 * e, 0),
+			Head = ang(0, 0, math.sin(tt * 8) * 0.15 * e),
+		}, ang(0, 0, math.sin(tt * 8) * 0.05 * e)
+	end
+end
+
+function MonsterAnimator:_fidget(state, dt)
+	if state ~= "Idle" or self.action or self.held or self.inBattle or self.hidden then
+		return
+	end
+	self.fidgetTimer -= dt
+	if self.fidgetTimer > 0 then
+		return
+	end
+	self.fidgetTimer = rng:NextNumber(4, 10)
+	local lista
+	if self.locomotion == "voa" or self.locomotion == "nada" then
+		lista = { "olhar" }
+	elseif self.locomotion == "pula" then
+		lista = { "olhar", "pulinho", "pulinho" }
+	else
+		lista = { "olhar", "pulinho", "espreguicar", "danca" }
+	end
+	if self.joints.Tail then
+		table.insert(lista, "rabo")
+	end
+	local nome = lista[rng:NextInteger(1, #lista)]
+	local dur, fn = MANIAS[nome](self)
+	self:_play("mania_" .. nome, dur, fn, { weight = 0.5 })
 end
 
 function MonsterAnimator:_blink(dt)

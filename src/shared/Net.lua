@@ -31,6 +31,8 @@ local EVENTOS = {
 	"TrocaResponder",   -- cliente -> servidor: aceitou/recusou o convite
 	"TrocaAcao",        -- cliente -> servidor: adicionar/tirar/pronto/confirmar/cancelar
 	"TrocaEstado",      -- servidor -> cliente: como está a troca agora (ou nil = fechou)
+	"QuebrarBloco",     -- cliente -> servidor: bateu a picareta num bloco do chão
+	"BlocoQuebrado",    -- servidor -> todos: um bloco quebrou (efeito de pedacinhos)
 }
 
 local FUNCOES = {

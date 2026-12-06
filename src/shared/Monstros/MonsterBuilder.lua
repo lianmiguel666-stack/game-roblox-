@@ -1699,6 +1699,128 @@ end
 Builder.ENFEITES = E
 
 ---------------------------------------------------------------------
+-- ARTICULAÇÕES (joelho, cotovelo e cauda em 2 partes)
+-- Depois que o monstro está pronto, cada perna/braço comprido é cortado no meio:
+-- a parte de baixo vira "CanelaE"/"AntebracoE" presa por um Motor6D "JoelhoE"/"CotoveloE".
+-- Pés, mãos e enfeites da metade de baixo passam a seguir a parte de baixo.
+-- O MonsterAnimator dobra essas juntas sozinho (andar, pular, atacar).
+---------------------------------------------------------------------
+local function motorDe(model, parte)
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("Motor6D") and d.Part1 == parte then return d end
+	end
+	return nil
+end
+
+local EIXOS = { Vector3.xAxis, Vector3.yAxis, Vector3.zAxis }
+local function comp(v, i) return i == 1 and v.X or (i == 2 and v.Y or v.Z) end
+
+-- corta a parte em 2 no eixo onde fica a junta dela. Devolve a parte de baixo (ou nil)
+local function cortar(ctx, nome, nomeBaixo, nomeJunta, fracao)
+	local model = ctx.model
+	local p = ctx.partes[nome]
+	if not p then return nil end
+	local mot = motorDe(model, p)
+	if not mot then return nil end
+	local tam = p.Size
+	local junta = mot.C1.Position -- onde a parte se prende, no espaço dela
+	-- eixo do membro: aquele em que a junta está mais perto da ponta
+	local eixo, melhor = 2, -1
+	for i = 1, 3 do
+		local m = math.abs(comp(junta, i)) / math.max(comp(tam, i) / 2, 1e-3)
+		if m > melhor and comp(tam, i) >= math.max(tam.X, tam.Y, tam.Z) * 0.6 then eixo, melhor = i, m end
+	end
+	local L = comp(tam, eixo)
+	local sinal = comp(junta, eixo) >= 0 and 1 or -1
+	local perto, longe = sinal * L / 2, -sinal * L / 2
+	local k = comp(junta, eixo) + (longe - comp(junta, eixo)) * (fracao or 0.5) -- ponto do joelho
+	local du = (k + perto) / 2 -- novo centro da parte de cima
+	local cl = (k + longe) / 2 -- centro da parte de baixo
+	local ax = EIXOS[eixo]
+	local cfVelho = p.CFrame
+	local soldas = {}
+	for _, d in ipairs(model:GetDescendants()) do
+		if (d:IsA("WeldConstraint") or d:IsA("Weld")) and (d.Part0 == p or d.Part1 == p) then
+			table.insert(soldas, d)
+		end
+	end
+	local function tamEixo(v) return Vector3.new(eixo == 1 and v or tam.X, eixo == 2 and v or tam.Y, eixo == 3 and v or tam.Z) end
+	-- parte de cima
+	p.Size = tamEixo(math.abs(perto - k))
+	p.CFrame = cfVelho * CFrame.new(ax * du)
+	mot.C1 = CFrame.new(-ax * du) * mot.C1
+	-- parte de baixo
+	local baixo = novaParte(model, nomeBaixo, tamEixo(math.abs(k - longe)), p.Color, p.Material)
+	baixo.Size = Vector3.new(baixo.Size.X * (eixo == 1 and 1 or 0.94), baixo.Size.Y * (eixo == 2 and 1 or 0.94), baixo.Size.Z * (eixo == 3 and 1 or 0.94))
+	baixo.CFrame = cfVelho * CFrame.new(ax * cl)
+	local j = Instance.new("Motor6D")
+	j.Name = nomeJunta
+	j.Part0 = p
+	j.Part1 = baixo
+	j.C0 = CFrame.new(ax * (k - du))
+	j.C1 = CFrame.new(ax * (k - cl))
+	j.Parent = p
+	-- bolinha da junta (fica bonitinho e esconde a emenda quando dobra)
+	local raio = math.min(comp(tam, eixo == 1 and 2 or 1), comp(tam, eixo == 3 and 2 or 3)) * 0.98
+	local bol = novaParte(model, "Junta", Vector3.new(raio, raio, raio), p.Color:Lerp(Color3.new(0, 0, 0), 0.08), p.Material)
+	bol.CFrame = cfVelho * CFrame.new(ax * k)
+	local wb = Instance.new("Weld")
+	wb.Part0 = baixo
+	wb.Part1 = bol
+	wb.C0 = baixo.CFrame:Inverse() * bol.CFrame
+	wb.Parent = bol
+	-- soldas: o que está na metade de baixo passa para a parte de baixo.
+	-- Troca WeldConstraint por Weld com posição fixa (não depende de quando a solda "acorda").
+	for _, w in ipairs(soldas) do
+		local outro = (w.Part0 == p) and w.Part1 or w.Part0
+		if outro and outro ~= baixo then
+			local lp = cfVelho:PointToObjectSpace(outro.Position)
+			local alvo = ((comp(lp, eixo) - k) * sinal < 0) and baixo or p
+			local nw = Instance.new("Weld")
+			nw.Part0 = alvo
+			nw.Part1 = outro
+			nw.C0 = alvo.CFrame:Inverse() * outro.CFrame
+			nw.Parent = outro
+			w:Destroy()
+		end
+	end
+	-- motores que saem desta parte (ex.: cauda presa na perna) continuam no mesmo lugar
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("Motor6D") and d.Part0 == p and d ~= j then
+			d.C0 = CFrame.new(-ax * du) * d.C0
+		end
+	end
+	ctx.partes[nomeBaixo] = baixo
+	return baixo
+end
+
+local function articular(ctx, forma)
+	local s = ctx.s
+	for _, suf in ipairs({ "E", "D" }) do
+		local perna = ctx.partes["Perna" .. suf]
+		if perna and forma ~= "peixe" and perna.Size.Y >= 0.85 * s then
+			cortar(ctx, "Perna" .. suf, "Canela" .. suf, "Joelho" .. suf, 0.5)
+		end
+		local braco = ctx.partes["Braco" .. suf]
+		if braco and forma ~= "peixe" and math.max(braco.Size.X, braco.Size.Y, braco.Size.Z) >= 1.0 * s then
+			cortar(ctx, "Braco" .. suf, "Antebraco" .. suf, "Cotovelo" .. suf, 0.45)
+		end
+		local asa = ctx.partes["Asa" .. suf]
+		if asa and asa.Size.X >= 2 * s then
+			cortar(ctx, "Asa" .. suf, "PontaAsa" .. suf, "Dobra" .. suf, 0.5)
+		end
+	end
+	local cauda = ctx.partes.Cauda
+	if cauda and math.max(cauda.Size.X, cauda.Size.Y, cauda.Size.Z) >= 1.4 * s then
+		local c2 = cortar(ctx, "Cauda", "Cauda2", "CaudaJunta2", 0.5)
+		if c2 and math.max(c2.Size.X, c2.Size.Y, c2.Size.Z) >= 1.4 * s then
+			cortar(ctx, "Cauda2", "Cauda3", "CaudaJunta3", 0.5)
+		end
+	end
+end
+Builder.articular = articular
+
+---------------------------------------------------------------------
 -- CONSTRUÇÃO
 ---------------------------------------------------------------------
 -- spec: tabela com forma, cores, corpo?, rosto?, acessorios, estagio2?, estagio3?, escala?
@@ -1818,6 +1940,12 @@ function Builder.buildSpec(spec, estagio, cframe, opts)
 		brilho.SparkleColor = clarear(cores.corpo, 0.5)
 		brilho.Parent = ctx.partes.Corpo
 	end
+
+	if opts.articulado ~= false then
+		local okA, errA = pcall(articular, ctx, forma)
+		if not okA then warn("[MonsterBuilder] articulações: " .. tostring(errA)) end
+	end
+	model:SetAttribute("Articulado", opts.articulado ~= false)
 
 	model:SetAttribute("Estagio", estagio)
 	model:SetAttribute("Forma", forma)

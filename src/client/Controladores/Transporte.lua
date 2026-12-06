@@ -62,14 +62,26 @@ Net.get("Lancar").OnClientEvent:Connect(function(destino, ilhaId)
 	voando = true
 	player:SetAttribute("Lancando", true)
 	local inicio = hrp.Position
-	local duracao = math.clamp((destino - inicio).Magnitude / 160, 2, 5)
-	local apice = math.max(inicio.Y, destino.Y) + 60
+	-- o ponto final fica uns studs ACIMA do chão do destino (a Raiz fica na cintura)
+	local fim = destino + Vector3.new(0, 4, 0)
+	local duracao = math.clamp((fim - inicio).Magnitude / 160, 2.2, 5.5)
+	-- curva em S (Bezier cúbica): sobe primeiro, anda por cima e desce QUASE NA VERTICAL no destino.
+	-- Antes a curva chegava por baixo das ilhas que flutuam (Céu, Lua) e o jogador
+	-- batia no fundo da nuvem e ficava travado.
+	local apice = math.max(inicio.Y, fim.Y) + 90
+	local p1 = Vector3.new(inicio.X, apice, inicio.Z)
+	local p2 = Vector3.new(fim.X, apice, fim.Z)
 	local function pos(a)
-		local p = inicio:Lerp(destino, a)
-		-- curva: sobe até o ápice e desce no destino
-		local yBase = inicio.Y + (destino.Y - inicio.Y) * a
-		local extra = (apice - math.max(inicio.Y, destino.Y)) * 4 * a * (1 - a)
-		return Vector3.new(p.X, yBase + extra + (a < 0.5 and 0 or 0), p.Z)
+		local b = 1 - a
+		return inicio * (b * b * b) + p1 * (3 * b * b * a) + p2 * (3 * b * a * a) + fim * (a * a * a)
+	end
+	-- durante o voo o corpo não bate em nada (nuvens, árvores, telhados)
+	local colisoes = {}
+	for _, d in ipairs(char:GetDescendants()) do
+		if d:IsA("BasePart") and d.CanCollide then
+			colisoes[d] = true
+			d.CanCollide = false
+		end
 	end
 	local att = Instance.new("Attachment")
 	att.Parent = hrp
@@ -98,8 +110,17 @@ Net.get("Lancar").OnClientEvent:Connect(function(destino, ilhaId)
 		lv.VectorVelocity = (alvo - hrp.Position) / dt
 	end
 	lv:Destroy(); att:Destroy()
+	for p in pairs(colisoes) do
+		if p.Parent then p.CanCollide = true end
+	end
 	task.delay(0.6, function() tr:Destroy(); a0:Destroy(); a1:Destroy() end)
-	if hrp.Parent then hrp.AssemblyLinearVelocity = Vector3.new(0, -10, 0) end
+	if hrp.Parent then
+		-- trava de segurança: se ficou longe do destino (preso em algo ou lag), coloca no lugar certo
+		if (hrp.Position - fim).Magnitude > 12 then
+			char:PivotTo(CFrame.new(fim) * (hrp.CFrame - hrp.Position))
+		end
+		hrp.AssemblyLinearVelocity = Vector3.new(0, -10, 0)
+	end
 	game:GetService("TweenService"):Create(cam, TweenInfo.new(0.6), { FieldOfView = 70 }):Play()
 	voando = false
 	player:SetAttribute("Lancando", false)
