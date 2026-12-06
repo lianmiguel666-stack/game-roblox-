@@ -15,11 +15,16 @@ def luau2lua(code):
     for line in code.split('\n'):
         line = re.sub(r'([\w\.\[\]"]+) ([+\-*/])= (.+?)(\s+end\b|$)',
                       lambda m: f'{m.group(1)} = {m.group(1)} {m.group(2)} ({m.group(3)}){m.group(4)}', line)
+        # tipos do Luau nas funções: function f(a: number, b: string?): number  ->  function f(a, b)
+        if re.search(r'\bfunction\b', line):
+            line = re.sub(r'(\bfunction\b[^(]*\()([^)]*)\)(\s*:\s*[\w\.\?]+)?',
+                          lambda m: m.group(1) + re.sub(r':\s*[\w\.]+\??', '', m.group(2)) + ')', line)
         out.append(line)
     return '\n'.join(out)
 
 L = lua54.LuaRuntime(unpack_returned_tuples=True)
 L.execute(open(os.path.join(RAIZ, 'tools', 'teste-monstros', 'mock.lua')).read())
+L.execute(open(os.path.join(AQUI, 'mock_extra.lua'), encoding='utf-8').read())
 
 def ler(caminho):
     return luau2lua(open(caminho, encoding='utf-8').read())
@@ -34,7 +39,10 @@ local function no(caminho, pai)
   local o = {_caminho = caminho, _pai = pai}
   return setmetatable(o, {__index = function(t, k)
     if k == "Parent" then return pai end
-    if k == "Name" then return caminho:match("([^/]+)$"):gsub("%.lua$", "") end
+    if k == "Name" then return (caminho:match("([^/]+)$"):gsub("%.lua$", "")) end
+    if k == "FindFirstChild" or k == "WaitForChild" then return function(self, n) return self[n] end end
+    if k == "GetFullName" then return function() return caminho:match("src/.*") end end
+    if k == "IsA" then return function() return false end end
     local dir = caminho
     if not py_isdir(dir) then dir = caminho:gsub("/init%.lua$", "") end
     local base = py_isdir(caminho) and caminho or caminho:match("^(.*)/[^/]+$")
@@ -74,7 +82,7 @@ saida = []
 for i in range(1, len(cenas) + 1):
     c = cenas[i]
     mundo = L.eval('Instance.new("Folder")')
-    c.montar(mundo)
+    c.montar(mundo, c)
     pecas = L.eval('''function(m) local t = {}
       for _, p in ipairs(m:GetDescendants()) do
         if p.ClassName == "Part" and (p.Transparency or 0) < 1 and p.CFrame then

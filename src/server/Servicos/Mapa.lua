@@ -12,6 +12,9 @@ local Monstros = require(Shared.MonstrosAdapter)
 local Config = require(Shared.Config)
 local NPCs = require(Shared.NPCs)
 local Cons = require(Shared.Construcoes)
+local Blocos = require(script.Parent.Blocos)
+local Castelos = require(Shared.Castelos)
+local vox = Blocos -- chão de blocos quadrados (mesma "cara" do Terrain: vox:FillCylinder, vox:FillBall...)
 
 local Mapa = {}
 Mapa.dados = {}         -- [ilhaId] = { arena = CFrame, treinadores = {...}, ovo = CFrame, porto = CFrame }
@@ -127,11 +130,32 @@ raycastParams.FilterType = Enum.RaycastFilterType.Include
 -- altura do chão (terreno ou partes de chão) numa posição X/Z
 function Mapa.chao(x, z, yInicio)
 	local r = workspace:Raycast(Vector3.new(x, yInicio or 400, z), Vector3.new(0, -800, 0), raycastParams)
+	if not Blocos.pronto then
+		-- enquanto o mapa é gerado os blocos ainda não existem: usa a grade do Blocos
+		local yb, matb = Blocos.altura(x, z)
+		if yb and yb <= (yInicio or 400) and (not r or yb >= r.Position.Y) then
+			return yb, matb, nil
+		end
+	end
 	if r then return r.Position.Y, r.Material, r.Instance end
 	return nil
 end
 
+-- áreas reservadas (praça, arena, castelo...): a decoração não nasce dentro delas
+local reservas = {}
+local function reservar(x, z, raio)
+	table.insert(reservas, { x = x, z = z, r2 = raio * raio })
+	Blocos.proteger(x, z, raio)
+end
+local function reservado(x, z)
+	for _, r in ipairs(reservas) do
+		if (x - r.x) ^ 2 + (z - r.z) ^ 2 <= r.r2 then return true end
+	end
+	return false
+end
+
 local function noChao(x, z, yInicio)
+	if reservado(x, z) then return nil end
 	local y, mat = Mapa.chao(x, z, yInicio)
 	if not y or mat == M.Water then return nil end
 	return Vector3.new(x, y, z)
@@ -361,11 +385,12 @@ local function praca(pai, ilha, topo)
 	local c = Vector3.new(ilha.centro.X, topo, ilha.centro.Z)
 	if not ilha.flutuante then
 		-- troca a grama embaixo da praça por pedra (senão a grama 3D atravessa o chão)
-		terrain:FillCylinder(CFrame.new(c.X, topo - 2, c.Z), 4, 50, M.Cobblestone)
+		vox:FillCylinder(CFrame.new(c.X, topo - 2, c.Z), 4, 64, M.Cobblestone)
 	end
-	local chao = cilindro(pastaChao, 1, 44, CFrame.new(c + Vector3.new(0, 0.3, 0)), CORES.pedra, M.Cobblestone)
-	chao.Name = "Praca"
-	cilindro(pai, 1.2, 46, CFrame.new(c + Vector3.new(0, 0.1, 0)), CORES.pedraEscura, M.Slate)
+	-- praça quadrada (combina com o chão de blocos)
+	local chao = bloco(pastaChao, Vector3.new(88, 1, 88), CFrame.new(c + Vector3.new(0, 0.3, 0)), CORES.pedra, M.Cobblestone, "Praca")
+	bloco(pai, Vector3.new(92, 1.2, 92), CFrame.new(c + Vector3.new(0, 0.1, 0)), CORES.pedraEscura, M.Slate, "BordaPraca")
+	reservar(c.X, c.Z, 66)
 	-- totem central com o nome da ilha
 	local base = bloco(pai, Vector3.new(8, 3, 8), CFrame.new(c + Vector3.new(0, 2, 0)), CORES.pedraEscura, M.Slate)
 	local pilar = bloco(pai, Vector3.new(4, 12, 4), CFrame.new(c + Vector3.new(0, 9.5, 0)) * CFrame.Angles(0, math.rad(45), 0), ilha.cor, M.SmoothPlastic, "Totem")
@@ -407,6 +432,7 @@ local function porto(pai, ilha)
 	Deco.poste(m, (ponta * CFrame.new(-5, 0.5, 6)).Position, Color3.fromRGB(255, 200, 120))
 	-- onde o barco aparece (água ao lado do píer)
 	local spawnBarco = ponta * CFrame.new(16, -2.5, 0)
+	reservar(pos.X, pos.Z, 40)
 	return { cf = ponta, barco = spawnBarco }
 end
 
@@ -418,16 +444,16 @@ local function arena(pai, ilha, topo, rng)
 	local y = topo
 	if not ilha.flutuante then
 		-- aplaina o chão da arena
-		terrain:FillCylinder(CFrame.new(c.X, topo - 20, c.Z), 40, 36, Enum.Material[ilha.chao] or M.Grass)
-		terrain:FillCylinder(CFrame.new(c.X, topo + 15, c.Z), 30, 34, M.Air)
-		terrain:FillCylinder(CFrame.new(c.X, topo - 2, c.Z), 4, 33, M.Slate)
+		vox:FillCylinder(CFrame.new(c.X, topo - 20, c.Z), 40, 44, Enum.Material[ilha.chao] or M.Grass)
+		vox:FillCylinder(CFrame.new(c.X, topo + 15, c.Z), 30, 44, M.Air)
+		vox:FillCylinder(CFrame.new(c.X, topo - 2, c.Z), 4, 42, M.Slate)
 	end
 	local centro = Vector3.new(c.X, y, c.Z)
 	local m = modelo(pai, "ArenaChefe")
-	local chao = cilindro(pastaChao, 2, 30, CFrame.new(centro + Vector3.new(0, 1, 0)), Color3.fromRGB(70, 60, 90), M.Slate)
-	chao.Name = "ArenaChao"
-	cilindro(m, 0.2, 22, CFrame.new(centro + Vector3.new(0, 2.05, 0)), ilha.cor, M.Neon).Transparency = 0.5
-	cilindro(m, 0.25, 20, CFrame.new(centro + Vector3.new(0, 2.1, 0)), Color3.fromRGB(70, 60, 90), M.Slate)
+	bloco(pastaChao, Vector3.new(60, 2, 60), CFrame.new(centro + Vector3.new(0, 1, 0)), Color3.fromRGB(70, 60, 90), M.Slate, "ArenaChao")
+	bloco(m, Vector3.new(44, 0.2, 44), CFrame.new(centro + Vector3.new(0, 2.05, 0)), ilha.cor, M.Neon, "ArenaLinha").Transparency = 0.5
+	bloco(m, Vector3.new(40, 0.25, 40), CFrame.new(centro + Vector3.new(0, 2.1, 0)), Color3.fromRGB(70, 60, 90), M.Slate, "ArenaMeio")
+	reservar(centro.X, centro.Z, 46)
 	for i = 1, 8 do
 		local ang = i / 8 * math.pi * 2
 		local pp = centro + Vector3.new(math.cos(ang) * 29, 0, math.sin(ang) * 29)
@@ -625,7 +651,7 @@ function BIOMAS.Pantano(pai, ilha, rng)
 		local x, z = pontoAnel(ilha, rng, 0.35, 0.85)
 		local y = Mapa.chao(x, z)
 		if y and y > 2 then
-			terrain:FillCylinder(CFrame.new(x, y - 2, z), 4, rng:NextNumber(8, 16), M.Water)
+			vox:FillCylinder(CFrame.new(x, y - 2, z), 4, rng:NextNumber(8, 16), M.Water)
 		end
 	end
 	-- névoa
@@ -640,9 +666,9 @@ end
 function BIOMAS.Gelo(pai, ilha, rng)
 	-- montanha de neve
 	local x, z = pontoLivre(ilha, rng)
-	terrain:FillBall(Vector3.new(x, -30, z), 95, M.Snow)
-	terrain:FillBall(Vector3.new(x, 20, z), 55, M.Glacier)
-	terrain:FillBall(Vector3.new(x, 48, z), 30, M.Snow)
+	vox:FillBall(Vector3.new(x, -30, z), 95, M.Snow)
+	vox:FillBall(Vector3.new(x, 20, z), 55, M.Glacier)
+	vox:FillBall(Vector3.new(x, 48, z), 30, M.Snow)
 	espalhar(pai, ilha, rng, 50, 0.28, 0.95, Deco.pinheiro)
 	espalhar(pai, ilha, rng, 35, 0.3, 0.95, Deco.espinhoGelo)
 	local neve = bloco(pai, Vector3.new(ilha.raio * 2, 1, ilha.raio * 2), CFrame.new(ilha.centro + Vector3.new(0, 90, 0)), Color3.new(1, 1, 1))
@@ -656,9 +682,9 @@ end
 function BIOMAS.Vulcao(pai, ilha, rng)
 	local x, z = pontoLivre(ilha, rng)
 	for i = 0, 6 do
-		terrain:FillCylinder(CFrame.new(x, 4 + i * 12, z), 12, 80 - i * 10, i < 4 and M.Basalt or M.CrackedLava)
+		vox:FillCylinder(CFrame.new(x, 4 + i * 12, z), 12, 80 - i * 10, i < 4 and M.Basalt or M.CrackedLava)
 	end
-	terrain:FillCylinder(CFrame.new(x, 82, z), 14, 14, M.Air)
+	vox:FillCylinder(CFrame.new(x, 82, z), 14, 14, M.Air)
 	local lava = cilindro(pai, 2, 13, CFrame.new(x, 76, z), Color3.fromRGB(255, 100, 20), M.Neon)
 	luz(lava, Color3.fromRGB(255, 120, 30), 60, 4)
 	particulas(lava, { Rate = 15, Lifetime = NumberRange.new(4, 6), Speed = NumberRange.new(10, 20), Size = NumberSequence.new(8, 20),
@@ -706,7 +732,8 @@ end
 function BIOMAS.Abismo(pai, ilha, rng)
 	-- buraco sem fundo (com água bem lá embaixo)
 	local x, z = pontoLivre(ilha, rng)
-	terrain:FillCylinder(CFrame.new(x, -5, z), 80, 40, M.Air)
+	vox:FillCylinder(CFrame.new(x, -5, z), 80, 40, M.Air)
+	terrain:FillCylinder(CFrame.new(x, -18, z), 40, 40, M.Air)
 	terrain:FillCylinder(CFrame.new(x, -42, z), 6, 40, M.Water)
 	local brilho = cilindro(pai, 1, 38, CFrame.new(x, -36, z), Color3.fromRGB(150, 60, 255), M.Neon)
 	brilho.Transparency = 0.3
@@ -734,7 +761,7 @@ function BIOMAS.Pirata(pai, ilha, rng, topo)
 	local x, z = pontoLivre(ilha, rng)
 	local p = noChao(x, z)
 	if p then
-		terrain:FillCylinder(CFrame.new(x, p.Y - 3, z), 6, 34, M.Rock)
+		vox:FillCylinder(CFrame.new(x, p.Y - 3, z), 6, 34, M.Rock)
 		Cons.rochaCaveira(pai, CFrame.lookAt(p, Vector3.new(c.X, p.Y, c.Z)), rng)
 		for i = 1, 4 do
 			local a = i * 1.4
@@ -745,8 +772,8 @@ function BIOMAS.Pirata(pai, ilha, rng, topo)
 	-- farol num penhasco perto da beira
 	local aF = (ilha._anguloArena or 0) + math.pi * 0.75
 	local fx, fz = c.X + math.cos(aF) * R * 0.82, c.Z + math.sin(aF) * R * 0.82
-	terrain:FillCylinder(CFrame.new(fx, 8, fz), 26, 22, M.Rock)
-	terrain:FillCylinder(CFrame.new(fx, 21.5, fz), 1, 22, M.Grass)
+	vox:FillCylinder(CFrame.new(fx, 8, fz), 26, 22, M.Rock)
+	vox:FillCylinder(CFrame.new(fx, 21.5, fz), 1, 22, M.Grass)
 	Cons.farol(pai, CFrame.new(fx, 22, fz))
 	for i = -1, 1 do
 		local ang = aF + i * 0.08
@@ -772,8 +799,8 @@ function BIOMAS.Doce(pai, ilha, rng, topo)
 	local x, z = pontoLivre(ilha, rng)
 	local p = noChao(x, z)
 	if p then
-		terrain:FillCylinder(CFrame.new(x, p.Y - 4, z), 8, 48, M.Salt)
-		terrain:FillCylinder(CFrame.new(x, p.Y + 40, z), 80, 48, M.Air)
+		vox:FillCylinder(CFrame.new(x, p.Y - 4, z), 8, 48, M.Salt)
+		vox:FillCylinder(CFrame.new(x, p.Y + 40, z), 80, 48, M.Air)
 		Cons.boloGigante(pai, CFrame.lookAt(Vector3.new(x, p.Y, z), Vector3.new(c.X, p.Y, c.Z)), rng)
 	end
 	-- rio de chocolate atravessando a ilha (faixa de Part marrom brilhante sobre o chão)
@@ -906,8 +933,9 @@ local function parkourDaIlha(pai, ilha, rng, topo, matChao)
 	local d = ilha.raio * 0.62
 	local x, z = ilha.centro.X + math.cos(a) * d, ilha.centro.Z + math.sin(a) * d
 	-- limpa os morros e aplaina o chão em volta da torre
-	terrain:FillCylinder(CFrame.new(x, topo - 10, z), 20, 30, matChao)
-	terrain:FillCylinder(CFrame.new(x, topo + 70, z), 140, 30, M.Air)
+	vox:FillCylinder(CFrame.new(x, topo - 10, z), 20, 30, matChao)
+	vox:FillCylinder(CFrame.new(x, topo + 70, z), 140, 30, M.Air)
+	reservar(x, z, 32)
 	torreParkour(pai, ilha, rng, Vector3.new(x, topo, z), CORES_PARKOUR[ilha.id] or { ilha.cor, CORES.pedraEscura })
 end
 
@@ -935,9 +963,9 @@ function lago(ilha, rng)
 	local x, z = ilha.centro.X + math.cos(a) * d, ilha.centro.Z + math.sin(a) * d
 	local r = ilha.raio * 0.09
 	local agua = ilha.id == "Gelo" and M.Ice or M.Water
-	terrain:FillCylinder(CFrame.new(x, TOPO + 15, z), 34, r + 6, M.Air)
-	terrain:FillCylinder(CFrame.new(x, TOPO - 10, z), 6, r + 8, M.Sand)
-	terrain:FillCylinder(CFrame.new(x, TOPO - 4, z), 6, r, agua)
+	vox:FillCylinder(CFrame.new(x, TOPO + 15, z), 34, r + 6, M.Air)
+	vox:FillCylinder(CFrame.new(x, TOPO - 10, z), 6, r + 8, M.Sand)
+	vox:FillCylinder(CFrame.new(x, TOPO - 4, z), 6, r, agua)
 	-- pedrinhas na beira
 	for i = 1, 14 do
 		local ang = i / 14 * math.pi * 2
@@ -954,7 +982,7 @@ function trilha(ilha, matChao)
 		local p = ilha.centro + dir * dist
 		local y, matAqui = Mapa.chao(p.X, p.Z)
 		if y and matAqui ~= M.Water and y > 1 then
-			terrain:FillBlock(CFrame.lookAt(Vector3.new(p.X, y - 1.2, p.Z), Vector3.new(p.X, y - 1.2, p.Z) + dir), Vector3.new(11, 3, 8), mat)
+			vox:FillBlock(CFrame.lookAt(Vector3.new(p.X, y - 1.2, p.Z), Vector3.new(p.X, y - 1.2, p.Z) + dir), Vector3.new(11, 3, 8), mat)
 		end
 	end
 end
@@ -962,6 +990,30 @@ end
 ---------------------------------------------------------------------
 -- GERAÇÃO DE UMA ILHA DE TERRENO
 ---------------------------------------------------------------------
+
+-- castelo da ilha: entre a arena e a torre de parkour, com o portão virado para a praça
+local function castelo(pai, ilha, topo, matChao, angulo, dist)
+	local a = angulo or ((ilha._anguloArena or 0) + math.pi / 4)
+	local d = dist or ilha.raio * 0.36
+	local x, z = ilha.centro.X + math.cos(a) * d, ilha.centro.Z + math.sin(a) * d
+	if not ilha.flutuante then
+		vox:FillCylinder(CFrame.new(x, topo - 10, z), 20, 50, matChao)
+		vox:FillCylinder(CFrame.new(x, topo + 60, z), 120, 50, M.Air)
+	end
+	local pos = Vector3.new(x, topo, z)
+	local m, info = Castelos.construir(pai, CFrame.lookAt(pos, Vector3.new(ilha.centro.X, topo, ilha.centro.Z)), ilha.id)
+	-- o pátio, as muralhas e as escadas são chão (o raio dos monstros e baús acha eles)
+	for _, p in ipairs(m:GetDescendants()) do
+		if p:IsA("BasePart") and (p.Name == "Patio" or p.Name == "Degrau" or p.Name == "DegrauTorre" or p.Name == "TopoTorre") then
+			p.Parent = pastaChao
+		end
+	end
+	if info.placa then
+		placa(info.placa, "🏰 " .. info.nome, Color3.fromRGB(255, 235, 170), UDim2.fromOffset(340, 50), Vector3.new(0, 3, 0), 220)
+	end
+	reservar(x, z, 50)
+	return info.topo
+end
 
 local function gerarIlha(ilha)
 	local rng = Random.new(1000 + ilha.indice * 77)
@@ -973,27 +1025,27 @@ local function gerarIlha(ilha)
 	local pai = modelo(pasta, "Ilha_" .. ilha.id)
 
 	-- praia (bordas irregulares)
-	terrain:FillCylinder(CFrame.new(c.X, -16, c.Z), 36, R, matBeira)
+	vox:FillCylinder(CFrame.new(c.X, -16, c.Z), 36, R, matBeira)
 	for i = 1, 16 do
 		local a = i / 16 * math.pi * 2 + rng:NextNumber(-0.2, 0.2)
 		local r = R * rng:NextNumber(0.12, 0.22)
 		local d = R * rng:NextNumber(0.88, 1.02)
-		terrain:FillBall(Vector3.new(c.X + math.cos(a) * d, 2 - r * 0.92, c.Z + math.sin(a) * d), r, matBeira)
+		vox:FillBall(Vector3.new(c.X + math.cos(a) * d, 2 - r * 0.92, c.Z + math.sin(a) * d), r, matBeira)
 	end
 	task.wait()
 	-- platô principal
-	terrain:FillCylinder(CFrame.new(c.X, TOPO - 20, c.Z), 40, R * 0.78, matChao)
+	vox:FillCylinder(CFrame.new(c.X, TOPO - 20, c.Z), 40, R * 0.78, matChao)
 	-- morros
 	for _ = 1, 40 do
 		local a = rng:NextNumber(0, math.pi * 2)
 		local d = R * rng:NextNumber(0.5, 0.8)
 		local r = R * rng:NextNumber(0.1, 0.2)
 		local altura = rng:NextNumber(6, 28)
-		terrain:FillBall(Vector3.new(c.X + math.cos(a) * d, TOPO + altura - r, c.Z + math.sin(a) * d), r, rng:NextNumber() < 0.5 and matMorro or matChao)
+		vox:FillBall(Vector3.new(c.X + math.cos(a) * d, TOPO + altura - r, c.Z + math.sin(a) * d), r, rng:NextNumber() < 0.5 and matMorro or matChao)
 	end
 	-- garante a praça plana no meio
-	terrain:FillCylinder(CFrame.new(c.X, TOPO - 10, c.Z), 20, 55, matChao)
-	terrain:FillCylinder(CFrame.new(c.X, TOPO + 25, c.Z), 50, 55, M.Air)
+	vox:FillCylinder(CFrame.new(c.X, TOPO - 10, c.Z), 20, 66, matChao)
+	vox:FillCylinder(CFrame.new(c.X, TOPO + 25, c.Z), 50, 66, M.Air)
 	task.wait()
 
 	praca(pai, ilha, TOPO)
@@ -1006,6 +1058,8 @@ local function gerarIlha(ilha)
 	pcall(trilha, ilha, matChao)
 	local okP, errP = pcall(parkourDaIlha, pai, ilha, rng, TOPO, matChao)
 	if not okP then warn("[Mapa] parkour " .. ilha.id .. ": " .. tostring(errP)) end
+	local okC, errC = pcall(function() d.castelo = castelo(pai, ilha, TOPO, matChao) end)
+	if not okC then warn("[Mapa] castelo " .. ilha.id .. ": " .. tostring(errC)) end
 	local bioma = BIOMAS[ilha.id]
 	if bioma then bioma(pai, ilha, rng, TOPO) end
 	Mapa.dados[ilha.id] = d
@@ -1019,22 +1073,29 @@ local function gerarCeu(ilha)
 	local c = ilha.centro
 	local pai = modelo(pasta, "Ilha_" .. ilha.id)
 	local topo = c.Y
-	-- plataforma central de nuvem
-	local base = cilindro(pastaChao, 6, ilha.raio * 0.55, CFrame.new(c + Vector3.new(0, -3, 0)), Color3.fromRGB(255, 255, 255), M.SmoothPlastic)
-	base.Name = "NuvemBase"
+	local BRANCO_NUVEM = Color3.fromRGB(250, 250, 255)
+	Blocos.referencia = topo
+	-- plataforma central de nuvem feita de blocos, com "barriga" em degraus por baixo
+	local rBase = ilha.raio * 0.55
+	vox:FillCylinder(CFrame.new(c + Vector3.new(0, -6, 0)), 12, rBase, M.Cloud, BRANCO_NUVEM)
 	for i = 1, 26 do
 		local a = i / 26 * math.pi * 2
 		local d = ilha.raio * rng:NextNumber(0.45, 0.6)
 		local s = rng:NextNumber(18, 34)
-		bloco(pastaChao, Vector3.new(s, s * 0.45, s), CFrame.new(c + Vector3.new(math.cos(a) * d, -s * 0.2, math.sin(a) * d)) * CFrame.Angles(0, a, 0), Color3.fromRGB(250, 250, 255), M.SmoothPlastic, "Nuvem")
+		local p = c + Vector3.new(math.cos(a) * d, 0, math.sin(a) * d)
+		local alto = (rng:NextNumber() < 0.4) and 4 or 0 -- uns montinhos de nuvem
+		vox:FillCylinder(CFrame.new(p + Vector3.new(0, alto - 6, 0)), 12, s / 2, M.Cloud, BRANCO_NUVEM)
 	end
+	vox:Barriga(c + Vector3.new(0, -8, 0), ilha.raio * 0.62, 70)
 	-- ilhotas flutuantes ao redor ligadas por pontes de arco-íris
 	local cores = { Color3.fromRGB(255, 80, 80), Color3.fromRGB(255, 170, 40), Color3.fromRGB(255, 240, 60), Color3.fromRGB(80, 220, 90), Color3.fromRGB(60, 160, 255), Color3.fromRGB(170, 90, 255) }
 	for i = 1, 5 do
 		local a = i / 5 * math.pi * 2 + 0.3
-		local alvo = c + Vector3.new(math.cos(a) * ilha.raio * 0.95, rng:NextNumber(-10, 25), math.sin(a) * ilha.raio * 0.95)
-		cilindro(pastaChao, 4, 22, CFrame.new(alvo - Vector3.new(0, 2, 0)), Color3.fromRGB(255, 255, 255)).Name = "NuvemIlhota"
-		Deco.nuvem(pai, alvo - Vector3.new(0, 8, 0), rng, false)
+		local dy = math.floor(rng:NextNumber(-10, 25) / 4 + 0.5) * 4 -- alinhado com os degraus dos blocos
+		local alvo = c + Vector3.new(math.cos(a) * ilha.raio * 0.95, dy, math.sin(a) * ilha.raio * 0.95)
+		vox:FillCylinder(CFrame.new(alvo - Vector3.new(0, 4, 0)), 8, 22, M.Cloud, BRANCO_NUVEM)
+		vox:Barriga(alvo - Vector3.new(0, 4, 0), 24, 18)
+		Deco.nuvem(pai, alvo - Vector3.new(0, 12, 0), rng, false)
 		Deco.cristal(pai, alvo + Vector3.new(6, 0, 0), rng, Color3.fromRGB(255, 200, 255))
 		local inicio = c + Vector3.new(math.cos(a) * ilha.raio * 0.5, 0, math.sin(a) * ilha.raio * 0.5)
 		local fim = alvo
@@ -1067,6 +1128,12 @@ local function gerarCeu(ilha)
 	d.arena = arena(pai, ilha, topo, rng)
 	d.treinadores = treinadores(pai, ilha, topo)
 	d.ovo = barracaOvo(pai, ilha, topo)
+	-- castelo nas nuvens, do lado oposto da arena
+	local okC, errC = pcall(function() d.castelo = castelo(pai, ilha, topo, M.Cloud, (ilha._anguloArena or 0) + math.pi, 130) end)
+	if not okC then warn("[Mapa] castelo Ceu: " .. tostring(errC)) end
+	reservar(c.X - 40, c.Z, 12) -- lançador de volta
+	reservar(c.X + 50, c.Z, 20) -- templo
+	Blocos.referencia = TOPO
 	Mapa.dados[ilha.id] = d
 end
 
@@ -1141,16 +1208,17 @@ local function gerarEspaco(ilha)
 	local matSolo = ehLua and M.Slate or M.Glass
 	local rBase = R * 0.62
 
-	-- solo principal (topo em c.Y) e a "barriga" redonda embaixo
-	local solo = cilindro(pastaChao, 12, rBase, CFrame.new(c - Vector3.new(0, 6, 0)), corSolo, matSolo)
-	solo.Name = "SoloEspaco"
-	parte(pai, { Shape = Enum.PartType.Ball, Size = Vector3.one * rBase * 2, CFrame = CFrame.new(c - Vector3.new(0, rBase + 8, 0)), Color = corSolo:Lerp(Color3.new(0, 0, 0), 0.15), Material = matSolo, Name = "Planetoide" })
-	-- borda irregular
+	-- solo principal (topo em c.Y) feito de blocos, com a "barriga" em degraus embaixo
+	Blocos.referencia = c.Y
+	vox:FillCylinder(CFrame.new(c - Vector3.new(0, 6, 0)), 12, rBase, matSolo, corSolo)
+	-- borda irregular (montinhos de bloco)
 	for i = 1, 36 do
 		local a = i / 36 * math.pi * 2
 		local s = rng:NextNumber(14, 26)
-		bloco(pastaChao, Vector3.new(s, rng:NextNumber(3, 9), s), CFrame.new(c + Vector3.new(math.cos(a) * rBase, -2, math.sin(a) * rBase)) * CFrame.Angles(0, a, 0), corBorda, matSolo, "BordaEspaco")
+		local alto = (i % 3 == 0) and 4 or 0
+		vox:FillCylinder(CFrame.new(c + Vector3.new(math.cos(a) * rBase, alto - 6, math.sin(a) * rBase)), 12, s / 2, matSolo, corBorda)
 	end
+	vox:Barriga(c - Vector3.new(0, 8, 0), rBase + 14, rBase * 0.85)
 	if not ehLua then
 		-- anel neon em volta da Nebulosa
 		local anel = parte(pai, { Shape = Enum.PartType.Cylinder, Size = Vector3.new(1, rBase * 2 + 30, rBase * 2 + 30), CFrame = CFrame.new(c - Vector3.new(0, 4, 0)) * CFrame.Angles(0, 0, math.rad(90)),
@@ -1164,10 +1232,10 @@ local function gerarEspaco(ilha)
 		local d = rng:NextNumber(60, rBase - 25)
 		local r = rng:NextNumber(6, 16)
 		local p = c + Vector3.new(math.cos(a) * d, 0, math.sin(a) * d)
-		cilindro(pai, 1.2, r + 2.5, CFrame.new(p + Vector3.new(0, 0.3, 0)), corBorda, matSolo).Name = "BordaCratera"
-		local fundo = cilindro(pai, 1.4, r, CFrame.new(p + Vector3.new(0, 0.35, 0)), corDetalhe, ehLua and M.Slate or M.Neon)
-		fundo.Name = "Cratera"
-		if not ehLua then fundo.Transparency = 0.3 end
+		-- cratera = buraco de 1 bloco com o fundo colorido e a beirada mais clara
+		vox:FillCylinder(CFrame.new(p - Vector3.new(0, 1, 0)), 2, r + 4, matSolo, corBorda)
+		vox:FillCylinder(CFrame.new(p), 8, r, M.Air)
+		vox:FillCylinder(CFrame.new(p - Vector3.new(0, 5, 0)), 2, r, ehLua and M.Slate or M.Neon, corDetalhe)
 	end
 	-- cristais e pedras
 	for _ = 1, 40 do
@@ -1192,12 +1260,11 @@ local function gerarEspaco(ilha)
 	local anterior = nil
 	for i = 1, 5 do
 		local a = i / 5 * math.pi * 2 + 0.6
-		local alt = rng:NextNumber(-20, 70)
+		local alt = math.floor(rng:NextNumber(-20, 70) / 4 + 0.5) * 4 -- alinhado com os degraus dos blocos
 		local pos = c + Vector3.new(math.cos(a) * (R * 0.95), alt, math.sin(a) * (R * 0.95))
 		local s = rng:NextNumber(22, 30)
-		parte(pastaChao, { Shape = Enum.PartType.Cylinder, Size = Vector3.new(6, s * 2, s * 2), CFrame = CFrame.new(pos - Vector3.new(0, 3, 0)) * CFrame.Angles(0, 0, math.rad(90)),
-			Color = corPedra, Material = M.Slate, Name = "Asteroide" })
-		parte(pai, { Shape = Enum.PartType.Ball, Size = Vector3.one * s * 1.6, CFrame = CFrame.new(pos - Vector3.new(0, s * 0.75, 0)), Color = corPedra:Lerp(Color3.new(0, 0, 0), 0.2), Material = M.Slate, Name = "AsteroideBaixo" })
+		vox:FillCylinder(CFrame.new(pos - Vector3.new(0, 4, 0)), 8, s, M.Slate, corPedra)
+		vox:Barriga(pos - Vector3.new(0, 4, 0), s + 2, s * 0.8)
 		Deco.cristal(pai, pos + Vector3.new(rng:NextNumber(-6, 6), 0, rng:NextNumber(-6, 6)), rng, corDetalhe)
 		moedaParkour(pai, pos + Vector3.new(0, 3, 0), ilha, 2)
 		-- caminho vindo da borda do solo
@@ -1244,6 +1311,9 @@ local function gerarEspaco(ilha)
 	d.arena = arena(pai, ilha, c.Y, rng)
 	d.treinadores = treinadores(pai, ilha, c.Y)
 	d.ovo = barracaOvo(pai, ilha, c.Y)
+	reservar(pPad.X, pPad.Z, 26) -- foguete e lançadores
+	reservar(pBase.X, pBase.Z, 40) -- base espacial
+	Blocos.referencia = TOPO
 	Mapa.dados[ilha.id] = d
 end
 
@@ -1303,15 +1373,17 @@ local function extrasPrado()
 		Color = ColorSequence.new(Color3.fromRGB(150, 240, 255)), LightEmission = 1, SpreadAngle = Vector2.new(8, 8) })
 	placa(pad, "🚀 LANÇADOR PARA O CÉU (Nv. 60 recomendado)", Color3.fromRGB(200, 250, 255), UDim2.fromOffset(420, 46), Vector3.new(0, 7, 0), 160)
 	plataforma.Name = "BaseLancador"
+	reservar(p.X, p.Z, 16)
 	-- foguete para a Lua de Queijo
 	local aF = math.rad(215)
 	local posF = c + Vector3.new(math.cos(aF) * 100, 0, math.sin(aF) * 100)
 	local pF = noChao(posF.X, posF.Z) or posF
-	terrain:FillCylinder(CFrame.new(pF.X, pF.Y - 6, pF.Z), 12, 24, M.Grass)
-	terrain:FillCylinder(CFrame.new(pF.X, pF.Y + 30, pF.Z), 60, 24, M.Air)
+	vox:FillCylinder(CFrame.new(pF.X, pF.Y - 6, pF.Z), 12, 24, M.Grass)
+	vox:FillCylinder(CFrame.new(pF.X, pF.Y + 30, pF.Z), 60, 24, M.Air)
 	cilindro(pastaChao, 2, 22, CFrame.new(pF + Vector3.new(0, 0.5, 0)), Color3.fromRGB(70, 70, 85), M.Metal).Name = "BaseFoguete"
 	foguete(pai, CFrame.new(pF + Vector3.new(-10, 1.5, 0)), Color3.fromRGB(240, 240, 250), Color3.fromRGB(230, 60, 60))
 	padLancador(pai, pF + Vector3.new(9, 1, 0), "Lua", "🌙 FOGUETE PARA A LUA DE QUEIJO (Nv. 80)", Color3.fromRGB(255, 210, 80))
+	reservar(pF.X, pF.Z, 26)
 	-- placar do ranking (quem mais clicou no mundo todo) virado para o spawn
 	local aR = math.rad(330)
 	local posR = c + Vector3.new(math.cos(aR) * 42, 0, math.sin(aR) * 42)
@@ -1416,10 +1488,34 @@ function Mapa.gerar()
 	end
 	local ok, err = pcall(extrasPrado)
 	if not ok then warn("[Mapa] extras do Prado: " .. tostring(err)) end
+	-- agora sim cria as peças do chão de blocos
+	local okB, nBlocos = pcall(Blocos.materializar, pastaChao)
+	if okB then
+		print(("[Mapa] chão de blocos: %d peças"):format(nBlocos))
+	else
+		warn("[Mapa] erro nos blocos: " .. tostring(nBlocos))
+	end
 	animarMapa()
 	Mapa.pronto = true
 	Mapa.aoFicarPronto:Fire()
 	print(("[Mapa] gerado em %.1fs"):format(os.clock() - t0))
+end
+
+-- Só para as prévias fora do Studio (tools/preview): gera algumas ilhas dentro de "pai"
+function Mapa._previa(pai, ids)
+	Blocos._reiniciar()
+	pasta = Instance.new("Folder")
+	pasta.Name = "Mapa"
+	pasta.Parent = pai
+	pastaChao = Instance.new("Folder")
+	pastaChao.Name = "Chao"
+	pastaChao.Parent = pasta
+	for _, id in ipairs(ids) do
+		local ilha = Ilhas.porId[id]
+		if ilha.espacial then gerarEspaco(ilha) elseif ilha.flutuante then gerarCeu(ilha) else gerarIlha(ilha) end
+		if id == "Prado" then extrasPrado() end
+	end
+	return Blocos.materializar(pastaChao), pasta
 end
 
 function Mapa.esperarPronto()

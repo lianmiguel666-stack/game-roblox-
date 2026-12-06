@@ -13,3 +13,12 @@ node tools/preview/render.js /tmp/cenas.json docs/previa 4
 ```
 
 Nas maquetes das ilhas o chão é feito de colunas de blocos só para a foto; no jogo é Terrain.
+
+## Chão de blocos, castelos e mobs com articulações
+
+```bash
+python3 tools/preview/cena.py tools/preview/cenas_blocos.lua /tmp/blocos.json  # roda o Mapa.lua de verdade (Prado, Doce, Gelo, Vulcão, Céu, Lua) + todos os castelos
+python3 tools/preview/cena.py tools/preview/cenas_mobs.lua /tmp/mobs.json      # monstros com joelho/cotovelo em 3 poses
+node tools/preview/render.js /tmp/blocos.json docs/previa-blocos 3
+```
+`mock_extra.lua` completa as imitações do Roblox (CFrame.lookAt, Enum, serviços, Random com limites).
