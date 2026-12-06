@@ -25,13 +25,17 @@ Ilhas.lista = {
 		chao = "Snow", beira = "Glacier", morro = "Ice", cor = Color3.fromRGB(230, 245, 255), ceu = "frio" },
 	{ id = "Cidade",   nome = "Cidade Buzina",        icone = "🏙️", centro = Vector3.new(3476, 0, 1310), raio = 589, nivel = 50,
 		chao = "Pavement", beira = "Concrete", morro = "Concrete", cor = Color3.fromRGB(150, 150, 160), ceu = "noite" },
-	{ id = "Ceu",      nome = "Céu de Algodão",      icone = "☁️", centro = Vector3.new(402, 520, -554), raio = 400, nivel = 60,
+	{ id = "Ceu",      nome = "Céu de Algodão",      icone = "☁️", centro = Vector3.new(646, 520, -890), raio = 400, nivel = 60,
 		chao = "Cloud", beira = "Cloud", morro = "Cloud", cor = Color3.fromRGB(255, 255, 255), ceu = "ceu", flutuante = true,
-		desc = "Só dá para chegar pelo Lançador no Prado." },
+		desc = "Chegue pelo Lançador ou escalando o Pé de Feijão do Prado." },
+	-- (o Céu ficava em cima da praia do Prado e as colunas de blocos das duas ilhas se misturavam,
+	-- virando paredões de nuvem do chão até o céu. Agora fica mais longe, sem encostar no Prado.)
 	{ id = "Abismo",   nome = "Abismo do Bug",    icone = "🕳️", centro = Vector3.new(-3476, 0, 806), raio = 542, nivel = 75,
 		chao = "Slate", beira = "Basalt", morro = "Slate", cor = Color3.fromRGB(60, 40, 80), ceu = "sombrio" },
 	-- ILHAS ESPACIAIS: flutuam bem alto, gravidade baixa. Chega pelo Foguete no Prado.
-	{ id = "Lua",      nome = "Lua de Queijo",       icone = "🌙", centro = Vector3.new(-1462, 1100, 2438), raio = 488, nivel = 80,
+	-- (a Lua ficava em cima do Pântano: as colunas de blocos viravam paredões do Pântano até a Lua.
+	-- Ilhas no alto NÃO podem ficar em cima de outra ilha: confira com tools/checar/teste_colunas.lua)
+	{ id = "Lua",      nome = "Lua de Queijo",       icone = "🌙", centro = Vector3.new(-1750, 1100, 3000), raio = 488, nivel = 80,
 		chao = "Slate", beira = "Slate", morro = "Slate", cor = Color3.fromRGB(255, 215, 90), ceu = "espaco", flutuante = true, espacial = true,
 		desc = "Pegue o Foguete no Prado. Gravidade baixa!" },
 	{ id = "Nebulosa", nome = "Nebulosa Neon",       icone = "🌌", centro = Vector3.new(1788, 1400, 2762), raio = 439, nivel = 92,

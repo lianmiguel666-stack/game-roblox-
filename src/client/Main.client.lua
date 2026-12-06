@@ -4,9 +4,9 @@ local raiz = script.Parent
 local ordem = {
 	raiz.Estado,
 	raiz.UI.Tema, raiz.UI.Notificacoes, raiz.UI.Hud, raiz.UI.Inventario, raiz.UI.Lojas, raiz.UI.Ovos,
-	raiz.UI.Captura, raiz.UI.Batalha, raiz.UI.Troca, raiz.UI.Extras, raiz.UI.TelaInicio,
+	raiz.UI.Captura, raiz.UI.Batalha, raiz.UI.Troca, raiz.UI.Extras, raiz.UI.Missoes, raiz.UI.ZonaOvos, raiz.UI.TelaInicio,
 	raiz.Controladores.Ambiente, raiz.Controladores.Pets, raiz.Controladores.Poderes, raiz.Controladores.Movimento,
-	raiz.Controladores.Transporte, raiz.Controladores.Efeitos, raiz.Controladores.Mundo, raiz.Controladores.Aventura, raiz.Controladores.Pincel, raiz.Controladores.AnimarMapa,
+	raiz.Controladores.Transporte, raiz.Controladores.Efeitos, raiz.Controladores.Mundo, raiz.Controladores.Aventura, raiz.Controladores.Pincel, raiz.Controladores.AnimarMapa, raiz.Controladores.Atracoes,
 }
 
 for _, modulo in ipairs(ordem) do

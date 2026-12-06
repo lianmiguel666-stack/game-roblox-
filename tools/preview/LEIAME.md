@@ -48,3 +48,11 @@ ffmpeg -framerate 24 -i /tmp/quadros/q%04d.png -pix_fmt yuv420p animacoes.mp4
 python3 tools/preview/cena.py tools/preview/cenas_modelos.lua /tmp/mod.json && node tools/preview/render.js /tmp/mod.json /tmp/pm 3 640 520
 python3 tools/preview/cena.py tools/preview/cenas_prado_casas.lua /tmp/prado.json && node tools/preview/render.js /tmp/prado.json /tmp/pp 3
 ```
+
+## Construções novas, desafios, segredos, Zona dos Ovos e Pé de Feijão
+
+```bash
+python3 tools/preview/cena.py tools/preview/cenas_estruturas.lua /tmp/est.json
+node tools/preview/render.js /tmp/est.json /tmp/prev-est 1
+# só algumas cenas: printf 'SO_CENAS = { ["prado-zona-ovos"]=true }\n' > /tmp/pre.lua; CENA_PRE=/tmp/pre.lua python3 ...
+```

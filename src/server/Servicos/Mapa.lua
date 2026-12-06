@@ -17,6 +17,7 @@ local Blocos = require(script.Parent.Blocos)
 local Castelos = require(Shared.Castelos)
 local Barcos = require(Shared.Barcos)
 local Identidade = require(Shared.IdentidadeIlhas)
+local Estruturas = require(script.Parent.Estruturas) -- construções grandes, parkours novos, segredos, Zona dos Ovos
 local vox = Blocos -- chão de blocos quadrados (mesma "cara" do Terrain: vox:FillCylinder, vox:FillBall...)
 
 local Mapa = {}
@@ -1233,6 +1234,14 @@ function RELEVOS.gotinhas(ilha, rng, matChao, matMorro)
 	end
 end
 
+-- ajudantes que o módulo Estruturas usa
+Estruturas.configurar({
+	bloco = bloco, cilindro = cilindro, placa = placa, prompt = prompt, luz = luz, particulas = particulas,
+	vox = vox, reservar = reservar, chao = Mapa.chao, npc = function(...) return Mapa.npc(...) end,
+	moeda = function(...) return moedaParkour(...) end,
+	pastaChao = function() return pastaChao end,
+})
+
 local function gerarIlha(ilha)
 	local rng = Random.new(1000 + ilha.indice * 77)
 	local c = ilha.centro
@@ -1274,6 +1283,9 @@ local function gerarIlha(ilha)
 	if not okP then warn("[Mapa] parkour " .. ilha.id .. ": " .. tostring(errP)) end
 	local okC, errC = pcall(function() d.castelo = castelo(pai, ilha, TOPO, matChao) end)
 	if not okC then warn("[Mapa] castelo " .. ilha.id .. ": " .. tostring(errC)) end
+	-- construções grandes, mirante, desafio de parkour e segredos (antes da decoração)
+	local okE, errE = pcall(Estruturas.ilha, pai, ilha, rng, TOPO)
+	if not okE then warn("[Mapa] estruturas " .. ilha.id .. ": " .. tostring(errE)) end
 	local bioma = BIOMAS[ilha.id]
 	if bioma then bioma(pai, ilha, rng, TOPO) end
 	Mapa.dados[ilha.id] = d
@@ -1290,17 +1302,18 @@ local function gerarCeu(ilha)
 	local BRANCO_NUVEM = Color3.fromRGB(250, 250, 255)
 	Blocos.referencia = topo
 	-- plataforma central de nuvem feita de blocos, com "barriga" em degraus por baixo
-	local rBase = ilha.raio * 0.55
+	-- (maior que antes: mais espaço para andar e menos gente caindo da beira)
+	local rBase = ilha.raio * 0.7
 	vox:FillCylinder(CFrame.new(c + Vector3.new(0, -6, 0)), 12, rBase, M.Cloud, BRANCO_NUVEM)
 	for i = 1, 26 do
 		local a = i / 26 * math.pi * 2
-		local d = ilha.raio * rng:NextNumber(0.45, 0.6)
+		local d = ilha.raio * rng:NextNumber(0.6, 0.72)
 		local s = rng:NextNumber(18, 34)
 		local p = c + Vector3.new(math.cos(a) * d, 0, math.sin(a) * d)
 		local alto = (rng:NextNumber() < 0.4) and 4 or 0 -- uns montinhos de nuvem
 		vox:FillCylinder(CFrame.new(p + Vector3.new(0, alto - 6, 0)), 12, s / 2, M.Cloud, BRANCO_NUVEM)
 	end
-	vox:Barriga(c + Vector3.new(0, -8, 0), ilha.raio * 0.62, 70)
+	vox:Barriga(c + Vector3.new(0, -8, 0), ilha.raio * 0.78, 80)
 	-- ilhotas flutuantes ao redor ligadas por pontes de arco-íris
 	local cores = { Color3.fromRGB(255, 80, 80), Color3.fromRGB(255, 170, 40), Color3.fromRGB(255, 240, 60), Color3.fromRGB(80, 220, 90), Color3.fromRGB(60, 160, 255), Color3.fromRGB(170, 90, 255) }
 	for i = 1, 5 do
@@ -1324,12 +1337,7 @@ local function gerarCeu(ilha)
 		local d = rng:NextNumber(ilha.raio, ilha.raio * 2.2)
 		Deco.nuvem(pai, c + Vector3.new(math.cos(a) * d, rng:NextNumber(-60, 30), math.sin(a) * d), rng, false)
 	end
-	-- templo de ouro
-	local t = modelo(pai, "Templo")
-	for _, o in ipairs({ { -12, -12 }, { 12, -12 }, { -12, 12 }, { 12, 12 } }) do
-		bloco(t, Vector3.new(3, 16, 3), CFrame.new(c + Vector3.new(o[1] + 50, 8, o[2])), CORES.branco, M.Marble)
-	end
-	bloco(t, Vector3.new(30, 2, 30), CFrame.new(c + Vector3.new(50, 17, 0)), CORES.ouro, M.Neon)
+	-- (o templo pequeno virou o Templo dos Ventos, feito em Estruturas.ceu)
 	-- lançador de volta
 	local volta = cilindro(pai, 1, 6, CFrame.new(c + Vector3.new(-40, 0.6, 0)), Color3.fromRGB(80, 200, 255), M.Neon)
 	volta.Name = "LancadorVolta"
@@ -1346,7 +1354,8 @@ local function gerarCeu(ilha)
 	local okC, errC = pcall(function() d.castelo = castelo(pai, ilha, topo, M.Cloud, (ilha._anguloArena or 0) + math.pi, 130) end)
 	if not okC then warn("[Mapa] castelo Ceu: " .. tostring(errC)) end
 	reservar(c.X - 40, c.Z, 12) -- lançador de volta
-	reservar(c.X + 50, c.Z, 20) -- templo
+	local okE, errE = pcall(Estruturas.ceu, pai, ilha, rng, rBase)
+	if not okE then warn("[Mapa] estruturas Ceu: " .. tostring(errE)) end
 	Blocos.referencia = TOPO
 	Mapa.dados[ilha.id] = d
 end
@@ -1525,6 +1534,8 @@ local function gerarEspaco(ilha)
 	d.arena = arena(pai, ilha, c.Y, rng)
 	d.treinadores = treinadores(pai, ilha, c.Y)
 	d.ovo = barracaOvo(pai, ilha, c.Y)
+	local okE, errE = pcall(Estruturas.espaco, pai, ilha, rng, rBase)
+	if not okE then warn("[Mapa] estruturas " .. ilha.id .. ": " .. tostring(errE)) end
 	reservar(pPad.X, pPad.Z, 26) -- foguete e lançadores
 	reservar(pBase.X, pBase.Z, 40) -- base espacial
 	Blocos.referencia = TOPO
@@ -1639,6 +1650,9 @@ local function extrasPrado()
 	lay.Parent = corpo
 	luz(tela, Color3.fromRGB(255, 205, 50), 18, 1.5)
 	CollectionService:AddTag(tela, "PlacarRanking")
+	-- Zona dos Ovos (mercado e chocadeira separados) e o Pé de Feijão até o Céu
+	local okE, errE = pcall(Estruturas.prado, pai, ilha, TOPO)
+	if not okE then warn("[Mapa] estruturas do Prado: " .. tostring(errE)) end
 end
 
 ---------------------------------------------------------------------
