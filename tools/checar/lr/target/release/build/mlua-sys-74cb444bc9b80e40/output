@@ -1,8 +1,0 @@
-cargo:rerun-if-changed=build
-cargo:rustc-link-search=native=/home/user/game-roblox-/tools/checar/lr/target/release/build/mlua-sys-74cb444bc9b80e40/out/luau-build/lib
-cargo:rustc-link-lib=static=luauvm
-cargo:rustc-link-lib=static=luaucompiler
-cargo:rustc-link-lib=static=luauast
-cargo:rustc-link-lib=static=luaucustom
-cargo:rustc-link-lib=stdc++
-cargo:rustc-env=LUAU_VERSION=0.663
