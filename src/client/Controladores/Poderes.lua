@@ -217,6 +217,11 @@ local pulo = { forca = 1 }
 local function ligarPulo(char, hum)
 	if pulo.con then pulo.con:Disconnect() end
 	pulo.con = hum.StateChanged:Connect(function(_, novo)
+		if novo == Enum.HumanoidStateType.Landed and Ctl.ligado("Pulo") then
+			local hrp = char:FindFirstChild("HumanoidRootPart")
+			if hrp then Fx.ondaChao(hrp.Position - Vector3.new(0, 2.8, 0), Fx.ESTILO.Pulo.cores, 9 * pulo.forca, pastaLocal) end
+			return
+		end
 		if novo ~= Enum.HumanoidStateType.Jumping or not Ctl.ligado("Pulo") then return end
 		local hrp = char:FindFirstChild("HumanoidRootPart")
 		if not hrp then return end
@@ -255,6 +260,15 @@ local function jato(forca)
 	dir = Vector3.new(dir.X, 0, dir.Z).Unit
 	hrp.AssemblyLinearVelocity = dir * 85 * forca + Vector3.new(0, 60 * forca, 0)
 	chamasAtras(hrp, 0.9)
+	local char = hrp.Parent
+	task.spawn(function()
+		for i = 1, 8 do
+			if not char.Parent then break end
+			Fx.fantasma(char, Fx.ESTILO.Jato.cores[(i % 3) + 1], pastaLocal, 0.35)
+			Fx.explosaoPixel(hrp.Position - hrp.AssemblyLinearVelocity.Unit * 2, Fx.ESTILO.Jato.cores, 3, 0.8, pastaLocal)
+			task.wait(0.08)
+		end
+	end)
 	anel(hrp.Position - Vector3.new(0, 2.5, 0), Poderes.LISTA.Jato.cor, 14)
 	local cam = workspace.CurrentCamera
 	TweenService:Create(cam, TweenInfo.new(0.12), { FieldOfView = 82 }):Play()
@@ -272,6 +286,7 @@ local function lancarDoCogumelo(c, hrp, forca)
 		task.delay(0.1, function() TweenService:Create(chapeu, TweenInfo.new(0.35, Enum.EasingStyle.Elastic), { Size = orig }):Play() end)
 	end
 	anel(c.topo, Poderes.LISTA.Mola.cor, 16)
+	Fx.explosaoPixel(c.topo, Fx.ESTILO.Mola.cores, 10, forca, pastaLocal)
 end
 
 local function mola(forca)
@@ -320,9 +335,52 @@ local function passoSombrio(forca)
 	if r then dist = math.max(0, (r.Position - hrp.Position).Magnitude - 2.5) end
 	if dist < 2 then return end
 	sumir(Fx.fumaca(hrp.Position, pastaLocal), 0.8)
+	Fx.fantasma(char, Fx.ESTILO.Sombra.cores[1], pastaLocal, 0.7)
+	for i = 1, 3 do -- rastro de sombras pelo caminho
+		local c = Fx.fantasma(char, Fx.ESTILO.Sombra.cores[2], pastaLocal, 0.4 + i * 0.1)
+		c:PivotTo(c:GetPivot() + dir * dist * i / 4)
+	end
 	hrp.CFrame = hrp.CFrame + dir * dist
 	hrp.AssemblyLinearVelocity = dir * 20
 	sumir(Fx.fumaca(hrp.Position, pastaLocal), 0.8)
+end
+
+---------------------------------------------------------------------
+-- ✨ AURAS ANIMADAS (cubinhos girando, partículas e rastro enquanto o poder está ligado)
+---------------------------------------------------------------------
+local auras = {} -- [char] = { [id] = { aura, fim } }
+local function ligarAura(char, id, dur, forca)
+	if not char then return end
+	auras[char] = auras[char] or {}
+	local velha = auras[char][id]
+	if velha then Fx.pararAura(velha.aura) end
+	local a = Fx.aura(char, id, forca, pastaLocal)
+	if a then auras[char][id] = { aura = a, fim = os.clock() + math.max(dur, 1.2) } end
+end
+
+local function atualizarAuras(dt)
+	local agora = os.clock()
+	for char, lista in pairs(auras) do
+		for id, it in pairs(lista) do
+			if agora > it.fim or not Fx.atualizarAura(it.aura, dt) then
+				Fx.pararAura(it.aura)
+				lista[id] = nil
+			end
+		end
+		if next(lista) == nil then auras[char] = nil end
+	end
+end
+
+-- estouro de cubinhos + anel + tremidinha na câmera quando o poder liga
+local function estouro(hrp, id, forca)
+	local est = Fx.ESTILO[id]
+	if not est or not hrp then return end
+	Fx.explosaoPixel(hrp.Position, est.cores, math.floor(14 * forca), forca, pastaLocal)
+	anel(hrp.Position - Vector3.new(0, 2.5, 0), est.cores[1], 14 * forca)
+	local cam = workspace.CurrentCamera
+	local fov = cam.FieldOfView
+	TweenService:Create(cam, TweenInfo.new(0.08), { FieldOfView = fov + 6 }):Play()
+	task.delay(0.1, function() TweenService:Create(cam, TweenInfo.new(0.3, Enum.EasingStyle.Back), { FieldOfView = fov }):Play() end)
 end
 
 ---------------------------------------------------------------------
@@ -337,7 +395,9 @@ end
 local function aplicar(id, info)
 	local dur, forca = info.duracao, info.forca
 	fimLocal[id] = os.clock() + dur
-	local _, hum, hrp = personagem()
+	local char, hum, hrp = personagem()
+	estouro(hrp, id, forca)
+	ligarAura(char, id, dur, forca)
 	if id == "Voo" then
 		voar(dur, forca)
 	elseif id == "Gelo" then
@@ -551,11 +611,16 @@ end
 
 local function ouvirOutro(pl)
 	if pl == player then return end
-	for _, id in ipairs({ "Jato", "Mola", "Sombra" }) do
+	for _, id in ipairs(Poderes.ORDEM) do
 		pl:GetAttributeChangedSignal("Poder_" .. id):Connect(function()
 			if not ligadoNoOutro(pl, id) then return end
 			local hrp = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
 			if not hrp or (hrp.Position - workspace.CurrentCamera.CFrame.Position).Magnitude > 250 then return end
+			-- aura e estouro animados também aparecem nos outros jogadores
+			local forcaOutro = pl:GetAttribute("PoderForca_" .. id) or 1
+			local ate = pl:GetAttribute("Poder_" .. id) or 0
+			Fx.explosaoPixel(hrp.Position, Fx.ESTILO[id].cores, 10, forcaOutro, pastaLocal)
+			ligarAura(pl.Character, id, math.max(0, ate - workspace:GetServerTimeNow()), forcaOutro)
 			if id == "Jato" then
 				chamasAtras(hrp, 0.9)
 			elseif id == "Mola" then
@@ -577,8 +642,9 @@ for _, pl in ipairs(Players:GetPlayers()) do ouvirOutro(pl) end
 -- LAÇO PRINCIPAL
 ---------------------------------------------------------------------
 local ultimoGelo = 0
-RunService.RenderStepped:Connect(function()
+RunService.RenderStepped:Connect(function(dt)
 	atualizarVoo()
+	atualizarAuras(dt)
 	local char, hum, hrp = personagem()
 	atualizarCogumelos(hrp)
 	if hrp then atualizarNado(char, hum, hrp, Ctl.ligado("Nado")) end

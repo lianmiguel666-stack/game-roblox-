@@ -259,11 +259,20 @@ local function humanoide()
 	return char and char:FindFirstChildOfClass("Humanoid")
 end
 
+local function distAte(pos)
+	local char = player.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	return hrp and (hrp.Position - pos).Magnitude or math.huge
+end
+
 local function lugarAgora()
 	if Tela and Tela.aberta then return "Inicio" end
 	if batalha and player:GetAttribute("EmBatalha") ~= false then
 		return batalha.chefe and "Chefe" or "Batalha"
 	end
+	-- chefe gigante do mar (RaidMar) perto: música de chefe
+	local posChefe = workspace:GetAttribute("ChefeMarAtivo") and workspace:GetAttribute("ChefeMarPosicao")
+	if typeof(posChefe) == "Vector3" and distAte(posChefe) < 450 then return "Chefe" end
 	local hum = humanoide()
 	if hum and hum.SeatPart and barcoDe(hum.SeatPart) then return "Mar" end
 	local ilha = player:GetAttribute("IlhaAtual")
@@ -323,6 +332,16 @@ player:GetAttributeChangedSignal("EmBatalha"):Connect(function()
 	end
 end)
 
+-- chefe do mar apareceu: rugido (mais alto se estiver perto)
+workspace:GetAttributeChangedSignal("ChefeMarAtivo"):Connect(function()
+	if not workspace:GetAttribute("ChefeMarAtivo") then return end
+	task.wait(0.2)
+	local pos = workspace:GetAttribute("ChefeMarPosicao")
+	local d = typeof(pos) == "Vector3" and distAte(pos) or math.huge
+	Audio.tocar("chefe_rugido", { vol = d < 450 and 1 or 0.4 })
+	if d < 450 then task.delay(0.25, function() Audio.tocar("chefe_boom") end) end
+end)
+
 ---------------------------------------------------------------------
 -- PODERES DOS MONSTROS (o servidor marca Poder_<id> no jogador quando usa)
 ---------------------------------------------------------------------
@@ -341,11 +360,6 @@ end
 ---------------------------------------------------------------------
 -- FERRAMENTAS: pincel, asa delta, barco, lançador
 ---------------------------------------------------------------------
-local function distAte(pos)
-	local char = player.Character
-	local hrp = char and char:FindFirstChild("HumanoidRootPart")
-	return hrp and (hrp.Position - pos).Magnitude or math.huge
-end
 
 Net.get("BlocoPintado").OnClientEvent:Connect(function(pos, _, quem)
 	if quem == player.UserId then

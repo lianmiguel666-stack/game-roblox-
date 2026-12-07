@@ -32,6 +32,7 @@
 ]]
 
 local Data = require(script.Parent.MonsterData)
+local DetalhesElemento = require(script.Parent.DetalhesElemento)
 
 local Builder = {}
 
@@ -581,7 +582,8 @@ local function tracosMonstro(ctx, estagio)
 	end
 
 	-- CHIFRES nas laterais da cabeça (estágio 2+), curvando para cima
-	if t.chifres and forca >= 2 and ctx.partes.Cabeca and forma ~= "objeto" then
+	local trocaChifres = ctx.detalhesElemento and DetalhesElemento.TROCA_CHIFRES[spec.elemento or ""]
+	if t.chifres and forca >= 2 and ctx.partes.Cabeca and forma ~= "objeto" and not trocaChifres then
 		local d = ctx.dim("Cabeca")
 		local cor = rgb(250, 240, 215):Lerp(ctx.cores.detalhe, 0.25)
 		local tam = 0.35 + forca * 0.12
@@ -2035,6 +2037,7 @@ function Builder.buildSpec(spec, estagio, cframe, opts)
 		ctx.cabecaMult = (1 - 0.07 * ev) * ctx.tracos.cabeca
 		ctx.bracoMult = (1 + 0.22 * ev) * ctx.tracos.braco
 	end
+	ctx.detalhesElemento = opts.detalhesElemento ~= false
 	local parteRosto = CORPOS[forma](ctx)
 	fazerRosto(ctx, parteRosto, spec.rosto or "feliz")
 	acabamento(ctx, spec.estagioVisual or estagio)
@@ -2056,6 +2059,12 @@ function Builder.buildSpec(spec, estagio, cframe, opts)
 		else
 			warn("[MonsterBuilder] Enfeite desconhecido: " .. tostring(nome))
 		end
+	end
+
+	-- detalhes do elemento ao evoluir (barbatanas, chamas, penas, cristais...)
+	if ctx.detalhesElemento then
+		local okD, errD = pcall(DetalhesElemento.aplicar, ctx, spec.estagioVisual or estagio)
+		if not okD then warn("[MonsterBuilder] detalhes do elemento: " .. tostring(errD)) end
 	end
 
 	-- aura das raridades altas
@@ -2128,5 +2137,7 @@ end
 require(script.Parent.MonstrosNovos).registrarEnfeites(Builder)
 -- enfeites da leva extra (coelho, juba, nuvem, borboleta...)
 require(script.Parent.MonstrosExtras).registrarEnfeites(Builder)
+-- enfeites das feras (mandíbula de tubarão, asas de penas, juba de fogo...)
+require(script.Parent.MonstrosFeras).registrarEnfeites(Builder)
 
 return Builder
