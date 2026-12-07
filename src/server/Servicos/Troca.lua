@@ -252,6 +252,11 @@ local function abrir(a, b)
 	enviar(s)
 end
 
+-- está trocando agora? (a Fusão não deixa mexer nos monstros no meio de uma troca)
+function Troca.emTroca(pl)
+	return sessoes[pl] ~= nil
+end
+
 function Troca.pedir(de, alvo)
 	if not alvo or alvo == de or not alvo.Parent then return end
 	if not Dados.perfil(de) or not Dados.perfil(alvo) then return end

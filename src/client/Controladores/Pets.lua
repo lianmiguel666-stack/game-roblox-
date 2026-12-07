@@ -118,20 +118,31 @@ local function luzDoPet(p, ligada, forca)
 	end
 end
 
+local LONGE = 350
 RunService.Heartbeat:Connect(function(dt)
 	local t = os.clock()
 	for pl, d in pairs(porJogador) do
 		local char = pl.Character
 		local hrp = char and char:FindFirstChild("HumanoidRootPart")
 		local escondido = not hrp or pl:GetAttribute("EmBatalha")
+		-- DESEMPENHO: monstros de outros jogadores longe da câmera ficam guardados (não mexe neles todo quadro)
+		if not escondido and pl ~= local_player then
+			local cam = workspace.CurrentCamera
+			if cam and (hrp.Position - cam.CFrame.Position).Magnitude > LONGE then escondido = true end
+		end
 		for i, p in ipairs(d.lista) do
 			local m = p.modelo
 			if m and m.PrimaryPart then
 				if escondido then
-					m:PivotTo(CFrame.new(0, -500, 0))
-					p.pos = nil
-					luzDoPet(p, false)
+					if not p.guardado then
+						p.guardado = true
+						m:PivotTo(CFrame.new(0, -500, 0))
+						p.pos = nil
+						p.estado = nil
+						luzDoPet(p, false)
+					end
 				else
+					p.guardado = false
 					local poder = poderDoSlot(pl, i)
 					local lugar = LUGARES[i] or { (i % 2 == 0 and -1 or 1) * (4 + i), 6 + i }
 					local alvo

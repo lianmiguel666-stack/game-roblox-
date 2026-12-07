@@ -6,6 +6,7 @@ local Net = require(Shared.Net)
 local Monstros = require(Shared.MonstrosAdapter)
 local Dados = require(script.Parent.Dados)
 local Economia = require(script.Parent.Economia)
+local Eventos = require(Shared.Eventos)
 
 local Equipe = {}
 
@@ -54,11 +55,12 @@ function Equipe.lider(player)
 	return p.monstros[p.lider], p.lider
 end
 
--- dá XP a um monstro; cuida de subir nível e evoluir
-function Equipe.darXP(player, uid, qtd)
+-- dá XP a um monstro; cuida de subir nível e evoluir (semBonus = sem o 2x do evento)
+function Equipe.darXP(player, uid, qtd, semBonus)
 	local p = Dados.perfil(player)
 	local m = p and p.monstros[uid]
 	if not m or m.nivel >= Config.NIVEL_MAX then return end
+	if not semBonus then qtd = math.floor(qtd * Eventos.mult("xp") + 0.5) end
 	m.xp += qtd
 	local subiu = false
 	while m.nivel < Config.NIVEL_MAX and m.xp >= Config.xpParaNivel(m.nivel) do
@@ -90,7 +92,10 @@ function Equipe.poderLider(player)
 	local m = Equipe.lider(player)
 	if not m then return 1 end
 	local s = Monstros.stats(m.id, m.nivel, m.estagio)
-	return 1 + (s.ataque or 10) / 20
+	-- estrelas de fusão: cada ★ dá mais moedas por clique
+	local estrelas = math.clamp(tonumber(m.estrelas) or 0, 0, (Config.FUSAO and Config.FUSAO.ESTRELAS_MAX) or 5)
+	local bonus = 1 + estrelas * ((Config.FUSAO and Config.FUSAO.BONUS_ESTRELA) or 0.15)
+	return (1 + (s.ataque or 10) / 20) * bonus
 end
 
 local function limparEquipe(p)
@@ -201,6 +206,92 @@ function Equipe.iniciar()
 		Dados.sujo(player)
 		return true
 	end
+	---------------------------------------------------------------------
+	-- FUSÃO: o monstro escolhido + 2 cópias da mesma espécie viram 1 só, mais forte.
+	-- Ganha níveis (pode evoluir), 1 estrela ★ (+moedas por clique quando é líder)
+	-- e uma chance de ficar brilhante. As cópias usadas são as de nível mais baixo,
+	-- nunca da equipe, nunca brilhantes.
+	---------------------------------------------------------------------
+	local function copiasPara(p, uid)
+		local alvo = p.monstros[uid]
+		local lista = {}
+		for u, m in pairs(p.monstros) do
+			if u ~= uid and m.id == alvo.id and not m.brilhante and not table.find(p.equipe, u) and u ~= p.lider then
+				table.insert(lista, u)
+			end
+		end
+		table.sort(lista, function(a, b)
+			local ma, mb = p.monstros[a], p.monstros[b]
+			if ma.nivel ~= mb.nivel then return ma.nivel < mb.nivel end
+			return (tonumber(a) or 0) < (tonumber(b) or 0)
+		end)
+		return lista
+	end
+	Equipe.copiasParaFusao = copiasPara
+
+	function Equipe.precoFusao(m)
+		local F = Config.FUSAO
+		return math.floor(m.nivel * F.PRECO_POR_NIVEL * ((tonumber(m.estrelas) or 0) + 1))
+	end
+
+	local ultimaFusao = {}
+	Net.get("Fundir").OnServerInvoke = function(player, uid)
+		local F = Config.FUSAO
+		local p = Dados.perfil(player)
+		if not p or type(uid) ~= "string" or not p.monstros[uid] then return { ok = false } end
+		if os.clock() - (ultimaFusao[player] or 0) < 1 then return { ok = false } end
+		ultimaFusao[player] = os.clock()
+		local okT, Troca = pcall(require, script.Parent.Troca)
+		if (okT and Troca.emTroca and Troca.emTroca(player)) or player:GetAttribute("EmBatalha") then
+			Economia.aviso(player, "Finish your trade or battle first!", "erro")
+			return { ok = false }
+		end
+		local m = p.monstros[uid]
+		local estrelas = tonumber(m.estrelas) or 0
+		if estrelas >= F.ESTRELAS_MAX then
+			Economia.aviso(player, "This monster already has the max stars!", "erro")
+			return { ok = false }
+		end
+		local copias = copiasPara(p, uid)
+		if #copias < F.COPIAS then
+			Economia.aviso(player, ("You need %d more %s (not on your team, not shiny) to fuse."):format(F.COPIAS - #copias, Monstros.nome(m.id, 1)), "erro")
+			return { ok = false }
+		end
+		local preco = Equipe.precoFusao(m)
+		if not Economia.gastar(player, "Moedas", preco) then
+			Economia.aviso(player, "Not enough coins! Fusion costs " .. preco .. " 🪙", "erro")
+			return { ok = false }
+		end
+		-- usa as cópias
+		local somaNiveis = 0
+		for i = 1, F.COPIAS do
+			local u = copias[i]
+			somaNiveis += p.monstros[u].nivel
+			p.monstros[u] = nil
+		end
+		limparEquipe(p)
+		m.estrelas = estrelas + 1
+		-- níveis ganhos → XP certinho para subir (darXP cuida da evolução e dos avisos)
+		local niveis = F.NIVEIS_BASE + math.floor(somaNiveis * F.NIVEIS_POR_COPIA)
+		local xp, nv = 0, m.nivel
+		for _ = 1, niveis do
+			if nv >= Config.NIVEL_MAX then break end
+			xp += Config.xpParaNivel(nv)
+			nv += 1
+		end
+		local nivelAntes = m.nivel
+		xp = math.max(0, xp - (m.xp or 0))
+		if xp > 0 then Equipe.darXP(player, uid, xp, true) end
+		local virouBrilhante = false
+		if not m.brilhante and math.random() < F.CHANCE_BRILHANTE then
+			m.brilhante = true
+			virouBrilhante = true
+		end
+		p.stats.fusoes = (p.stats.fusoes or 0) + 1
+		Dados.sujo(player)
+		return { ok = true, nivelAntes = nivelAntes, nivel = m.nivel, estrelas = m.estrelas, brilhante = virouBrilhante, preco = preco }
+	end
+	game:GetService("Players").PlayerRemoving:Connect(function(pl) ultimaFusao[pl] = nil end)
 end
 
 return Equipe

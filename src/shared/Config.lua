@@ -169,6 +169,28 @@ Config.DIARIO = { -- recompensa por dia seguido (repete o último)
 }
 
 ---------------------------------------------------------------------
+-- EVENTOS AO VIVO (Shared/Eventos.lua): 2x moedas, 2x XP, brilhantes, gemas
+---------------------------------------------------------------------
+Config.EVENTOS = {
+	PERIODO_MIN = 30,           -- começa um evento a cada 30 minutos (no relógio: :00 e :30)
+	DURACAO_MIN = 8,            -- cada evento dura 8 minutos
+	FIM_DE_SEMANA_MOEDAS = 1.5, -- sábado e domingo: +50% de moedas o dia todo
+}
+
+---------------------------------------------------------------------
+-- FUSÃO: junta 3 monstros iguais (o escolhido + 2 cópias) num só, mais forte
+---------------------------------------------------------------------
+Config.FUSAO = {
+	COPIAS = 2,              -- quantas cópias da mesma espécie são usadas
+	ESTRELAS_MAX = 5,        -- cada fusão dá 1 estrela ★ (máximo 5)
+	BONUS_ESTRELA = 0.15,    -- cada estrela = +15% de moedas por clique quando o monstro é o líder
+	NIVEIS_BASE = 3,         -- níveis ganhos sempre
+	NIVEIS_POR_COPIA = 1 / 3, -- + 1 nível a cada 3 níveis das cópias usadas
+	PRECO_POR_NIVEL = 60,    -- moedas = nível do monstro x isto x (estrelas + 1)
+	CHANCE_BRILHANTE = 0.08, -- 8% de chance da fusão deixar o monstro brilhante ✨
+}
+
+---------------------------------------------------------------------
 -- BARCO
 ---------------------------------------------------------------------
 Config.BARCO_VELOCIDADE = 90

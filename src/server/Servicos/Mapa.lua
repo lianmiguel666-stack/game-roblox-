@@ -1721,12 +1721,59 @@ function Mapa.gerar()
 		warn("[Mapa] erro nos blocos: " .. tostring(nBlocos))
 	end
 	etapa(0.96, "Bringing the map to life...")
+	local okO, nS, nT = pcall(Mapa.otimizarEnfeites, pasta)
+	if okO then
+		print(("[Mapa] enfeites mais leves: %d sem sombra, %d sem toque"):format(nS, nT))
+	else
+		warn("[Mapa] otimizar enfeites: " .. tostring(nS))
+	end
 	local okA, errA = pcall(animarMapa)
 	if not okA then warn("[Mapa] animações do mapa: " .. tostring(errA)) end
 	etapa(1, "Map ready!")
 	Mapa.pronto = true
 	Mapa.aoFicarPronto:Fire()
 	print(("[Mapa] gerado em %.1fs"):format(os.clock() - t0))
+end
+
+-- DESEMPENHO: o mapa tem ~55 mil peças de enfeite (folhas, frutas, janelas, pintas...).
+-- Peças pequenas não precisam fazer sombra (pesa no celular) e enfeites não precisam do
+-- evento "encostou" (Touched). Peças com etiqueta (CollectionService) ou fora da lista ficam como estão,
+-- porque podem ser moedas, lançadores, chão de desafio etc.
+local ENFEITES = {}
+for _, n in ipairs({
+	"Casca", "Folha", "Folhas", "Tronco", "Raiz", "Tufo", "Fruta", "Janela", "Janelas", "Copa", "Espinho",
+	"Pinta", "Listra", "Pingente", "Ameia", "Neve", "Coco", "Garra", "Anel", "Chapeu", "Ponta", "Braco",
+	"Cilio", "Espiral", "Granulado", "Pixel", "Cristal", "Brilho", "Cadarco", "Flor", "Telhado", "Acucar",
+	"Pupila", "Textura", "Pedrinha", "Musgo", "Cabelo", "Rebite", "Franja", "Toldo", "Estaca", "Boca",
+	"Tampa", "Graveto", "Haste", "Bochecha", "Sobrancelha", "Dedao", "Mao", "Talo", "Orelha", "Dedo", "Dente",
+	"Pedra", "PedraFlutuante", "Predio", "Faixa", "Luz",
+}) do ENFEITES[n] = true end
+local SOMBRA_MAX = 3 -- peças com todos os lados até 3 studs não fazem sombra
+-- (enfeites da lista com até 2 studs também ficam sem colisão: ninguém sobe numa fruta)
+
+function Mapa.otimizarEnfeites(raiz)
+	local CS = game:GetService("CollectionService")
+	local nSombra, nToque, i = 0, 0, 0
+	for _, d in ipairs(raiz:GetDescendants()) do
+		i += 1
+		if i % 6000 == 0 then task.wait() end
+		if d:IsA("BasePart") and d.Anchored and d.Name ~= "Bloco" and d.Name ~= "BlocoTopo" and #CS:GetTags(d) == 0 then
+			local sz = d.Size
+			if d.CastShadow and sz.X <= SOMBRA_MAX and sz.Y <= SOMBRA_MAX and sz.Z <= SOMBRA_MAX then
+				d.CastShadow = false
+				nSombra += 1
+			end
+			if ENFEITES[d.Name] then
+				if d.CanTouch then
+					d.CanTouch = false
+					nToque += 1
+				end
+				-- enfeite bem pequeno (fruta, pinta, cílio...) não precisa de colisão
+				if sz.X <= 2 and sz.Y <= 2 and sz.Z <= 2 then d.CanCollide = false end
+			end
+		end
+	end
+	return nSombra, nToque
 end
 
 -- Só para as prévias fora do Studio (tools/preview): gera algumas ilhas dentro de "pai"

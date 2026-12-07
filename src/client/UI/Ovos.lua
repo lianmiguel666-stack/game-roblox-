@@ -89,7 +89,7 @@ local function chocar(resultados, ilha)
 		local ok, m = pcall(Monstros.construir, r.id, r.estagio, CFrame.new(), { brilhante = r.brilhante })
 		vp.definir(ok and m or nil)
 		task.spawn(function()
-			while card.Parent do vp.girar(RunService.RenderStepped:Wait()) end
+			while card.Parent do vp.girar(RunService.RenderStepped:Wait() or (1 / 60)) end
 		end)
 		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 32), Position = UDim2.fromOffset(8, 164), Text = (r.brilhante and "✨ " or "") .. r.nome, TextColor3 = r.brilhante and T.cores.amarelo or T.cores.branco, ZIndex = 62, Parent = card })
 		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 26), Position = UDim2.fromOffset(8, 198), Text = rar.nome .. " · Lv. " .. r.nivel, TextColor3 = rar.cor, ZIndex = 62, Parent = card })

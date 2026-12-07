@@ -1380,6 +1380,16 @@ function MonsterAnimator:_update(dt)
 	end
 	self.t += dt
 
+	-- DESEMPENHO: monstro longe da câmera e sem animação especial tocando = não calcula nada.
+	-- (antes ele montava a pose inteira todo quadro, mesmo sem ninguém ver)
+	if RunService:IsClient() and not self.action
+		and Effects.distanceToCamera(root.Position) > Config.Monster.MaxAnimDistance + 40 then
+		self.lastPos = root.Position
+		self.lastYaw = nil
+		self.speed = 0
+		return
+	end
+
 	if self.bodyMode == "root" then
 		local cur = root.CFrame
 		if not self.baseCF or (self.lastRootSet and not Util.cfEqual(cur, self.lastRootSet)) then

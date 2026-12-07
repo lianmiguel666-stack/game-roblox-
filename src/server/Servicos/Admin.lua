@@ -319,6 +319,7 @@ local AJUDA = {
 	{ "🧭 Other" },
 	{ "/tp Player", "go to that player • /bring Player = brings them to you" },
 	{ "/announce text", "message for everyone" },
+	{ "/event coins 10", "starts a live event for 10 min (coins, xp, shiny, gems) • /event off" },
 	{ "/cmds", "opens this window" },
 	{ "🇧🇷 Os comandos em português também funcionam (/dar, /tirar, /moedas, /banir...)" },
 }
@@ -618,6 +619,32 @@ function comandos.anuncio(admin, args)
 		Economia.aviso(pl, "📢 " .. texto, "especial")
 	end
 end
+
+-- /event coins 10  → liga um evento ao vivo por 10 minutos (todo mundo no servidor vê)
+-- /event off       → desliga o evento ligado pelo admin (os automáticos continuam)
+function comandos.event(admin, args)
+	local Eventos = require(Shared.Eventos)
+	local nome = string.lower(args[1] or "")
+	if nome == "off" or nome == "stop" or nome == "desligar" then
+		workspace:SetAttribute("EventoForcado", nil)
+		workspace:SetAttribute("EventoForcadoFim", nil)
+		responder(admin, "Live event turned off.", "info")
+		return
+	end
+	local id = Eventos.APELIDOS[nome] or (Eventos.porId[args[1] or ""] and args[1])
+	if not id then
+		responder(admin, "Use: /event coins|xp|shiny|gems [minutes]  or  /event off", "erro")
+		return
+	end
+	local minutos = math.clamp(tonumber(args[2]) or 10, 1, 180)
+	workspace:SetAttribute("EventoForcado", id)
+	workspace:SetAttribute("EventoForcadoFim", os.time() + minutos * 60)
+	local ev = Eventos.porId[id]
+	for _, pl in ipairs(Players:GetPlayers()) do
+		Economia.aviso(pl, ("%s LIVE EVENT: %s for %d minutes! %s"):format(ev.icone, ev.nome, minutos, ev.desc), "especial")
+	end
+end
+comandos.evento = comandos.event
 
 -- nomes em inglês (os em português continuam funcionando)
 comandos.give = comandos.dar

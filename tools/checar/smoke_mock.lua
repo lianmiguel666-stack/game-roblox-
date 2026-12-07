@@ -298,8 +298,10 @@ do -- CollectionService com sinais de verdade
 	local pr = rawget(CS, "_props")
 	local tags, add, rem = {}, {}, {}
 	local function sig(t, tag) t[tag] = t[tag] or SINAL() return t[tag] end
-	pr.AddTag = function(_, o, tag) tags[tag] = tags[tag] or {} table.insert(tags[tag], o) sig(add, tag):Fire(o) end
-	pr.RemoveTag = function(_, o, tag) local l = tags[tag] or {} for i, x in ipairs(l) do if x == o then table.remove(l, i) break end end sig(rem, tag):Fire(o) end
+	local porObj = setmetatable({}, { __mode = "k" })
+	pr.AddTag = function(_, o, tag) tags[tag] = tags[tag] or {} table.insert(tags[tag], o) porObj[o] = porObj[o] or {} porObj[o][tag] = true sig(add, tag):Fire(o) end
+	pr.RemoveTag = function(_, o, tag) local l = tags[tag] or {} for i, x in ipairs(l) do if x == o then table.remove(l, i) break end end if porObj[o] then porObj[o][tag] = nil end sig(rem, tag):Fire(o) end
+	pr.GetTags = function(_, o) local r = {} for t in pairs(porObj[o] or {}) do table.insert(r, t) end return r end
 	pr.GetTagged = function(_, tag) local r = {} for _, x in ipairs(tags[tag] or {}) do table.insert(r, x) end return r end
 	pr.HasTag = function(_, o, tag) for _, x in ipairs(tags[tag] or {}) do if x == o then return true end end return false end
 	pr.GetInstanceAddedSignal = function(_, tag) return sig(add, tag) end

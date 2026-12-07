@@ -33,7 +33,7 @@ T.canto(vpHolder, 12)
 local vp = T.viewport(vpHolder, nil, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 24 })
 local detNome = T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 0.42, 14), Text = "Pick a monster", ZIndex = 23, Parent = det })
 local detInfo = T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 22), Position = UDim2.new(0, 8, 0.42, 46), Text = "", TextColor3 = Color3.fromRGB(220, 210, 255), ZIndex = 23, Parent = det })
-local detStats = T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 44), Position = UDim2.new(0, 8, 0.42, 70), Text = "", TextWrapped = true, TextColor3 = Color3.fromRGB(255, 240, 200), ZIndex = 23, Parent = det })
+local detStats = T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 56), Position = UDim2.new(0, 8, 0.42, 70), Text = "", TextWrapped = true, TextColor3 = Color3.fromRGB(255, 240, 200), ZIndex = 23, Parent = det })
 local botoes = T.novo("Frame", { Size = UDim2.new(1, -16, 0, 96), Position = UDim2.new(0, 8, 1, -104), BackgroundTransparency = 1, ZIndex = 23, Parent = det })
 local selecionado
 
@@ -52,11 +52,11 @@ local bLider = T.botao({ Size = UDim2.new(0.5, -4, 0, 44), Position = UDim2.new(
 end)
 local confirmando = false
 local bSoltar
-bSoltar = T.botao({ Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 52), Text = "Release (sell)", ZIndex = 24, Parent = botoes }, T.cores.vermelho, function()
+bSoltar = T.botao({ Size = UDim2.new(0.5, -4, 0, 44), Position = UDim2.new(0.5, 4, 0, 52), Text = "Release (sell)", ZIndex = 24, Parent = botoes }, T.cores.vermelho, function()
 	if not selecionado then return end
 	if not confirmando then
 		confirmando = true
-		bSoltar.Text = "Are you sure? Click again"
+		bSoltar.Text = "Sure? Click again"
 		task.delay(3, function() confirmando = false; bSoltar.Text = "Release (sell)" end)
 		return
 	end
@@ -65,12 +65,74 @@ bSoltar = T.botao({ Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0
 	if invocar("Soltar", selecionado) then selecionado = nil end
 end)
 
+---------------------------------------------------------------------
+-- FUSÃO (o servidor confere tudo: Equipe.lua, remote "Fundir")
+---------------------------------------------------------------------
+local F = Config.FUSAO
+-- mesmas regras do servidor: mesma espécie, fora da equipe, não é o líder, não é brilhante
+local function copias(p, uid)
+	local alvo = p.monstros[uid]
+	local n = 0
+	for u, m in pairs(p.monstros) do
+		if u ~= uid and m.id == alvo.id and not m.brilhante and not table.find(p.equipe, u) and u ~= p.lider then n += 1 end
+	end
+	return n
+end
+local function precoFusao(m)
+	return math.floor(m.nivel * F.PRECO_POR_NIVEL * ((tonumber(m.estrelas) or 0) + 1))
+end
+local N = require(script.Parent.Notificacoes)
+local bFundir
+bFundir = T.botao({ Size = UDim2.new(0.5, -4, 0, 44), Position = UDim2.fromOffset(0, 52), Text = "🧬 Fuse", ZIndex = 24, Parent = botoes }, T.cores.roxo, function()
+	local p = Estado.perfil
+	if not selecionado or not p or not p.monstros[selecionado] then return end
+	local m = p.monstros[selecionado]
+	if (tonumber(m.estrelas) or 0) >= F.ESTRELAS_MAX then
+		N.mostrar("This monster already has the max fusion level!", "erro", 3)
+		return
+	end
+	local tem = copias(p, selecionado)
+	if tem < F.COPIAS then
+		N.mostrar(("🧬 Fusion: you need %d copies of %s that are NOT on your team (you have %d). Catch more!"):format(F.COPIAS, Monstros.nome(m.id, 1), tem), "info", 5)
+		return
+	end
+	local r = invocar("Fundir", selecionado)
+	if r and r.ok then
+		T.som("sucesso", 0.7, 0.9)
+		local sub = ("Lv. %d → Lv. %d   ·   Fusion +%d"):format(r.nivelAntes, r.nivel, r.estrelas)
+		N.titulo("🧬 FUSION!", sub, T.cores.roxo, 3)
+		if r.brilhante then
+			task.delay(1.2, function() N.titulo("✨ IT BECAME SHINY! ✨", "Lucky fusion!", T.cores.amarelo, 3) end)
+		end
+		-- clarão roxo no retrato do monstro
+		local flash = T.novo("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = T.cores.roxo, BackgroundTransparency = 0.1, ZIndex = 30, Parent = vpHolder })
+		T.canto(flash, 12)
+		T.tween(flash, 0.8, { BackgroundTransparency = 1 })
+		task.delay(0.9, function() flash:Destroy() end)
+	end
+end)
+local function atualizarFundir(p, uid)
+	local m = p and uid and p.monstros[uid]
+	if not m then bFundir.Text = "🧬 Fuse" return end
+	if (tonumber(m.estrelas) or 0) >= F.ESTRELAS_MAX then
+		bFundir.Text = "🧬 MAX"
+		return
+	end
+	local tem = math.min(copias(p, uid), F.COPIAS)
+	if tem < F.COPIAS then
+		bFundir.Text = ("🧬 Fuse (%d/%d)"):format(tem, F.COPIAS)
+	else
+		bFundir.Text = "🧬 Fuse " .. Util.formatar(precoFusao(m)) .. "🪙"
+	end
+end
+
 local function mostrarDetalhe(uid)
 	local p = Estado.perfil
 	local m = p and p.monstros[uid]
 	if not m then
 		detNome.Text = "Pick a monster"
 		detInfo.Text, detStats.Text = "", ""
+		atualizarFundir(nil, nil)
 		vp.definir(nil)
 		return
 	end
@@ -82,6 +144,11 @@ local function mostrarDetalhe(uid)
 	detInfo.Text = ("%s %s · %s · Lv. %d · %s"):format(el.icone, el.nome or info.elemento, rar.nome, m.nivel, string.rep("★", m.estagio))
 	local s = Monstros.stats(m.id, m.nivel, m.estagio)
 	detStats.Text = ("❤️ %s   ⚔️ %s   🛡️ %s   💨 %s"):format(Util.formatar(s.vida), Util.formatar(s.ataque), Util.formatar(s.defesa), Util.formatar(s.velocidade))
+	local est = tonumber(m.estrelas) or 0
+	if est > 0 then
+		detStats.Text ..= ("\n🧬 Fusion +%d: +%d%% click coins as leader"):format(est, math.floor(est * F.BONUS_ESTRELA * 100 + 0.5))
+	end
+	atualizarFundir(p, uid)
 	detBorda.Color = rar.cor
 	bEquipar.Text = table.find(p.equipe, uid) and "Unequip" or "Equip"
 	bLider.Text = (p.lider == uid) and "⭐ Is the leader" or "⭐ Leader"
@@ -107,6 +174,11 @@ local function cartao(uid, m, p)
 	local n = T.novo("TextLabel", { Size = UDim2.new(1, -8, 0, 34), Position = UDim2.fromOffset(4, 58), Text = (m.brilhante and "✨" or "") .. (m.apelido or Monstros.nome(m.id, m.estagio)), TextWrapped = true, ZIndex = 24, Parent = b })
 	T.limiteTexto(n, 16)
 	T.novo("TextLabel", { Size = UDim2.new(1, -8, 0, 20), Position = UDim2.fromOffset(4, 96), Text = "Lv. " .. m.nivel .. " " .. string.rep("★", m.estagio), TextColor3 = rar.cor, ZIndex = 24, Parent = b })
+	local est = tonumber(m.estrelas) or 0
+	if est > 0 then
+		local selo = T.novo("TextLabel", { Size = UDim2.fromOffset(34, 22), Position = UDim2.new(1, -38, 0, 4), Text = "+" .. est, BackgroundTransparency = 0, BackgroundColor3 = T.cores.roxo, ZIndex = 25, Parent = b })
+		T.canto(selo, 8)
+	end
 	if p.lider == uid then
 		T.novo("TextLabel", { Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(4, 4), Text = "⭐", ZIndex = 25, Parent = b })
 	elseif naEquipe then
@@ -151,7 +223,7 @@ Estado.mudou.Event:Connect(function()
 		-- evita recriar a grade a cada clique de treino: só se mudou a lista
 		local p = Estado.perfil
 		local assinatura = ""
-		for uid, m in pairs(p.monstros) do assinatura ..= uid .. m.nivel .. m.estagio .. (m.apelido or "") end
+		for uid, m in pairs(p.monstros) do assinatura ..= uid .. m.nivel .. m.estagio .. (m.apelido or "") .. tostring(m.estrelas) .. tostring(m.brilhante) end
 		assinatura ..= table.concat(p.equipe, ",") .. tostring(p.lider)
 		if assinatura ~= Inv._assinatura then
 			Inv._assinatura = assinatura

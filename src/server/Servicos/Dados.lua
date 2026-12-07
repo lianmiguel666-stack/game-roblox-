@@ -187,10 +187,48 @@ local function atualizarLeaderstats(player)
 	player:SetAttribute("Gemas", p.gemas)
 end
 
-local function enviar(player)
+-- DESEMPENHO (internet): o perfil inteiro (com TODOS os monstros) era mandado até 5x por segundo
+-- enquanto o jogador clicava. Agora, se só o XP dos monstros mudou, mandamos o perfil sem a lista
+-- de monstros/coleção e só o XP da equipe (o cliente junta com o que já tinha). A lista inteira
+-- vai quando algum monstro muda de verdade (nível, forma, novo, solto, trocado, apelido...).
+local assinaturas = {} -- [player] = texto que resume os monstros (sem o XP)
+local visuais = {}     -- [player] = último EquipeVisual mandado
+
+local function assinatura(p)
+	local partes, n = {}, 0
+	for uid, m in pairs(p.monstros) do
+		n += 1
+		local campos = { uid }
+		for k, v in pairs(m) do
+			if k ~= "xp" then table.insert(campos, tostring(k) .. "=" .. tostring(v)) end
+		end
+		table.sort(campos)
+		partes[n] = table.concat(campos, ",")
+	end
+	table.sort(partes)
+	local col = 0
+	for _ in pairs(p.colecao) do col += 1 end
+	return n .. "|" .. col .. "|" .. table.concat(partes, ";")
+end
+
+local function enviar(player, completo)
 	local p = perfis[player]
 	if not p then return end
-	local snap = Util.copiar(p)
+	local sig = assinatura(p)
+	local snap = {}
+	if completo or assinaturas[player] ~= sig then
+		assinaturas[player] = sig
+		snap = Util.copiar(p)
+	else
+		for k, v in pairs(p) do
+			if k ~= "monstros" and k ~= "colecao" then snap[k] = Util.copiar(v) end
+		end
+		local xp = {}
+		for uid, m in pairs(p.monstros) do
+			if table.find(p.equipe, uid) or uid == p.lider then xp[uid] = m.xp end
+		end
+		snap._parcial = xp
+	end
 	snap.recibos = nil
 	snap.agora = os.time()
 	Net.get("Dados"):FireClient(player, snap)
@@ -201,19 +239,23 @@ local function enviar(player)
 		local m = p.monstros[uid]
 		if m then table.insert(vis, { id = m.id, e = m.estagio, b = m.brilhante and 1 or 0, l = (uid == p.lider) and 1 or 0 }) end
 	end
-	player:SetAttribute("EquipeVisual", HttpService:JSONEncode(vis))
+	local json = HttpService:JSONEncode(vis)
+	if visuais[player] ~= json then
+		visuais[player] = json
+		player:SetAttribute("EquipeVisual", json)
+	end
 end
 
 function Dados.enviarAgora(player)
 	sujos[player] = nil
-	enviar(player)
+	enviar(player, true)
 end
 
 function Dados.iniciar()
 	Net.get("PedirDados").OnServerInvoke = function(player)
 		local p = Dados.esperar(player, 20)
 		if p then
-			task.defer(enviar, player)
+			task.defer(enviar, player, true)
 		end
 		return p ~= nil
 	end
@@ -239,7 +281,7 @@ function Dados.iniciar()
 		end
 		perfis[player] = dados
 		Dados.aoCarregar:Fire(player, dados)
-		enviar(player)
+		enviar(player, true)
 	end
 
 	Players.PlayerAdded:Connect(entrou)
@@ -254,6 +296,8 @@ function Dados.iniciar()
 		perfis[player] = nil
 		carregado[player] = nil
 		sujos[player] = nil
+		assinaturas[player] = nil
+		visuais[player] = nil
 	end)
 
 	game:BindToClose(function()
