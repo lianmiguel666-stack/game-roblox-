@@ -618,7 +618,7 @@ end
 function Blocos.criarPincel()
 	local tool = Instance.new("Tool")
 	tool.Name = "Pincel"
-	tool.ToolTip = "Clique: pinta o bloco  •  G: quebrar"
+	tool.ToolTip = "Click: paint the block  •  G: break"
 	tool.CanBeDropped = false
 	tool.Grip = CFrame.new(0, -1.2, 0) * CFrame.Angles(0, math.rad(90), 0)
 	local cabo = Instance.new("Part")

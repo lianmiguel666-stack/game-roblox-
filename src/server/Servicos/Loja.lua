@@ -24,12 +24,12 @@ function Loja.iniciar()
 		if not p or not u then return false end
 		local nivel = p.upgrades[chave] or 0
 		if nivel >= u.max then
-			Economia.aviso(player, "Esse upgrade já está no máximo!", "erro")
+			Economia.aviso(player, "That upgrade is already maxed out!", "erro")
 			return false
 		end
 		local custo = Config.custoUpgrade(u, nivel)
 		if not Economia.gastar(player, u.moeda, custo) then
-			Economia.aviso(player, "Você não tem " .. (u.moeda == "Moedas" and "moedas" or "gemas") .. " suficientes.", "erro")
+			Economia.aviso(player, "You don't have enough " .. (u.moeda == "Moedas" and "coins" or "gems") .. ".", "erro")
 			return false
 		end
 		p.upgrades[chave] = nivel + 1
@@ -41,13 +41,13 @@ function Loja.iniciar()
 		local p = Dados.perfil(player)
 		if not p or type(area) ~= "string" or not Ilhas.porId[area] then return nil end
 		if not p.ilhasVisitadas[area] then
-			Economia.aviso(player, "Visite essa ilha primeiro para comprar o ovo dela!", "erro")
+			Economia.aviso(player, "Visit that island first to buy its egg!", "erro")
 			return nil
 		end
 		quantidade = (quantidade == 3) and 3 or 1
 		local custo = Loja.custoOvo(area) * quantidade
 		if not Economia.gastar(player, "Moedas", custo) then
-			Economia.aviso(player, "Moedas insuficientes para o ovo.", "erro")
+			Economia.aviso(player, "Not enough coins for the egg.", "erro")
 			return nil
 		end
 		local sorte = 1 + (p.upgrades.Sorte or 0) * 0.05
@@ -78,7 +78,7 @@ function Loja.iniciar()
 		if not p then return false end
 		local custo = Config.custoRenascer(p.renascimentos)
 		if p.moedas < custo then
-			Economia.aviso(player, "Você precisa de mais moedas para renascer.", "erro")
+			Economia.aviso(player, "You need more coins to rebirth.", "erro")
 			return false
 		end
 		p.moedas = 0
@@ -88,7 +88,7 @@ function Loja.iniciar()
 		local gemas = Config.gemasRenascer(p.renascimentos)
 		p.renascimentos += 1
 		Economia.dar(player, "Gemas", gemas, true)
-		Economia.aviso(player, ("RENASCEU! Agora suas moedas rendem +%d%% e você ganhou %d gemas."):format(
+		Economia.aviso(player, ("REBORN! Your coins now earn +%d%% and you got %d gems."):format(
 			math.floor(p.renascimentos * Config.RENASCER_BONUS * 100), gemas), "sucesso")
 		Net.get("Efeito"):FireAllClients("Renascer", player)
 		Dados.sujo(player)

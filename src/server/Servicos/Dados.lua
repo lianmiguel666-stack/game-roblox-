@@ -103,7 +103,7 @@ local function carregar(player)
 			warn("[Dados] Sem acesso ao DataStore: progresso NÃO será salvo (no Studio: Arquivo > Configurações do jogo > Segurança > ative 'Enable Studio Access to API Services').")
 		elseif player.Parent then
 			-- no jogo de verdade: melhor pedir para entrar de novo do que jogar sem salvar
-			player:Kick("Não conseguimos carregar seu progresso agora. Entre de novo em alguns segundos! 🙏")
+			player:Kick("We couldn't load your progress right now. Rejoin in a few seconds! 🙏")
 			return nil
 		end
 	end

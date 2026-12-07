@@ -72,7 +72,7 @@ function Chocadeira.iniciar()
 		if not ninho then
 			rAbrirNinho:FireClient(player, slot)
 		elseif os.time() < (ninho.fim or 0) then
-			Economia.aviso(player, ("🐣 Ainda chocando... faltam %d segundos."):format(ninho.fim - os.time()), "info")
+			Economia.aviso(player, ("🐣 Still hatching... %d seconds left."):format(ninho.fim - os.time()), "info")
 		else
 			local r = nascer(player, p, slot)
 			if r then rNasceu:FireClient(player, r) end
@@ -84,21 +84,21 @@ function Chocadeira.iniciar()
 		if not p or type(area) ~= "string" or not Ilhas.porId[area] then return false end
 		prepara(p)
 		if not p.ilhasVisitadas[area] then
-			Economia.aviso(player, "Visite essa ilha primeiro para comprar o ovo dela!", "erro")
+			Economia.aviso(player, "Visit that island first to buy its egg!", "erro")
 			return false
 		end
 		qtd = (qtd == 3) and 3 or 1
 		if totalGuardados(p) + qtd > MD.OVOS_GUARDADOS_MAX then
-			Economia.aviso(player, ("Sua bolsa de ovos está cheia (máx. %d). Vá chocar alguns!"):format(MD.OVOS_GUARDADOS_MAX), "erro")
+			Economia.aviso(player, ("Your egg bag is full (max %d). Go hatch some!"):format(MD.OVOS_GUARDADOS_MAX), "erro")
 			return false
 		end
 		if not Economia.gastar(player, "Moedas", Loja.custoOvo(area) * qtd) then
-			Economia.aviso(player, "Moedas insuficientes para o ovo.", "erro")
+			Economia.aviso(player, "Not enough coins for the egg.", "erro")
 			return false
 		end
 		p.ovosGuardados[area] = (p.ovosGuardados[area] or 0) + qtd
 		p.stats.ovos += qtd
-		Economia.aviso(player, ("🥚 Guardou %d ovo(s). Leve até a Chocadeira para chocar!"):format(qtd), "sucesso")
+		Economia.aviso(player, ("🥚 Saved %d egg(s). Take them to the Incubator to hatch!"):format(qtd), "sucesso")
 		Dados.sujo(player)
 		return true
 	end
@@ -115,7 +115,7 @@ function Chocadeira.iniciar()
 		local tempo = MD.CHOCAR_SEGUNDOS
 		if Economia.temPasse(player, "VIP") then tempo = math.floor(tempo / 2) end
 		p.ninhos["n" .. slot] = { area = area, fim = os.time() + tempo }
-		Economia.aviso(player, ("🐣 Ovo no ninho %d! Volte em %d segundos."):format(slot, tempo), "sucesso")
+		Economia.aviso(player, ("🐣 Egg in nest %d! Come back in %d seconds."):format(slot, tempo), "sucesso")
 		Dados.sujo(player)
 		return true
 	end

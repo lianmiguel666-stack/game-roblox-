@@ -53,7 +53,7 @@ local function ligarTopo(toque)
 		local i = ilha and ilha.indice or 1
 		local moedas = Economia.dar(pl, "Moedas", 25 * Config.PARKOUR_MOEDA_BASE * 1.8 ^ (i - 1))
 		local gemas = Economia.dar(pl, "Gemas", 4 + i * 2)
-		Economia.aviso(pl, ("🏆 Topo do parkour! +%d moedas e +%d gemas"):format(moedas, gemas), "especial")
+		Economia.aviso(pl, ("🏆 Top of the parkour! +%d coins and +%d gems"):format(moedas, gemas), "especial")
 		Net.get("Efeito"):FireAllClients("Confete", pl)
 	end)
 end
@@ -154,16 +154,16 @@ function Aventura.iniciar()
 		local p = Dados.perfil(pl)
 		if not p then return false end
 		if temAsa(pl) then
-			Economia.aviso(pl, "Você já tem a asa delta! Pule e aperte F no ar.", "info")
+			Economia.aviso(pl, "You already have the hang glider! Jump and press F in the air.", "info")
 			return false
 		end
 		if not Economia.gastar(pl, "Moedas", Config.ASA_DELTA_PRECO) then
-			Economia.aviso(pl, "Moedas insuficientes para a asa delta.", "erro")
+			Economia.aviso(pl, "Not enough coins for the hang glider.", "erro")
 			return false
 		end
 		p.asaDelta = true
 		Dados.sujo(pl)
-		Economia.aviso(pl, "🪂 Asa delta comprada! Pule e aperte F (ou o botão 🪂) no ar.", "sucesso")
+		Economia.aviso(pl, "🪂 Hang glider bought! Jump and press F (or the 🪂 button) in the air.", "sucesso")
 		Net.get("Efeito"):FireAllClients("Confete", pl)
 		return true
 	end

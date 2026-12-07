@@ -117,7 +117,7 @@ end
 ---------------------------------------------------------------------
 -- SEGREDOS (relíquias escondidas; o serviço Missoes dá o prêmio)
 ---------------------------------------------------------------------
-local FORMAS_RELIQUIA = { "Coroa", "Estrela", "Cristal", "Ídolo", "Ovo de Ouro", "Concha", "Chave", "Taça" }
+local FORMAS_RELIQUIA = { "Crown", "Star", "Crystal", "Idol", "Golden Egg", "Shell", "Key", "Cup" }
 
 function E.reliquia(pai, pos, ilha, nome)
 	local n = #E.listaSegredos + 1
@@ -140,7 +140,7 @@ function E.reliquia(pai, pos, ilha, nome)
 	toque.CanQuery = false
 	toque:SetAttribute("Id", id)
 	toque:SetAttribute("Ilha", ilha.id)
-	toque:SetAttribute("Nome", nome or (forma .. " escondida"))
+	toque:SetAttribute("Nome", nome or ("Hidden " .. forma))
 	CollectionService:AddTag(toque, "Segredo")
 	local info = { id = id, ilha = ilha.id, nome = nome or forma, pos = pos, modelo = m }
 	E.segredos[id] = info
@@ -163,9 +163,9 @@ local function enterrado(pai, ilha, x, z)
 	-- plaquinha com dica
 	local placa = B(m, 3, 2, 0.3, CFrame.new(cx + 5, y + 2.2, cz), MADEIRA, M.WoodPlanks, "PlacaTesouro")
 	B(m, 0.3, 2.2, 0.3, CFrame.new(cx + 5, y + 1.1, cz), MADEIRA_ESC, M.Wood)
-	ctx.placa(placa, "❌ Cave aqui! (Pincel + G)", rgb(255, 230, 160), UDim2.fromOffset(200, 34), V3(0, 2, 0), 40)
+	ctx.placa(placa, "❌ Dig here! (Brush + G)", rgb(255, 230, 160), UDim2.fromOffset(200, 34), V3(0, 2, 0), 40)
 	-- relíquia 2 blocos para baixo (fica dentro do chão até cavar)
-	E.reliquia(pai, V3(cx, y - 8, cz), ilha, "Tesouro enterrado")
+	E.reliquia(pai, V3(cx, y - 8, cz), ilha, "Buried treasure")
 end
 
 -- salinha com uma parede falsa (atravessa!) e a relíquia dentro
@@ -188,7 +188,7 @@ local function salaSecreta(pai, ilha, cf, corParede, matParede)
 	-- rachadura de dica
 	semColisao(B(m, 0.2, 3, 0.15, cf * CFrame.new(1.5, 4, L / 2 + 0.55) * CFrame.Angles(0, 0, 0.4), rgb(30, 25, 25), M.SmoothPlastic, "Rachadura"))
 	semColisao(B(m, 0.2, 2, 0.15, cf * CFrame.new(2.3, 2.4, L / 2 + 0.55) * CFrame.Angles(0, 0, -0.5), rgb(30, 25, 25), M.SmoothPlastic, "Rachadura"))
-	E.reliquia(m, (cf * CFrame.new(0, 1, 0)).Position, ilha, "Sala secreta")
+	E.reliquia(m, (cf * CFrame.new(0, 1, 0)).Position, ilha, "Secret room")
 	return m
 end
 
@@ -275,9 +275,9 @@ function E.mirante(pai, ilha, base)
 	-- placa e luz
 	local placa = B(m, 8, 3, 0.5, CFrame.new(base + V3(0, 5, -(R + 5))), MADEIRA, M.WoodPlanks, "PlacaMirante")
 	B(m, 0.6, 5, 0.6, CFrame.new(base + V3(0, 2.5, -(R + 5))), MADEIRA_ESC, M.Wood)
-	ctx.placa(placa, "🔭 Mirante — suba para ver a ilha toda!", rgb(255, 240, 180), UDim2.fromOffset(300, 44), V3(0, 3, 0), 140)
+	ctx.placa(placa, "🔭 Lookout — climb up to see the whole island!", rgb(255, 240, 180), UDim2.fromOffset(300, 44), V3(0, 3, 0), 140)
 	ctx.luz(band, rgb(255, 230, 160), 24, 1.5)
-	E.reliquia(m, topoTelhado + V3(-1.5, 0, -1.5), ilha, "Topo do mirante")
+	E.reliquia(m, topoTelhado + V3(-1.5, 0, -1.5), ilha, "Lookout top")
 	E.pontos["mirante_" .. ilha.id] = centroTopo
 	return m
 end
@@ -545,7 +545,7 @@ function MARCOS.Cidade(pai, ilha, cf)
 	ctx.luz(pisca, pisca.Color, 40, 3)
 	-- letreiro
 	local letreiro = B(m, 20, 5, 0.6, cf * CFrame.new(0, 24, -8.5), rgb(30, 20, 50), M.SmoothPlastic, "Letreiro")
-	ctx.placa(letreiro, "📺 TV BUZINA", rgb(0, 255, 210), UDim2.fromOffset(280, 60), V3(0, 0, -0.5), 250)
+	ctx.placa(letreiro, "📺 HONK TV", rgb(0, 255, 210), UDim2.fromOffset(280, 60), V3(0, 0, -0.5), 250)
 	return m, cf * CFrame.new(0, 0, 22)
 end
 
@@ -566,7 +566,7 @@ function MARCOS.Abismo(pai, ilha, cf)
 		CollectionService:AddTag(c, "Flutuar")
 	end
 	local erro = B(m, 14, 4, 0.6, cf * CFrame.new(0, 14, -7), rgb(20, 0, 30), M.SmoothPlastic, "PlacaErro")
-	ctx.placa(erro, "⚠️ ERRO 404: TORRE NÃO ENCONTRADA", rgb(0, 255, 120), UDim2.fromOffset(320, 50), V3(0, 0, -0.5), 180)
+	ctx.placa(erro, "⚠️ ERROR 404: TOWER NOT FOUND", rgb(0, 255, 120), UDim2.fromOffset(320, 50), V3(0, 0, -0.5), 180)
 	return m, cf * CFrame.new(0, 0, 22)
 end
 
@@ -633,7 +633,7 @@ function MARCOS.Doce(pai, ilha, cf)
 	-- pirulito gigante de letreiro
 	B(m, 1.2, 20, 1.2, cf * CFrame.new(17, 12, -6), BRANCO, M.SmoothPlastic, "Palito")
 	local pir = B(m, 9, 9, 1.6, cf * CFrame.new(17, 24, -6), rgb(255, 90, 150), M.SmoothPlastic, "Pirulito")
-	ctx.placa(pir, "🍭 FÁBRICA", Color3.new(1, 1, 1), UDim2.fromOffset(180, 50), V3(0, 0, -1), 160)
+	ctx.placa(pir, "🍭 FACTORY", Color3.new(1, 1, 1), UDim2.fromOffset(180, 50), V3(0, 0, -1), 160)
 	-- portão de wafer
 	B(m, 8, 9, 0.6, cf * CFrame.new(0, 6.5, -7.2), rgb(200, 140, 70), M.WoodPlanks, "Portao")
 	return m, cf * CFrame.new(0, 0, 24)
@@ -644,16 +644,16 @@ end
 -- Embaixo pode ter "chão proibido" (lava, gosma...) que leva de volta ao começo.
 ---------------------------------------------------------------------
 local ESTILO_OBBY = {
-	Floresta = { nome = "Copa das Árvores", cor = rgb(120, 200, 80), cor2 = MADEIRA, mat = M.LeafyGrass, proibido = nil },
-	Pantano = { nome = "Pula-Vitória-Régia", cor = rgb(90, 200, 90), cor2 = rgb(250, 160, 220), mat = M.Grass, proibido = { rgb(120, 255, 90), "Gosma" } },
-	Vulcao = { nome = "Travessia da Lava", cor = rgb(60, 50, 50), cor2 = rgb(255, 140, 40), mat = M.Basalt, proibido = { rgb(255, 90, 10), "Lava" } },
-	Gelo = { nome = "Escorrega Congelado", cor = rgb(190, 235, 255), cor2 = rgb(120, 200, 255), mat = M.Ice, proibido = { rgb(40, 120, 200), "Água gelada" } },
-	Cidade = { nome = "Corrida dos Telhados", cor = rgb(90, 95, 110), cor2 = rgb(0, 230, 200), mat = M.Metal, proibido = nil },
-	Abismo = { nome = "Blocos do Bug", cor = rgb(170, 80, 255), cor2 = rgb(0, 255, 140), mat = M.Neon, proibido = { rgb(20, 0, 30), "Vazio" } },
-	Doce = { nome = "Pula-Pirulito", cor = rgb(255, 120, 180), cor2 = rgb(130, 220, 255), mat = M.SmoothPlastic, proibido = { rgb(120, 70, 40), "Chocolate" } },
-	Pirata = { nome = "Mastros do Capitão", cor = MADEIRA, cor2 = rgb(200, 40, 40), mat = M.WoodPlanks, proibido = nil },
-	Deserto = { nome = "Colunas do Faraó", cor = rgb(220, 180, 120), cor2 = OURO, mat = M.Sandstone, proibido = { rgb(255, 230, 150), "Areia movediça" } },
-	Ceu = { nome = "Pulo nas Nuvens", cor = rgb(255, 255, 255), cor2 = rgb(255, 180, 230), mat = M.SmoothPlastic, proibido = nil },
+	Floresta = { nome = "Treetop Run", cor = rgb(120, 200, 80), cor2 = MADEIRA, mat = M.LeafyGrass, proibido = nil },
+	Pantano = { nome = "Lily Pad Hop", cor = rgb(90, 200, 90), cor2 = rgb(250, 160, 220), mat = M.Grass, proibido = { rgb(120, 255, 90), "Goo" } },
+	Vulcao = { nome = "Lava Crossing", cor = rgb(60, 50, 50), cor2 = rgb(255, 140, 40), mat = M.Basalt, proibido = { rgb(255, 90, 10), "Lava" } },
+	Gelo = { nome = "Frozen Slide", cor = rgb(190, 235, 255), cor2 = rgb(120, 200, 255), mat = M.Ice, proibido = { rgb(40, 120, 200), "Icy water" } },
+	Cidade = { nome = "Rooftop Race", cor = rgb(90, 95, 110), cor2 = rgb(0, 230, 200), mat = M.Metal, proibido = nil },
+	Abismo = { nome = "Glitch Blocks", cor = rgb(170, 80, 255), cor2 = rgb(0, 255, 140), mat = M.Neon, proibido = { rgb(20, 0, 30), "Void" } },
+	Doce = { nome = "Lollipop Hop", cor = rgb(255, 120, 180), cor2 = rgb(130, 220, 255), mat = M.SmoothPlastic, proibido = { rgb(120, 70, 40), "Chocolate" } },
+	Pirata = { nome = "Captain's Masts", cor = MADEIRA, cor2 = rgb(200, 40, 40), mat = M.WoodPlanks, proibido = nil },
+	Deserto = { nome = "Pharaoh's Pillars", cor = rgb(220, 180, 120), cor2 = OURO, mat = M.Sandstone, proibido = { rgb(255, 230, 150), "Quicksand" } },
+	Ceu = { nome = "Cloud Jump", cor = rgb(255, 255, 255), cor2 = rgb(255, 180, 230), mat = M.SmoothPlastic, proibido = nil },
 }
 
 function E.obby(pai, ilha, inicio, dirAng, topo)
@@ -669,7 +669,7 @@ function E.obby(pai, ilha, inicio, dirAng, topo)
 	local cfIni = CFrame.lookAt(pos, pos + dir)
 	piso(12, 1, 12, cfIni, est.cor2, est.mat, "InicioDesafio")
 	local placa = B(m, 10, 4, 0.5, cfIni * CFrame.new(0, 4, 6), MADEIRA, M.WoodPlanks, "PlacaDesafio")
-	ctx.placa(placa, "🏃 DESAFIO: " .. est.nome, rgb(255, 240, 150), UDim2.fromOffset(300, 46), V3(0, 3, 0), 160)
+	ctx.placa(placa, "🏃 CHALLENGE: " .. est.nome, rgb(255, 240, 150), UDim2.fromOffset(300, 46), V3(0, 3, 0), 160)
 	local checkpoint = B(m, 10, 0.3, 10, cfIni * CFrame.new(0, 0.7, 0), est.cor2, M.Neon, "InicioCheck")
 	checkpoint.CanCollide = false
 	checkpoint.Transparency = 0.5
@@ -713,7 +713,7 @@ function E.obby(pai, ilha, inicio, dirAng, topo)
 	taca.CanCollide = false
 	CollectionService:AddTag(taca, "Girar")
 	ctx.luz(taca, OURO, 24, 2)
-	ctx.placa(taca, "🏆 Fim do desafio!", rgb(255, 230, 120), UDim2.fromOffset(220, 40), V3(0, 3, 0), 120)
+	ctx.placa(taca, "🏆 Challenge finish!", rgb(255, 230, 120), UDim2.fromOffset(220, 40), V3(0, 3, 0), 120)
 	local toque = B(m, 12, 8, 12, cfFim * CFrame.new(0, 4, 0), OURO, M.SmoothPlastic, "FimObby")
 	toque.Transparency = 1
 	toque.CanCollide = false
@@ -835,7 +835,7 @@ function E.ceu(pai, ilha, rng, rBase)
 	for i = 0, 11 do
 		piso(5, 1, 4, cf * CFrame.new(18, 5 + i * 2.1, -14 + i * 2.6), BRANCO, M.Marble, "DegrauTemplo")
 	end
-	E.reliquia(m, (cf * CFrame.new(0, 28 + 3 * 2.4 + 1.2, 0)).Position, ilha, "Topo do templo")
+	E.reliquia(m, (cf * CFrame.new(0, 28 + 3 * 2.4 + 1.2, 0)).Position, ilha, "Temple top")
 	ctx.reservar(pT.X, pT.Z, 24)
 	E.pontos["marco_Ceu"] = pT
 	-- parkour de nuvens até uma nuvem alta
@@ -847,7 +847,7 @@ function E.ceu(pai, ilha, rng, rBase)
 	local pS = c + V3(math.cos(aS) * (rBase + 16), -26, math.sin(aS) * (rBase + 16))
 	local nuvemSecreta = piso(16, 3, 16, CFrame.new(pS), rgb(255, 245, 255), M.SmoothPlastic, "NuvemSecreta")
 	nuvemSecreta.Transparency = 0.1
-	E.reliquia(pai, pS + V3(0, 1.5, 0), ilha, "Nuvem escondida")
+	E.reliquia(pai, pS + V3(0, 1.5, 0), ilha, "Hidden cloud")
 	-- escadinha de nuvem para voltar
 	for k = 1, 6 do
 		local q = pS + V3(-math.cos(aS) * k * 3.2, k * 4.4, -math.sin(aS) * k * 3.2)
@@ -855,7 +855,7 @@ function E.ceu(pai, ilha, rng, rBase)
 	end
 	-- placa de dica no Céu
 	local dica = B(pai, 8, 3, 0.5, CFrame.new(c + V3(14, 4, -16)), MADEIRA, M.WoodPlanks, "PlacaDicaCeu")
-	ctx.placa(dica, "☁️ Caiu? Uma nuvem te traz de volta!", rgb(220, 245, 255), UDim2.fromOffset(280, 40), V3(0, 3, 0), 90)
+	ctx.placa(dica, "☁️ Fell? A cloud brings you back!", rgb(220, 245, 255), UDim2.fromOffset(280, 40), V3(0, 3, 0), 90)
 end
 
 ---------------------------------------------------------------------
@@ -878,7 +878,7 @@ function E.espaco(pai, ilha, rng, rBase)
 	for i = 0, 9 do
 		piso(4, 1, 4, cf * CFrame.new(-12, 2 + i * 2.4, 10 - i * 2.6), rgb(200, 205, 215), M.Metal, "DegrauObs")
 	end
-	E.reliquia(m, (cf * CFrame.new(0, 23.5, 0)).Position, ilha, "Topo do observatório")
+	E.reliquia(m, (cf * CFrame.new(0, 23.5, 0)).Position, ilha, "Observatory top")
 	ctx.reservar(p.X, p.Z, 20)
 	E.pontos["marco_" .. ilha.id] = p
 end
@@ -931,7 +931,7 @@ function E.prado(pai, ilha, topo)
 		ovinho.Shape = Enum.PartType.Ball
 	end
 	local viga = B(mArco, 18, 3, 2.6, cfArco * CFrame.new(0, 13.5, 0), rgb(255, 170, 60), M.SmoothPlastic, "VigaArco")
-	ctx.placa(viga, "🥚 ZONA DOS OVOS", Color3.new(1, 1, 1), UDim2.fromOffset(300, 54), V3(0, 3.4, 0), 200)
+	ctx.placa(viga, "🥚 EGG ZONE", Color3.new(1, 1, 1), UDim2.fromOffset(300, 54), V3(0, 3.4, 0), 200)
 
 	-- MERCADO DE OVOS (só comprar) — à esquerda do caminho
 	local pM = ponto(52, 130)
@@ -942,10 +942,10 @@ function E.prado(pai, ilha, topo)
 	local cfM = viradoPraca(ilha, pM)
 	local mercado = tenda(pai, cfM, rgb(255, 170, 40), "MercadoDeOvos")
 	local balcao = B(mercado, 16, 4, 4, cfM * CFrame.new(0, 3, -4), MADEIRA, M.WoodPlanks, "BalcaoOvos")
-	ctx.placa(balcao, "🛒 MERCADO DE OVOS — compre e guarde", rgb(255, 230, 140), UDim2.fromOffset(360, 46), V3(0, 13, 0), 160)
-	local ppM = ctx.prompt(balcao, "MercadoOvos", "Mercado de Ovos", "Comprar ovos")
+	ctx.placa(balcao, "🛒 EGG MARKET — buy and save", rgb(255, 230, 140), UDim2.fromOffset(360, 46), V3(0, 13, 0), 160)
+	local ppM = ctx.prompt(balcao, "MercadoOvos", "Egg Market", "Buy eggs")
 	ppM.MaxActivationDistance = 16
-	pcall(ctx.npc, mercado, cfM * CFrame.new(0, 1, 0) * CFrame.Angles(0, PI, 0), "Seu Gema")
+	pcall(ctx.npc, mercado, cfM * CFrame.new(0, 1, 0) * CFrame.Angles(0, PI, 0), "Mr. Gem")
 	-- prateleiras com um ovo de cada ilha
 	for i, il in ipairs(Ilhas.lista) do
 		local col = (i - 1) % 7
@@ -985,7 +985,7 @@ function E.prado(pai, ilha, topo)
 		v.Transparency = 0.55
 	end
 	local placaC = B(estufa, 14, 3, 0.6, cfC * CFrame.new(0, 14, -16.6), rgb(255, 250, 230), M.WoodPlanks, "PlacaChocadeira")
-	ctx.placa(placaC, "🐣 CHOCADEIRA — coloque seus ovos aqui", rgb(255, 240, 180), UDim2.fromOffset(360, 46), V3(0, 3, 0), 160)
+	ctx.placa(placaC, "🐣 INCUBATOR — put your eggs here", rgb(255, 240, 180), UDim2.fromOffset(360, 46), V3(0, 3, 0), 160)
 	-- 3 ninhos com lâmpada de calor
 	local ninhos = {}
 	for i = 1, 3 do
@@ -1005,11 +1005,11 @@ function E.prado(pai, ilha, topo)
 		B(nm, 0.5, 6, 0.5, cfN * CFrame.new(3.6, 6, 3.6), rgb(80, 80, 90), M.Metal, "HasteLampada")
 		local lamp = B(nm, 2.6, 1.4, 2.6, cfN * CFrame.new(2.2, 9.2, 2.2), rgb(255, 150, 60), M.Neon, "Lampada")
 		ctx.luz(lamp, rgb(255, 160, 80), 14, 1.8)
-		local pp = ctx.prompt(nm.Base, "Chocadeira", "Ninho " .. i, "Usar ninho", { Slot = i })
+		local pp = ctx.prompt(nm.Base, "Chocadeira", "Nest " .. i, "Use nest", { Slot = i })
 		pp.MaxActivationDistance = 12
 		ninhos[i] = (cfN * CFrame.new(0, 5, 0)).Position
 	end
-	pcall(ctx.npc, estufa, cfC * CFrame.new(-12, 1, -8) * CFrame.Angles(0, PI * 0.8, 0), "Vovó Choca")
+	pcall(ctx.npc, estufa, cfC * CFrame.new(-12, 1, -8) * CFrame.Angles(0, PI * 0.8, 0), "Granny Hatch")
 	E.zonaOvos = { compra = pM, chocadeira = pC, ninhos = ninhos }
 	E.pontos.mercadoOvos = pM
 	E.pontos.chocadeira = pC
@@ -1056,7 +1056,7 @@ function E.peDeFeijao(pai, ilha, topo)
 		B(m, 0.4, 0.4, comp, cfPier * CFrame.new(x, 2.8, 0), MADEIRA, M.Wood, "CorrimaoPier")
 	end
 	local placaPier = B(m, 10, 3.5, 0.5, cfPier * CFrame.new(0, 5, -comp / 2 + 1), MADEIRA, M.WoodPlanks, "PlacaPier")
-	ctx.placa(placaPier, "🌱 Para o Pé de Feijão → Céu", rgb(200, 255, 170), UDim2.fromOffset(300, 44), V3(0, 3, 0), 200)
+	ctx.placa(placaPier, "🌱 To the Beanstalk → Sky", rgb(200, 255, 170), UDim2.fromOffset(300, 44), V3(0, 3, 0), 200)
 	base = V3(base.X, Y, base.Z)
 	local verde = rgb(70, 170, 60)
 	local verdeEsc = rgb(45, 120, 40)
@@ -1093,7 +1093,7 @@ function E.peDeFeijao(pai, ilha, topo)
 		if i % 20 == 0 then
 			-- folha grande de descanso, com placa de altura
 			local d = piso(12, 1, 12, CFrame.new(base + V3(math.cos(a) * 11, y - 0.2, math.sin(a) * 11)), verde, M.Grass, "FolhaDescanso")
-			ctx.placa(d, ("☁️ %d%% do caminho"):format(math.floor(y / alturaTotal * 100)), Color3.new(1, 1, 1), UDim2.fromOffset(160, 34), V3(0, 4, 0), 60)
+			ctx.placa(d, ("☁️ %d%% of the way"):format(math.floor(y / alturaTotal * 100)), Color3.new(1, 1, 1), UDim2.fromOffset(160, 34), V3(0, 4, 0), 60)
 		end
 	end
 	-- no topo: plataforma + ponte de nuvem até a beira do Céu
@@ -1112,7 +1112,7 @@ function E.peDeFeijao(pai, ilha, topo)
 	-- placa na base
 	local placa = B(m, 12, 4, 0.6, CFrame.new(base + V3(0, 5, -12)), MADEIRA, M.WoodPlanks, "PlacaFeijao")
 	B(m, 0.6, 5, 0.6, CFrame.new(base + V3(0, 2.5, -12)), MADEIRA_ESC, M.Wood)
-	ctx.placa(placa, "🌱 PÉ DE FEIJÃO — escale a escada até o Céu!", rgb(200, 255, 170), UDim2.fromOffset(360, 46), V3(0, 3, 0), 200)
+	ctx.placa(placa, "🌱 BEANSTALK — climb the ladder to the Sky!", rgb(200, 255, 170), UDim2.fromOffset(360, 46), V3(0, 3, 0), 200)
 	E.pontos.peDeFeijao = base
 end
 

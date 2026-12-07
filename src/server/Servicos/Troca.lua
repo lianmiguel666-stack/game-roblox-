@@ -89,7 +89,7 @@ local function mudou(s, quem)
 	s.fase = "montando"
 	if estavaConferindo then
 		local o = outro(s, quem)
-		aviso(o, "⚠️ " .. quem.DisplayName .. " mudou a oferta! Confira de novo.", "erro")
+		aviso(o, "⚠️ " .. quem.DisplayName .. " changed the offer! Check it again.", "erro")
 	end
 	enviar(s)
 end
@@ -100,26 +100,26 @@ end
 local function validarLado(s, pl, p)
 	local o = s.oferta[pl]
 	for _, uid in ipairs(o.monstros) do
-		if not p.monstros[uid] then return false, "um monstro da oferta não existe mais" end
+		if not p.monstros[uid] then return false, "a monster in the offer doesn't exist anymore" end
 	end
-	if p.moedas < o.moedas or p.gemas < o.gemas then return false, "moedas ou gemas insuficientes" end
-	if Equipe.contar(p) - #o.monstros < 1 then return false, "cada um precisa ficar com pelo menos 1 monstro" end
+	if p.moedas < o.moedas or p.gemas < o.gemas then return false, "not enough coins or gems" end
+	if Equipe.contar(p) - #o.monstros < 1 then return false, "each player needs to keep at least 1 monster" end
 	return true
 end
 
 local function executar(s)
 	local a, b = s.a, s.b
 	local pa, pb = Dados.perfil(a), Dados.perfil(b)
-	if not pa or not pb then return fechar(s, "Troca cancelada.") end
+	if not pa or not pb then return fechar(s, "Trade canceled.") end
 	local okA, errA = validarLado(s, a, pa)
 	local okB, errB = validarLado(s, b, pb)
 	if not okA or not okB then
-		return fechar(s, "Troca cancelada: " .. (errA or errB) .. ".")
+		return fechar(s, "Trade canceled: " .. (errA or errB) .. ".")
 	end
 	local oa, ob = s.oferta[a], s.oferta[b]
 	if Equipe.contar(pa) - #oa.monstros + #ob.monstros > Config.INVENTARIO_MAX
 		or Equipe.contar(pb) - #ob.monstros + #oa.monstros > Config.INVENTARIO_MAX then
-		return fechar(s, "Troca cancelada: inventário cheio.")
+		return fechar(s, "Trade canceled: inventory full.")
 	end
 	-- tira tudo primeiro, depois entrega (assim um monstro nunca existe nos dois lados)
 	local deA, deB = {}, {}
@@ -156,7 +156,7 @@ local function executar(s)
 		a.Name, a.UserId, b.Name, b.UserId, #deA, oa.moedas, oa.gemas, #deB, ob.moedas, ob.gemas))
 	fechar(s, nil)
 	for _, pl in ipairs({ a, b }) do
-		aviso(pl, "🤝 Troca feita com " .. outro(s, pl).DisplayName .. "!", "sucesso")
+		aviso(pl, "🤝 Trade done with " .. outro(s, pl).DisplayName .. "!", "sucesso")
 		Net.get("Efeito"):FireAllClients("Confete", pl)
 		task.spawn(Dados.salvarAgora, pl)
 	end
@@ -171,8 +171,8 @@ function ACOES.adicionar(s, pl, uid)
 	local p = Dados.perfil(pl)
 	local o = s.oferta[pl]
 	if type(uid) ~= "string" or not p or not p.monstros[uid] or table.find(o.monstros, uid) then return end
-	if #o.monstros >= C.MAX_MONSTROS then return aviso(pl, "Máximo de " .. C.MAX_MONSTROS .. " monstros por troca.", "erro") end
-	if Equipe.contar(p) - #o.monstros <= 1 then return aviso(pl, "Você precisa ficar com pelo menos 1 monstro.", "erro") end
+	if #o.monstros >= C.MAX_MONSTROS then return aviso(pl, "Maximum of " .. C.MAX_MONSTROS .. " monsters per trade.", "erro") end
+	if Equipe.contar(p) - #o.monstros <= 1 then return aviso(pl, "You need to keep at least 1 monster.", "erro") end
 	table.insert(o.monstros, uid)
 	mudou(s, pl)
 end
@@ -210,7 +210,7 @@ function ACOES.pronto(s, pl, valor)
 		local vazio = #s.oferta[s.a].monstros + #s.oferta[s.b].monstros + s.oferta[s.a].moedas + s.oferta[s.b].moedas + s.oferta[s.a].gemas + s.oferta[s.b].gemas == 0
 		if vazio then
 			s.pronto = {}
-			aviso(pl, "Coloque alguma coisa na troca primeiro.", "erro")
+			aviso(pl, "Put something in the trade first.", "erro")
 		else
 			s.fase = "conferindo"
 			s.inicioConferir = os.clock()
@@ -236,7 +236,7 @@ function ACOES.confirmar(s, pl, versao)
 end
 
 function ACOES.cancelar(s, pl)
-	fechar(s, "Troca cancelada por " .. pl.DisplayName .. ".")
+	fechar(s, "Trade canceled by " .. pl.DisplayName .. ".")
 end
 
 ---------------------------------------------------------------------
@@ -255,15 +255,15 @@ end
 function Troca.pedir(de, alvo)
 	if not alvo or alvo == de or not alvo.Parent then return end
 	if not Dados.perfil(de) or not Dados.perfil(alvo) then return end
-	if ocupado(de) then return aviso(de, "Termine o que está fazendo antes de trocar.", "erro") end
-	if ocupado(alvo) then return aviso(de, alvo.DisplayName .. " está ocupado agora.", "erro") end
+	if ocupado(de) then return aviso(de, "Finish what you're doing before trading.", "erro") end
+	if ocupado(alvo) then return aviso(de, alvo.DisplayName .. " is busy right now.", "erro") end
 	local c1, c2 = de.Character, alvo.Character
 	local h1, h2 = c1 and c1:FindFirstChild("HumanoidRootPart"), c2 and c2:FindFirstChild("HumanoidRootPart")
 	if not h1 or not h2 or (h1.Position - h2.Position).Magnitude > C.DISTANCIA then
-		return aviso(de, "Chegue mais perto para pedir uma troca.", "erro")
+		return aviso(de, "Get closer to ask for a trade.", "erro")
 	end
 	if ultimoConvite[de] and os.clock() - ultimoConvite[de] < C.RECARGA_CONVITE then
-		return aviso(de, "Espere um pouco para pedir de novo.", "erro")
+		return aviso(de, "Wait a bit before asking again.", "erro")
 	end
 	ultimoConvite[de] = os.clock()
 	-- se o outro já tinha me convidado, abre direto
@@ -274,7 +274,7 @@ function Troca.pedir(de, alvo)
 	end
 	convites[alvo] = { de = de, ate = os.clock() + C.CONVITE_TEMPO }
 	Net.get("TrocaConvite"):FireClient(alvo, de, C.CONVITE_TEMPO)
-	aviso(de, "Pedido de troca enviado para " .. alvo.DisplayName .. ".", "info")
+	aviso(de, "Trade request sent to " .. alvo.DisplayName .. ".", "info")
 end
 
 function Troca.iniciar()
@@ -287,10 +287,10 @@ function Troca.iniciar()
 		convites[alvo] = nil
 		if not c or os.clock() > c.ate or not c.de.Parent then return end
 		if aceitou ~= true then
-			return aviso(c.de, alvo.DisplayName .. " recusou a troca.", "info")
+			return aviso(c.de, alvo.DisplayName .. " declined the trade.", "info")
 		end
 		if ocupado(c.de) or ocupado(alvo) then
-			return aviso(alvo, "Não deu para abrir a troca agora.", "erro")
+			return aviso(alvo, "Couldn't open the trade right now.", "erro")
 		end
 		abrir(c.de, alvo)
 	end)
@@ -308,7 +308,7 @@ function Troca.iniciar()
 		if not hrp then return end
 		local pp = Instance.new("ProximityPrompt")
 		pp.Name = "TrocaPrompt"
-		pp.ActionText = "Trocar"
+		pp.ActionText = "Trade"
 		pp.ObjectText = player.DisplayName
 		pp.KeyboardKeyCode = Enum.KeyCode.T
 		pp.HoldDuration = 0.3
@@ -325,7 +325,7 @@ function Troca.iniciar()
 		-- começou uma batalha ou morreu: cancela a troca
 		player:GetAttributeChangedSignal("EmBatalha"):Connect(function()
 			local s = sessoes[player]
-			if s and player:GetAttribute("EmBatalha") then fechar(s, "Troca cancelada (batalha começou).") end
+			if s and player:GetAttribute("EmBatalha") then fechar(s, "Trade canceled (a battle started).") end
 		end)
 	end
 	Players.PlayerAdded:Connect(entrou)
@@ -333,7 +333,7 @@ function Troca.iniciar()
 
 	Players.PlayerRemoving:Connect(function(pl)
 		local s = sessoes[pl]
-		if s then fechar(s, "Troca cancelada: " .. pl.DisplayName .. " saiu.") end
+		if s then fechar(s, "Trade canceled: " .. pl.DisplayName .. " left.") end
 		convites[pl] = nil
 		ultimoConvite[pl] = nil
 	end)

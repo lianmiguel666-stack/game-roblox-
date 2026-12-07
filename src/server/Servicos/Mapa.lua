@@ -374,11 +374,11 @@ end
 -- ESTRUTURAS COMUNS DE CADA ILHA
 ---------------------------------------------------------------------
 local NOMES_TREINADORES = {
-	{ "Capitã Bolacha", "Marujo Pudim" }, { "Surfista Chinelão", "Tia do Picolé" }, { "Mateiro Zé Banana", "Escoteira Lili" },
-	{ "Bruxa Gosminha", "Pescador Lodo" }, { "Xerife Torrada", "Nômade Areião" }, { "Ferreiro Faísca", "Bombeira Pipoca" },
-	{ "Esquiadora Brrr", "Vovó Iglu" }, { "Hacker Bit", "Motoboy Turbo" }, { "Piloto Nimbus", "Anjinho Algodão" },
-	{ "Sombra Silenciosa", "Monge Bocejo" }, { "Astronauta Requeijão", "Cientista Cratera" }, { "Piloto Cometa", "Bruxa Estelar" },
-	{ "Capitão Banguela", "Grumete Maré" }, { "Chef Brigadeira", "Confeiteiro Granulado" },
+	{ "Captain Cookie", "Sailor Pudding" }, { "Surfer Flip-Flop", "Popsicle Auntie" }, { "Ranger Banana Joe", "Scout Lili" },
+	{ "Witch Gooey", "Fisherman Sludge" }, { "Sheriff Toast", "Nomad Sandy" }, { "Blacksmith Sparky", "Firefighter Popcorn" },
+	{ "Skier Brrr", "Granny Igloo" }, { "Hacker Bit", "Courier Turbo" }, { "Pilot Nimbus", "Little Angel Cotton" },
+	{ "Silent Shadow", "Monk Yawn" }, { "Astronaut Cream Cheese", "Scientist Crater" }, { "Pilot Comet", "Star Witch" },
+	{ "Captain Toothless", "Cabin Boy Tide" }, { "Chef Fudge", "Baker Sprinkles" },
 }
 local CORES_TREINADOR = {
 	Color3.fromRGB(220, 60, 60), Color3.fromRGB(60, 120, 220), Color3.fromRGB(60, 170, 80), Color3.fromRGB(150, 70, 200), Color3.fromRGB(240, 170, 40), Color3.fromRGB(255, 110, 40), Color3.fromRGB(240, 240, 250), Color3.fromRGB(40, 220, 210), Color3.fromRGB(255, 190, 230), Color3.fromRGB(70, 40, 100),
@@ -402,7 +402,7 @@ local function praca(pai, ilha, topo)
 	CollectionService:AddTag(gema, "Girar")
 	luz(gema, CORES.ouro, 30, 2)
 	placa(pilar, ilha.icone .. " " .. ilha.nome, Color3.new(1, 1, 1), UDim2.fromOffset(420, 70), Vector3.new(0, 13, 0), 250)
-	placa(base, "Nível recomendado: " .. ilha.nivel, Color3.fromRGB(255, 230, 120), UDim2.fromOffset(260, 34), Vector3.new(0, 4, 0), 80)
+	placa(base, "Recommended level: " .. ilha.nivel, Color3.fromRGB(255, 230, 120), UDim2.fromOffset(260, 34), Vector3.new(0, 4, 0), 80)
 	-- postes em volta
 	for i = 1, 8 do
 		local a = i / 8 * math.pi * 2
@@ -426,13 +426,13 @@ local function porto(pai, ilha)
 	local ponta = cf * CFrame.new(0, 0, -comprimento + 32)
 	local placaP = bloco(m, Vector3.new(6, 4, 0.5), ponta * CFrame.new(0, 5, 2), CORES.madeira, M.WoodPlanks, "PlacaPorto")
 	bloco(m, Vector3.new(0.6, 5, 0.6), ponta * CFrame.new(0, 2, 2.2), CORES.madeiraEscura, M.Wood)
-	placa(placaP, "⚓ Porto", Color3.fromRGB(255, 240, 200), UDim2.fromOffset(160, 40), Vector3.new(0, 3, 0), 120)
-	prompt(placaP, "Barco", "Porto", "Pegar barco", { Ilha = ilha.id }).KeyboardKeyCode = Enum.KeyCode.E
-	local pp2 = prompt(placaP, "Viagem", "Porto", "Viagem rápida", { Ilha = ilha.id })
+	placa(placaP, "⚓ Port", Color3.fromRGB(255, 240, 200), UDim2.fromOffset(160, 40), Vector3.new(0, 3, 0), 120)
+	prompt(placaP, "Barco", "Port", "Take boat", { Ilha = ilha.id }).KeyboardKeyCode = Enum.KeyCode.E
+	local pp2 = prompt(placaP, "Viagem", "Port", "Fast travel", { Ilha = ilha.id })
 	pp2.KeyboardKeyCode = Enum.KeyCode.F
 	pp2.UIOffset = Vector2.new(0, 70)
 	-- barqueiro
-	Mapa.npc(m, ponta * CFrame.new(4, 0.5, 4) * CFrame.Angles(0, math.pi, 0), "Barqueiro Remo", Color3.fromRGB(40, 90, 160), Color3.fromRGB(90, 60, 30), "pirata")
+	Mapa.npc(m, ponta * CFrame.new(4, 0.5, 4) * CFrame.Angles(0, math.pi, 0), "Boatman Oar", Color3.fromRGB(40, 90, 160), Color3.fromRGB(90, 60, 30), "pirata")
 	Deco.poste(m, (ponta * CFrame.new(-5, 0.5, 6)).Position, Color3.fromRGB(255, 200, 120))
 	-- onde o barco aparece (água ao lado do píer)
 	local spawnBarco = ponta * CFrame.new(16, -2.5, 0)
@@ -497,15 +497,15 @@ local function arena(pai, ilha, topo, rng)
 	local orbe = bloco(m, Vector3.new(2.5, 2.5, 2.5), pedestal.CFrame * CFrame.new(0, 3, 0), Color3.fromRGB(255, 60, 90), M.Neon, "OrbeChefe")
 	CollectionService:AddTag(orbe, "Girar")
 	luz(orbe, orbe.Color, 20, 3)
-	placa(orbe, "☠️ CHEFE: " .. info.nome .. " (Nv. " .. info.nivel .. ")", Color3.fromRGB(255, 120, 120), UDim2.fromOffset(380, 50), Vector3.new(0, 4, 0), 160)
-	prompt(orbe, "Chefe", info.nome, "Desafiar chefe", { Ilha = ilha.id }).HoldDuration = 0.5
-	pcall(Mapa.npc, m, olhar * CFrame.new(5, -0.2, -14), "Juiz Apito")
+	placa(orbe, "☠️ BOSS: " .. info.nome .. " (Lv. " .. info.nivel .. ")", Color3.fromRGB(255, 120, 120), UDim2.fromOffset(380, 50), Vector3.new(0, 4, 0), 160)
+	prompt(orbe, "Chefe", info.nome, "Challenge boss", { Ilha = ilha.id }).HoldDuration = 0.5
+	pcall(Mapa.npc, m, olhar * CFrame.new(5, -0.2, -14), "Referee Whistle")
 	return olhar
 end
 
 local function treinadores(pai, ilha, topo)
 	local lista = {}
-	local nomes = NOMES_TREINADORES[ilha.indice] or { "Treinador", "Treinadora" }
+	local nomes = NOMES_TREINADORES[ilha.indice] or { "Trainer", "Trainer" }
 	local specs = NPCs.TREINADORES[ilha.id]
 	if specs then nomes = { specs[1].nome, specs[2].nome } end
 	for i, ang in ipairs({ 55, 305 }) do
@@ -513,7 +513,7 @@ local function treinadores(pai, ilha, topo)
 		local pos = Vector3.new(ilha.centro.X + math.cos(a) * 34, topo + 0.8, ilha.centro.Z + math.sin(a) * 34)
 		local cf = CFrame.lookAt(pos, Vector3.new(ilha.centro.X, pos.Y, ilha.centro.Z))
 		local m, torso = Mapa.npc(pai, cf, nomes[i], CORES_TREINADOR[ilha.indice], Color3.fromRGB(60, 40, 30), i == 1 and "palha" or nil)
-		local pp = prompt(torso, "Treinador", nomes[i], "Batalhar!", { Ilha = ilha.id, Indice = i })
+		local pp = prompt(torso, "Treinador", nomes[i], "Battle!", { Ilha = ilha.id, Indice = i })
 		pp.HoldDuration = 0.3
 		-- mascote: um monstrinho da ilha do lado do treinador
 		local ids = Monstros.porArea(ilha.id)
@@ -540,9 +540,9 @@ local function barracaOvo(pai, ilha, topo)
 	CollectionService:AddTag(ovo, "Flutuar")
 	luz(ovo, ilha.cor, 18, 1.5)
 	particulas(ovo, { Rate = 4, Lifetime = NumberRange.new(1, 2), Speed = NumberRange.new(1, 2), Size = NumberSequence.new(0.5, 0), LightEmission = 1, Texture = "rbxasset://textures/particles/sparkles_main.dds" })
-	placa(ovo, "🥚 Ovo " .. ilha.nome, Color3.fromRGB(255, 250, 200), UDim2.fromOffset(300, 44), Vector3.new(0, 9, 0), 100)
-	prompt(ovo, "Ovo", "Ovo " .. ilha.nome, "Abrir ovo", { Ilha = ilha.id })
-	pcall(Mapa.npc, m, cf * CFrame.new(-7.6, 0, -5.2) * CFrame.Angles(0, math.rad(20), 0), "Seu Gema")
+	placa(ovo, "🥚 " .. ilha.nome .. " Egg", Color3.fromRGB(255, 250, 200), UDim2.fromOffset(300, 44), Vector3.new(0, 9, 0), 100)
+	prompt(ovo, "Ovo", ilha.nome .. " Egg", "Open egg", { Ilha = ilha.id })
+	pcall(Mapa.npc, m, cf * CFrame.new(-7.6, 0, -5.2) * CFrame.Angles(0, math.rad(20), 0), "Mr. Gem")
 	return cf
 end
 
@@ -902,7 +902,7 @@ local function trofeuParkour(pai, pos, ilha)
 	luz(taca, CORES.ouro, 26, 3)
 	particulas(taca, { Rate = 8, Lifetime = NumberRange.new(1, 2), Speed = NumberRange.new(2, 4), Size = NumberSequence.new(0.6, 0), LightEmission = 1,
 		Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(CORES.ouro) })
-	placa(taca, "🏆 TOPO DO PARKOUR", Color3.fromRGB(255, 230, 120), UDim2.fromOffset(240, 40), Vector3.new(0, 3, 0), 120)
+	placa(taca, "🏆 PARKOUR TOP", Color3.fromRGB(255, 230, 120), UDim2.fromOffset(240, 40), Vector3.new(0, 3, 0), 120)
 	return t
 end
 
@@ -917,7 +917,7 @@ local function torreParkour(pai, ilha, rng, base, cores)
 	-- placa de entrada
 	local entrada = bloco(m, Vector3.new(8, 4, 0.6), CFrame.new(base + Vector3.new(raio + 8, 5, 0)) * CFrame.Angles(0, math.rad(90), 0), CORES.madeira, M.WoodPlanks, "PlacaParkour")
 	bloco(m, Vector3.new(0.6, 4, 0.6), CFrame.new(base + Vector3.new(raio + 8, 1.5, 0)), CORES.madeiraEscura, M.Wood)
-	placa(entrada, "🧗 PARKOUR — suba e pegue as moedas!", Color3.fromRGB(255, 240, 160), UDim2.fromOffset(300, 46), Vector3.new(0, 3.5, 0), 140)
+	placa(entrada, "🧗 PARKOUR — climb up and grab the coins!", Color3.fromRGB(255, 240, 160), UDim2.fromOffset(300, 46), Vector3.new(0, 3.5, 0), 140)
 	for i = 1, passos do
 		local a = i * giro
 		-- fica um pouquinho mais difícil perto do topo
@@ -1343,7 +1343,7 @@ local function gerarCeu(ilha)
 	volta.Name = "LancadorVolta"
 	CollectionService:AddTag(volta, "Lancador")
 	volta:SetAttribute("Destino", "Prado")
-	placa(volta, "⬇️ Voltar ao Prado", Color3.new(1, 1, 1), UDim2.fromOffset(240, 40), Vector3.new(0, 4, 0), 100)
+	placa(volta, "⬇️ Back to the Meadow", Color3.new(1, 1, 1), UDim2.fromOffset(240, 40), Vector3.new(0, 4, 0), 100)
 
 	praca(pai, ilha, topo)
 	local d = {}
@@ -1520,13 +1520,13 @@ local function gerarEspaco(ilha)
 	local aPad = math.rad(250)
 	local pPad = c + Vector3.new(math.cos(aPad) * 70, 0, math.sin(aPad) * 70)
 	foguete(pai, CFrame.new(pPad + Vector3.new(-16, 0, 0)), Color3.fromRGB(240, 240, 250), ehLua and Color3.fromRGB(230, 60, 60) or Color3.fromRGB(200, 90, 255))
-	padLancador(pai, pPad, "Prado", "⬇️ Voltar ao Prado", Color3.fromRGB(80, 200, 255))
+	padLancador(pai, pPad, "Prado", "⬇️ Back to the Meadow", Color3.fromRGB(80, 200, 255))
 	if ehLua then
 		local pPortal = c + Vector3.new(math.cos(aPad + 0.5) * 80, 0, math.sin(aPad + 0.5) * 80)
-		padLancador(pai, pPortal, "Nebulosa", "🌌 Portal para a Nebulosa Neon (Nv. 92)", Color3.fromRGB(220, 90, 255))
+		padLancador(pai, pPortal, "Nebulosa", "🌌 Portal to the Neon Nebula (Lv. 92)", Color3.fromRGB(220, 90, 255))
 	else
 		local pPortal = c + Vector3.new(math.cos(aPad + 0.5) * 80, 0, math.sin(aPad + 0.5) * 80)
-		padLancador(pai, pPortal, "Lua", "🌙 Voltar à Lua de Queijo", Color3.fromRGB(255, 210, 80))
+		padLancador(pai, pPortal, "Lua", "🌙 Back to the Cheese Moon", Color3.fromRGB(255, 210, 80))
 	end
 
 	praca(pai, ilha, c.Y)
@@ -1580,9 +1580,9 @@ local function extrasPrado()
 		pp.MaxActivationDistance = 12
 		return m
 	end
-	barraca(90, "Loja do Seu Clique", Color3.fromRGB(80, 170, 255), "Loja", "Abrir loja")
-	barraca(160, "Barraca VIP", Color3.fromRGB(255, 200, 40), "Passes", "Ver passes")
-	barraca(20, "Altar do Renascer", Color3.fromRGB(200, 80, 255), "Renascer", "Renascer")
+	barraca(90, "Clicker Shop", Color3.fromRGB(80, 170, 255), "Loja", "Open shop")
+	barraca(160, "VIP Stand", Color3.fromRGB(255, 200, 40), "Passes", "View passes")
+	barraca(20, "Rebirth Altar", Color3.fromRGB(200, 80, 255), "Renascer", "Rebirth")
 	-- lançador para o Céu
 	local a = math.rad(280)
 	local pos = c + Vector3.new(math.cos(a) * 85, 0, math.sin(a) * 85)
@@ -1596,7 +1596,7 @@ local function extrasPrado()
 	luz(pad, pad.Color, 30, 3)
 	particulas(pad, { Rate = 30, Lifetime = NumberRange.new(1, 1.5), Speed = NumberRange.new(20, 30), Size = NumberSequence.new(1, 0), EmissionDirection = Enum.NormalId.Right,
 		Color = ColorSequence.new(Color3.fromRGB(150, 240, 255)), LightEmission = 1, SpreadAngle = Vector2.new(8, 8) })
-	placa(pad, "🚀 LANÇADOR PARA O CÉU (Nv. 60 recomendado)", Color3.fromRGB(200, 250, 255), UDim2.fromOffset(420, 46), Vector3.new(0, 7, 0), 160)
+	placa(pad, "🚀 LAUNCHER TO THE SKY (Lv. 60 recommended)", Color3.fromRGB(200, 250, 255), UDim2.fromOffset(420, 46), Vector3.new(0, 7, 0), 160)
 	plataforma.Name = "BaseLancador"
 	reservar(p.X, p.Z, 16)
 	-- foguete para a Lua de Queijo
@@ -1607,7 +1607,7 @@ local function extrasPrado()
 	vox:FillCylinder(CFrame.new(pF.X, pF.Y + 30, pF.Z), 60, 24, M.Air)
 	cilindro(pastaChao, 2, 22, CFrame.new(pF + Vector3.new(0, 0.5, 0)), Color3.fromRGB(70, 70, 85), M.Metal).Name = "BaseFoguete"
 	foguete(pai, CFrame.new(pF + Vector3.new(-10, 1.5, 0)), Color3.fromRGB(240, 240, 250), Color3.fromRGB(230, 60, 60))
-	padLancador(pai, pF + Vector3.new(9, 1, 0), "Lua", "🌙 FOGUETE PARA A LUA DE QUEIJO (Nv. 80)", Color3.fromRGB(255, 210, 80))
+	padLancador(pai, pF + Vector3.new(9, 1, 0), "Lua", "🌙 ROCKET TO THE CHEESE MOON (Lv. 80)", Color3.fromRGB(255, 210, 80))
 	reservar(pF.X, pF.Z, 26)
 	-- placar do ranking (quem mais clicou no mundo todo) virado para o spawn
 	local aR = math.rad(330)
@@ -1636,7 +1636,7 @@ local function extrasPrado()
 	tit.TextScaled = true
 	tit.TextColor3 = Color3.fromRGB(255, 205, 50)
 	tit.TextStrokeTransparency = 0
-	tit.Text = "🏆 TOP CLICADORES 🏆"
+	tit.Text = "🏆 TOP CLICKERS 🏆"
 	tit.Parent = sg
 	local corpo = Instance.new("Frame")
 	corpo.Name = "Corpo"
@@ -1688,13 +1688,13 @@ function Mapa.gerar()
 		workspace:SetAttribute("CarregandoProgresso", math.clamp(p, 0, 1))
 		if texto then workspace:SetAttribute("CarregandoEtapa", texto) end
 	end
-	etapa(0.02, "Acendendo o sol...")
+	etapa(0.02, "Turning on the sun...")
 	iluminacao()
-	etapa(0.04, "Enchendo o mar...")
+	etapa(0.04, "Filling the sea...")
 	oceano()
 	local totalIlhas = #Ilhas.lista
 	for i, ilha in ipairs(Ilhas.lista) do
-		etapa(0.05 + 0.55 * (i - 1) / totalIlhas, "Criando a ilha " .. (ilha.nome or ilha.id) .. "...")
+		etapa(0.05 + 0.55 * (i - 1) / totalIlhas, "Building island " .. (ilha.nome or ilha.id) .. "...")
 		local ok, err = pcall(function()
 			if ilha.espacial then
 				gerarEspaco(ilha)
@@ -1707,11 +1707,11 @@ function Mapa.gerar()
 		if not ok then warn("[Mapa] erro na ilha " .. ilha.id .. ": " .. tostring(err)) end
 		task.wait()
 	end
-	etapa(0.6, "Arrumando o Prado...")
+	etapa(0.6, "Tidying up the Meadow...")
 	local ok, err = pcall(extrasPrado)
 	if not ok then warn("[Mapa] extras do Prado: " .. tostring(err)) end
 	-- agora sim cria as peças do chão de blocos
-	etapa(0.62, "Colocando os blocos do chão...")
+	etapa(0.62, "Placing the ground blocks...")
 	local okB, nBlocos = pcall(Blocos.materializar, pastaChao, function(f)
 		etapa(0.62 + 0.33 * f)
 	end)
@@ -1720,10 +1720,10 @@ function Mapa.gerar()
 	else
 		warn("[Mapa] erro nos blocos: " .. tostring(nBlocos))
 	end
-	etapa(0.96, "Dando vida ao mapa...")
+	etapa(0.96, "Bringing the map to life...")
 	local okA, errA = pcall(animarMapa)
 	if not okA then warn("[Mapa] animações do mapa: " .. tostring(errA)) end
-	etapa(1, "Mapa pronto!")
+	etapa(1, "Map ready!")
 	Mapa.pronto = true
 	Mapa.aoFicarPronto:Fire()
 	print(("[Mapa] gerado em %.1fs"):format(os.clock() - t0))

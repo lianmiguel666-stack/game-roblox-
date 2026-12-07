@@ -16,48 +16,48 @@ local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
 -- duracao/recarga em segundos: { estágio 1, estágio 2, estágio 3 }. duracao 0 = poder instantâneo.
 Poderes.LISTA = {
 	Voo = {
-		nome = "Carona Voadora", icone = "🪽", cor = rgb(140, 200, 255),
-		texto = "Seu monstro te pega e sai voando! Ande para ir, Espaço sobe e Ctrl desce.",
+		nome = "Flying Ride", icone = "🪽", cor = rgb(140, 200, 255),
+		texto = "Your monster picks you up and flies! Walk to move, Space goes up and Ctrl goes down.",
 		duracao = { 8, 13, 20 }, recarga = { 25, 22, 18 }, forca = { 1, 1.25, 1.55 },
 	},
 	Gelo = {
-		nome = "Caminho de Gelo", icone = "❄️", cor = rgb(170, 235, 255),
-		texto = "Congela a água embaixo dos seus pés. Dá para andar em cima do mar!",
+		nome = "Ice Path", icone = "❄️", cor = rgb(170, 235, 255),
+		texto = "Freezes the water under your feet. You can walk on the sea!",
 		duracao = { 12, 20, 32 }, recarga = { 20, 18, 15 }, forca = { 1, 1.3, 1.6 },
 	},
 	Nado = {
-		nome = "Nado Turbo", icone = "🌊", cor = rgb(60, 160, 255),
-		texto = "Você nada muito mais rápido e dá um salto quando sai da água.",
+		nome = "Turbo Swim", icone = "🌊", cor = rgb(60, 160, 255),
+		texto = "You swim way faster and leap when you leave the water.",
 		duracao = { 15, 25, 40 }, recarga = { 15, 13, 10 }, forca = { 1, 1.3, 1.6 },
 	},
 	Jato = {
-		nome = "Jato de Fogo", icone = "🔥", cor = rgb(255, 120, 40),
-		texto = "Um foguete de fogo te lança para frente e para cima.",
+		nome = "Fire Jet", icone = "🔥", cor = rgb(255, 120, 40),
+		texto = "A fire rocket launches you forward and up.",
 		duracao = { 0, 0, 0 }, recarga = { 10, 8, 6 }, forca = { 1, 1.25, 1.5 },
 	},
 	Lanterna = {
-		nome = "Lanterna Elétrica", icone = "💡", cor = rgb(255, 235, 90),
-		texto = "Uma luz forte em volta de você. Perfeito para o escuro do Abismo!",
+		nome = "Electric Lantern", icone = "💡", cor = rgb(255, 235, 90),
+		texto = "A bright light around you. Perfect for the dark Abyss!",
 		duracao = { 40, 60, 90 }, recarga = { 15, 12, 10 }, forca = { 1, 1.35, 1.7 },
 	},
 	QuebraTudo = {
-		nome = "Quebra-Tudo", icone = "⛏️", cor = rgb(200, 150, 90),
-		texto = "Seu pincel (modo quebrar) quebra vários blocos de uma vez e bate mais rápido.",
+		nome = "Smash-All", icone = "⛏️", cor = rgb(200, 150, 90),
+		texto = "Your brush (break mode) breaks many blocks at once and hits faster.",
 		duracao = { 15, 22, 32 }, recarga = { 30, 26, 22 }, forca = { 1, 1.5, 2 },
 	},
 	Mola = {
-		nome = "Cogumelo Mola", icone = "🍄", cor = rgb(120, 220, 100),
-		texto = "Faz nascer um cogumelo gigante que te joga lá no alto.",
+		nome = "Spring Mushroom", icone = "🍄", cor = rgb(120, 220, 100),
+		texto = "Grows a giant mushroom that bounces you sky high.",
 		duracao = { 0, 0, 0 }, recarga = { 12, 10, 8 }, forca = { 1, 1.25, 1.5 },
 	},
 	Sombra = {
-		nome = "Passo Sombrio", icone = "🌑", cor = rgb(170, 110, 255),
-		texto = "Você some numa fumaça e aparece alguns passos à frente.",
+		nome = "Shadow Step", icone = "🌑", cor = rgb(170, 110, 255),
+		texto = "You vanish in smoke and pop up a few steps ahead.",
 		duracao = { 0, 0, 0 }, recarga = { 7, 6, 4 }, forca = { 1, 1.3, 1.6 },
 	},
 	Pulo = {
-		nome = "Pulo Gigante", icone = "🦘", cor = rgb(255, 170, 210),
-		texto = "Seus pulos ficam muito mais altos por um tempo.",
+		nome = "Giant Jump", icone = "🦘", cor = rgb(255, 170, 210),
+		texto = "Your jumps get way higher for a while.",
 		duracao = { 15, 22, 32 }, recarga = { 18, 15, 12 }, forca = { 1, 1.25, 1.5 },
 	},
 }

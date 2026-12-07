@@ -25,7 +25,7 @@ end
 ---------------------------------------------------------------------
 -- PAINEL
 ---------------------------------------------------------------------
-local painel = T.painel(gui, "🤝 Troca", UDim2.fromScale(0.82, 0.86), T.cores.verde)
+local painel = T.painel(gui, "🤝 Trade", UDim2.fromScale(0.82, 0.86), T.cores.verde)
 T.paineis.Troca = painel
 local c = painel.conteudo
 
@@ -39,14 +39,14 @@ local function coluna(x, titulo, cor)
 	T.limiteTexto(status, 18)
 	local area = T.novo("Frame", { Size = UDim2.new(1, -12, 1, -82), Position = UDim2.fromOffset(6, 38), BackgroundTransparency = 1, ZIndex = 22, Parent = f })
 	local grade = T.grade(area, UDim2.fromOffset(84, 96), UDim2.fromOffset(6, 6))
-	local vazio = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromScale(0, 0.4), Text = "Nada ainda...", TextColor3 = Color3.fromRGB(170, 160, 200), ZIndex = 23, Parent = area })
+	local vazio = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.fromScale(0, 0.4), Text = "Nothing yet...", TextColor3 = Color3.fromRGB(170, 160, 200), ZIndex = 23, Parent = area })
 	T.limiteTexto(vazio, 18)
 	local rodape = T.novo("Frame", { Size = UDim2.new(1, -12, 0, 36), Position = UDim2.new(0, 6, 1, -42), BackgroundTransparency = 1, ZIndex = 23, Parent = f })
 	return { frame = f, borda = borda, titulo = t, status = status, grade = grade, vazio = vazio, rodape = rodape, cartoes = {} }
 end
 
-local meu = coluna(0, "Você oferece", T.cores.azul)
-local dele = coluna(0.5, "Ele oferece", T.cores.rosa)
+local meu = coluna(0, "You offer", T.cores.azul)
+local dele = coluna(0.5, "They offer", T.cores.rosa)
 
 -- campos de moedas/gemas (os meus são editáveis, os dele só mostram)
 local function campo(col, x, icone, editavel, aoMudar)
@@ -74,7 +74,7 @@ local delasGemas = campo(dele, 0.5, "💎", false)
 -- meus monstros (clique para colocar na troca)
 local inv = T.novo("Frame", { Size = UDim2.new(0.66, -6, 0.5, -70), Position = UDim2.new(0, 0, 0.5, 6), BackgroundColor3 = T.cores.fundo2, ZIndex = 22, Parent = c })
 T.canto(inv, 14)
-T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 24), Position = UDim2.fromOffset(10, 4), Text = "Seus monstros (clique para oferecer)", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(220, 210, 255), ZIndex = 23, Parent = inv })
+T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 24), Position = UDim2.fromOffset(10, 4), Text = "Your monsters (click to offer)", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(220, 210, 255), ZIndex = 23, Parent = inv })
 local invArea = T.novo("Frame", { Size = UDim2.new(1, -12, 1, -34), Position = UDim2.fromOffset(6, 30), BackgroundTransparency = 1, ZIndex = 22, Parent = inv })
 local invGrade = T.grade(invArea, UDim2.fromOffset(84, 96), UDim2.fromOffset(6, 6))
 local invCartoes = {}
@@ -83,20 +83,20 @@ local invCartoes = {}
 local lado = T.novo("Frame", { Size = UDim2.new(0.34, -6, 0.5, -70), Position = UDim2.new(0.66, 6, 0.5, 6), BackgroundColor3 = T.cores.fundo2, ZIndex = 22, Parent = c })
 T.canto(lado, 14)
 local dica = T.novo("TextLabel", { Size = UDim2.new(1, -16, 1, -12), Position = UDim2.fromOffset(8, 6), TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23, Parent = lado,
-	Text = "🛡️ Troca segura\n• Se alguém mudar a oferta, os dois precisam marcar Pronto de novo.\n• Depois do Pronto, o Confirmar libera em " .. Config.TROCA.CONTAGEM .. "s para dar tempo de conferir.\n• Confira o nível e o ✨ antes de confirmar!", TextColor3 = Color3.fromRGB(230, 225, 255) })
+	Text = "🛡️ Safe trade\n• If someone changes the offer, both need to press Ready again.\n• After Ready, Confirm unlocks in " .. Config.TROCA.CONTAGEM .. "s so you have time to check.\n• Check the level and the ✨ before confirming!", TextColor3 = Color3.fromRGB(230, 225, 255) })
 T.limiteTexto(dica, 17)
 
 local barra = T.novo("Frame", { Size = UDim2.new(1, 0, 0, 56), Position = UDim2.new(0, 0, 1, -56), BackgroundTransparency = 1, ZIndex = 22, Parent = c })
 local aviso = T.novo("TextLabel", { Size = UDim2.new(0.4, -10, 1, 0), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = T.cores.amarelo, ZIndex = 23, Parent = barra })
 T.limiteTexto(aviso, 22)
-local bCancelar = T.botao({ Size = UDim2.new(0.18, -6, 1, -4), Position = UDim2.new(0.42, 0, 0, 2), Text = "Cancelar", ZIndex = 23, Parent = barra }, T.cores.vermelho, function()
+local bCancelar = T.botao({ Size = UDim2.new(0.18, -6, 1, -4), Position = UDim2.new(0.42, 0, 0, 2), Text = "Cancel", ZIndex = 23, Parent = barra }, T.cores.vermelho, function()
 	acao("cancelar")
 end)
-local bPronto = T.botao({ Size = UDim2.new(0.2, -6, 1, -4), Position = UDim2.new(0.6, 0, 0, 2), Text = "Pronto", ZIndex = 23, Parent = barra }, T.cores.azul, function()
+local bPronto = T.botao({ Size = UDim2.new(0.2, -6, 1, -4), Position = UDim2.new(0.6, 0, 0, 2), Text = "Ready", ZIndex = 23, Parent = barra }, T.cores.azul, function()
 	if not estado then return end
 	acao("pronto", not estado.eu.pronto)
 end)
-local bConfirmar = T.botao({ Size = UDim2.new(0.2, -6, 1, -4), Position = UDim2.new(0.8, 0, 0, 2), Text = "Confirmar", ZIndex = 23, Parent = barra }, T.cores.verde, function()
+local bConfirmar = T.botao({ Size = UDim2.new(0.2, -6, 1, -4), Position = UDim2.new(0.8, 0, 0, 2), Text = "Confirm", ZIndex = 23, Parent = barra }, T.cores.verde, function()
 	if not estado or estado.fase ~= "conferindo" then return end
 	acao("confirmar", estado.versao)
 end)
@@ -116,7 +116,7 @@ local function cartao(m, aoClicar, marcado)
 	T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 34), Position = UDim2.fromOffset(0, 4), Text = el.icone, ZIndex = 25, Parent = b })
 	local n = T.novo("TextLabel", { Size = UDim2.new(1, -6, 0, 30), Position = UDim2.fromOffset(3, 40), Text = (m.brilhante and "✨" or "") .. Monstros.nome(m.id, m.estagio), TextWrapped = true, ZIndex = 25, Parent = b })
 	T.limiteTexto(n, 13)
-	T.novo("TextLabel", { Size = UDim2.new(1, -6, 0, 16), Position = UDim2.fromOffset(3, 74), Text = "Nv. " .. m.nivel .. " " .. string.rep("★", m.estagio or 1), TextColor3 = rar.cor, ZIndex = 25, Parent = b })
+	T.novo("TextLabel", { Size = UDim2.new(1, -6, 0, 16), Position = UDim2.fromOffset(3, 74), Text = "Lv. " .. m.nivel .. " " .. string.rep("★", m.estagio or 1), TextColor3 = rar.cor, ZIndex = 25, Parent = b })
 	if marcado then
 		b.BackgroundTransparency = 0.5
 		T.novo("TextLabel", { Size = UDim2.fromOffset(24, 24), Position = UDim2.new(1, -26, 0, 2), Text = "✅", ZIndex = 26, Parent = b })
@@ -145,15 +145,15 @@ local function desenharLado(col, dados, meuLado)
 	end
 	col.vazio.Visible = #dados.monstros == 0
 	if dados.confirmado then
-		col.status.Text = "🔒 Confirmou"
+		col.status.Text = "🔒 Confirmed"
 		col.status.TextColor3 = T.cores.verde
 		col.borda.Color = T.cores.verde
 	elseif dados.pronto then
-		col.status.Text = "✅ Pronto"
+		col.status.Text = "✅ Ready"
 		col.status.TextColor3 = T.cores.verde
 		col.borda.Color = T.cores.verde
 	else
-		col.status.Text = "✏️ Montando"
+		col.status.Text = "✏️ Choosing"
 		col.status.TextColor3 = Color3.fromRGB(220, 210, 255)
 		col.borda.Color = meuLado and T.cores.azul or T.cores.rosa
 	end
@@ -180,12 +180,12 @@ local function atualizar()
 	if not estado then return end
 	desenharLado(meu, estado.eu, true)
 	desenharLado(dele, estado.outro, false)
-	dele.titulo.Text = estado.outro.nome .. " oferece"
+	dele.titulo.Text = estado.outro.nome .. " offers"
 	if not minhasMoedas:IsFocused() then minhasMoedas.Text = Util.formatar(estado.eu.moedas) end
 	if not minhasGemas:IsFocused() then minhasGemas.Text = tostring(estado.eu.gemas) end
 	delasMoedas.Text = Util.formatar(estado.outro.moedas)
 	delasGemas.Text = tostring(estado.outro.gemas)
-	bPronto.Text = estado.eu.pronto and "Tirar pronto" or "Pronto"
+	bPronto.Text = estado.eu.pronto and "Not ready" or "Ready"
 	fimContagem = os.clock() + (estado.falta or 0)
 	desenharInventario()
 end
@@ -196,25 +196,25 @@ RunService.RenderStepped:Connect(function()
 	if estado.fase == "conferindo" then
 		local falta = math.ceil(fimContagem - os.clock())
 		if estado.eu.confirmado then
-			aviso.Text = "Esperando " .. estado.outro.nome .. " confirmar..."
-			bConfirmar.Text = "🔒 Confirmado"
+			aviso.Text = "Waiting for " .. estado.outro.nome .. " to confirm..."
+			bConfirmar.Text = "🔒 Confirmed"
 			bConfirmar.BackgroundColor3 = T.cores.fundo3
 		elseif falta > 0 then
-			aviso.Text = "Confira tudo com calma!"
-			bConfirmar.Text = "Confirmar (" .. falta .. ")"
+			aviso.Text = "Check everything carefully!"
+			bConfirmar.Text = "Confirm (" .. falta .. ")"
 			bConfirmar.BackgroundColor3 = T.cores.fundo3
 		else
-			aviso.Text = "Tudo certo? Confirme a troca!"
-			bConfirmar.Text = "Confirmar"
+			aviso.Text = "All good? Confirm the trade!"
+			bConfirmar.Text = "Confirm"
 			bConfirmar.BackgroundColor3 = T.cores.verde
 		end
 	else
-		bConfirmar.Text = "Confirmar"
+		bConfirmar.Text = "Confirm"
 		bConfirmar.BackgroundColor3 = T.cores.fundo3
 		if estado.eu.pronto then
-			aviso.Text = "Esperando " .. estado.outro.nome .. " ficar pronto..."
+			aviso.Text = "Waiting for " .. estado.outro.nome .. " to be ready..."
 		else
-			aviso.Text = "Escolha o que oferecer e aperte Pronto."
+			aviso.Text = "Choose what to offer and press Ready."
 		end
 	end
 end)
@@ -252,7 +252,7 @@ Net.get("TrocaConvite").OnClientEvent:Connect(function(de, tempo)
 	local f = T.novo("Frame", { Size = UDim2.fromOffset(380, 150), Position = UDim2.new(0.5, 0, 0, 120), AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = T.cores.fundo, ZIndex = 40, Parent = gui })
 	T.canto(f, 16)
 	T.borda(f, T.cores.verde, 4)
-	T.novo("TextLabel", { Size = UDim2.new(1, -20, 0, 44), Position = UDim2.fromOffset(10, 8), Text = "🤝 " .. de.DisplayName .. " quer trocar!", ZIndex = 41, Parent = f })
+	T.novo("TextLabel", { Size = UDim2.new(1, -20, 0, 44), Position = UDim2.fromOffset(10, 8), Text = "🤝 " .. de.DisplayName .. " wants to trade!", ZIndex = 41, Parent = f })
 	local txt = T.novo("TextLabel", { Size = UDim2.new(1, -20, 0, 24), Position = UDim2.fromOffset(10, 52), Text = "", TextColor3 = Color3.fromRGB(220, 210, 255), ZIndex = 41, Parent = f })
 	local respondeu = false
 	local function responder(sim)
@@ -261,14 +261,14 @@ Net.get("TrocaConvite").OnClientEvent:Connect(function(de, tempo)
 		Net.get("TrocaResponder"):FireServer(sim)
 		f:Destroy()
 	end
-	T.botao({ Size = UDim2.new(0.5, -15, 0, 50), Position = UDim2.new(0, 10, 1, -60), Text = "Aceitar", ZIndex = 41, Parent = f }, T.cores.verde, function() responder(true) end)
-	T.botao({ Size = UDim2.new(0.5, -15, 0, 50), Position = UDim2.new(0.5, 5, 1, -60), Text = "Recusar", ZIndex = 41, Parent = f }, T.cores.vermelho, function() responder(false) end)
+	T.botao({ Size = UDim2.new(0.5, -15, 0, 50), Position = UDim2.new(0, 10, 1, -60), Text = "Accept", ZIndex = 41, Parent = f }, T.cores.verde, function() responder(true) end)
+	T.botao({ Size = UDim2.new(0.5, -15, 0, 50), Position = UDim2.new(0.5, 5, 1, -60), Text = "Decline", ZIndex = 41, Parent = f }, T.cores.vermelho, function() responder(false) end)
 	local esc = T.escala(f)
 	esc.Scale = 0.4
 	T.tween(esc, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
 	for s = tempo or 20, 1, -1 do
 		if respondeu then return end
-		txt.Text = "Responda em " .. s .. "s"
+		txt.Text = "Answer in " .. s .. "s"
 		task.wait(1)
 	end
 	if not respondeu then

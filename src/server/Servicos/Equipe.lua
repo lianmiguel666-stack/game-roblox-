@@ -24,7 +24,7 @@ function Equipe.adicionar(player, id, nivel, brilhante)
 	local p = Dados.perfil(player)
 	if not p then return nil end
 	if Equipe.contar(p) >= Config.INVENTARIO_MAX then
-		Economia.aviso(player, "Inventário cheio! Solte alguns monstros.", "erro")
+		Economia.aviso(player, "Inventory full! Release some monsters.", "erro")
 		return nil
 	end
 	nivel = math.clamp(math.floor(nivel or 1), 1, Config.NIVEL_MAX)
@@ -119,7 +119,7 @@ function Equipe.iniciar()
 			if uid then
 				task.delay(4, function()
 					if player.Parent then
-						Economia.aviso(player, "Você ganhou seu primeiro monstro: " .. Monstros.nome(id, 1) .. "!", "sucesso")
+						Economia.aviso(player, "You got your first monster: " .. Monstros.nome(id, 1) .. "!", "sucesso")
 					end
 				end)
 			end
@@ -133,13 +133,13 @@ function Equipe.iniciar()
 		local idx = table.find(p.equipe, uid)
 		if equipar and not idx then
 			if #p.equipe >= Equipe.tamanhoMax(player) then
-				Economia.aviso(player, "Equipe cheia! (" .. Equipe.tamanhoMax(player) .. " monstros)", "erro")
+				Economia.aviso(player, "Team full! (" .. Equipe.tamanhoMax(player) .. " monsters)", "erro")
 				return false
 			end
 			table.insert(p.equipe, uid)
 		elseif not equipar and idx then
 			if #p.equipe <= 1 then
-				Economia.aviso(player, "Você precisa de pelo menos 1 monstro na equipe.", "erro")
+				Economia.aviso(player, "You need at least 1 monster on your team.", "erro")
 				return false
 			end
 			table.remove(p.equipe, idx)
@@ -167,7 +167,7 @@ function Equipe.iniciar()
 		local p = Dados.perfil(player)
 		if not p or type(uid) ~= "string" or not p.monstros[uid] then return false end
 		if Equipe.contar(p) <= 1 then
-			Economia.aviso(player, "Não dá para soltar seu último monstro!", "erro")
+			Economia.aviso(player, "You can't release your last monster!", "erro")
 			return false
 		end
 		local m = p.monstros[uid]
@@ -182,7 +182,7 @@ function Equipe.iniciar()
 			end
 		end
 		Economia.dar(player, "Moedas", valor, true)
-		Economia.aviso(player, ("Você soltou %s e ganhou %d moedas."):format(Monstros.nome(m.id, m.estagio), valor), "info")
+		Economia.aviso(player, ("You released %s and got %d coins."):format(Monstros.nome(m.id, m.estagio), valor), "info")
 		Dados.sujo(player)
 		return true
 	end

@@ -343,7 +343,7 @@ function Batalha.treinador(player, area, indice)
 	if not t or not ilha then return end
 	local cd = emCooldown(player, "T" .. area .. indice, B.COOLDOWN_TREINADOR)
 	if cd then
-		Economia.aviso(player, t.nome .. ": \"Me deixa descansar! Volte em " .. cd .. "s.\"", "erro")
+		Economia.aviso(player, t.nome .. ": \"Let me rest! Come back in " .. cd .. "s.\"", "erro")
 		return
 	end
 	local ladoA = ladoJogador(player)
@@ -367,7 +367,7 @@ function Batalha.chefe(player, area)
 	if not d or not d.arena then return end
 	local cd = emCooldown(player, "C" .. area, B.COOLDOWN_CHEFE)
 	if cd then
-		Economia.aviso(player, "O chefe está se recuperando. Volte em " .. cd .. "s.", "erro")
+		Economia.aviso(player, "The boss is recovering. Come back in " .. cd .. "s.", "erro")
 		return
 	end
 	local ladoA = ladoJogador(player)
@@ -379,7 +379,7 @@ function Batalha.chefe(player, area)
 		id = info.id, nome = info.nome, elemento = info.elemento, raridade = "Lendario", estagio = 3, nivel = info.nivel, brilhante = false,
 		vidaMax = s.vida, vida = s.vida, ataque = s.ataque, defesa = s.defesa, vel = math.max(1, s.velocidade), timer = 2,
 		chefe = true, area = area,
-		golpes = { { nome = "Golpe do Chefe", animacao = "pulo_esmagador" }, { nome = "Rugido", animacao = "grito" }, { nome = "Fúria", animacao = "giro" } },
+		golpes = { { nome = "Boss Strike", animacao = "pulo_esmagador" }, { nome = "Roar", animacao = "grito" }, { nome = "Fury", animacao = "giro" } },
 	}
 	if not Monstros.usandoReserva then
 		m.vida = math.floor(m.vida * B.MULT_VIDA_CHEFE)
@@ -422,18 +422,18 @@ function Batalha.iniciar()
 		local alvo = Players:GetPlayerByUserId(prompt:GetAttribute("Alvo") or 0)
 		if not alvo or alvo == player then return end
 		if Batalha.ocupado(alvo) or Batalha.ocupado(player) then
-			Economia.aviso(player, "Esse jogador está ocupado agora.", "erro")
+			Economia.aviso(player, "That player is busy right now.", "erro")
 			return
 		end
 		local cd = emCooldown(player, "PvP", 10)
 		if cd then
-			Economia.aviso(player, "Espere " .. cd .. "s para desafiar de novo.", "erro")
+			Economia.aviso(player, "Wait " .. cd .. "s to challenge again.", "erro")
 			return
 		end
 		marcarCooldown(player, "PvP")
 		convites[alvo] = { de = player, ate = os.clock() + B.CONVITE_PVP_TEMPO }
 		Net.get("PvPConvite"):FireClient(alvo, player)
-		Economia.aviso(player, "Desafio enviado para " .. alvo.DisplayName .. "!", "info")
+		Economia.aviso(player, "Challenge sent to " .. alvo.DisplayName .. "!", "info")
 	end)
 
 	Net.get("PvPResposta").OnServerEvent:Connect(function(player, aceitou)
@@ -443,7 +443,7 @@ function Batalha.iniciar()
 		if aceitou == true then
 			Batalha.pvp(c.de, player)
 		else
-			Economia.aviso(c.de, player.DisplayName .. " recusou o desafio.", "info")
+			Economia.aviso(c.de, player.DisplayName .. " declined the challenge.", "info")
 		end
 	end)
 
@@ -479,7 +479,7 @@ function Batalha.iniciar()
 		if not hrp then return end
 		local pp = Instance.new("ProximityPrompt")
 		pp.Name = "DesafioPvP"
-		pp.ActionText = "Desafiar para batalha"
+		pp.ActionText = "Challenge to a battle"
 		pp.ObjectText = player.DisplayName
 		pp.KeyboardKeyCode = Enum.KeyCode.G
 		pp.HoldDuration = 0.4

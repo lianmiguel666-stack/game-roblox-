@@ -99,7 +99,7 @@ local escCursor = T.escala(cursor)
 escCursor.Scale = 0
 
 local sub = T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.045), Position = UDim2.fromScale(0.5, 0.325), AnchorPoint = Vector2.new(0.5, 0.5),
-	Text = "Clique  •  Capture  •  Evolua  •  Batalhe  •  Troque", TextColor3 = Color3.new(1, 1, 1), TextStrokeColor3 = CONTORNO, TextStrokeTransparency = 0, ZIndex = 6, Parent = raiz })
+	Text = "Click  •  Catch  •  Evolve  •  Battle  •  Trade", TextColor3 = Color3.new(1, 1, 1), TextStrokeColor3 = CONTORNO, TextStrokeTransparency = 0, ZIndex = 6, Parent = raiz })
 T.limiteTexto(sub, 28)
 sub.TextTransparency = 1
 sub.TextStrokeTransparency = 1
@@ -166,9 +166,9 @@ task.spawn(function()
 	local ok, img = pcall(Players.GetUserThumbnailAsync, Players, player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
 	if ok then foto.Image = img end
 end)
-local olaTxt = T.novo("TextLabel", { Size = UDim2.new(1, -72, 0, 26), Position = UDim2.fromOffset(66, 6), Text = "Olá, " .. player.DisplayName .. "!", TextColor3 = CONTORNO, TextStrokeTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7, Parent = ola })
+local olaTxt = T.novo("TextLabel", { Size = UDim2.new(1, -72, 0, 26), Position = UDim2.fromOffset(66, 6), Text = "Hi, " .. player.DisplayName .. "!", TextColor3 = CONTORNO, TextStrokeTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7, Parent = ola })
 T.limiteTexto(olaTxt, 22)
-local olaSub = T.novo("TextLabel", { Size = UDim2.new(1, -72, 0, 20), Position = UDim2.fromOffset(66, 34), Text = "Pronto para a aventura?", TextColor3 = Color3.fromRGB(90, 90, 130), TextStrokeTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7, Parent = ola })
+local olaSub = T.novo("TextLabel", { Size = UDim2.new(1, -72, 0, 20), Position = UDim2.fromOffset(66, 34), Text = "Ready for an adventure?", TextColor3 = Color3.fromRGB(90, 90, 130), TextStrokeTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 7, Parent = ola })
 T.limiteTexto(olaSub, 16)
 ola.Position = UDim2.fromOffset(16, -90)
 
@@ -205,19 +205,19 @@ local function fechar(depois)
 	end, function()
 		gui:Destroy()
 		Tela.aoFechar:Fire()
-		N.titulo("BEM-VINDO!", "Clique em TREINAR para evoluir seu monstro", Color3.fromRGB(255, 205, 40), 3)
+		N.titulo("WELCOME!", "Click TRAIN to level up your monster", Color3.fromRGB(255, 205, 40), 3)
 		if depois then depois() end
 	end)
 end
 
-local jogar = T.botao({ Size = UDim2.fromScale(0.62, 0.62), Position = UDim2.fromScale(0.5, 0), AnchorPoint = Vector2.new(0.5, 0), Text = "▶  JOGAR", ZIndex = 8, Parent = base }, Color3.fromRGB(80, 200, 90), function() fechar() end)
+local jogar = T.botao({ Size = UDim2.fromScale(0.62, 0.62), Position = UDim2.fromScale(0.5, 0), AnchorPoint = Vector2.new(0.5, 0), Text = "▶  PLAY", ZIndex = 8, Parent = base }, Color3.fromRGB(80, 200, 90), function() fechar() end)
 T.limiteTexto(jogar, 54)
 T.brilho(jogar)
 local passes = T.botao({ Size = UDim2.fromScale(0.36, 0.32), Position = UDim2.fromScale(0.3, 0.98), AnchorPoint = Vector2.new(0.5, 1), Text = "👑 PASSES", ZIndex = 8, Parent = base }, Color3.fromRGB(255, 190, 40), function()
 	fechar(function() if T.paineis.Passes then T.paineis.Passes.abrir() end end)
 end)
 T.limiteTexto(passes, 28)
-local comoJogar = T.botao({ Size = UDim2.fromScale(0.36, 0.32), Position = UDim2.fromScale(0.7, 0.98), AnchorPoint = Vector2.new(0.5, 1), Text = "❔ COMO JOGAR", ZIndex = 8, Parent = base }, Color3.fromRGB(70, 160, 255), nil)
+local comoJogar = T.botao({ Size = UDim2.fromScale(0.36, 0.32), Position = UDim2.fromScale(0.7, 0.98), AnchorPoint = Vector2.new(0.5, 1), Text = "❔ HOW TO PLAY", ZIndex = 8, Parent = base }, Color3.fromRGB(70, 160, 255), nil)
 T.limiteTexto(comoJogar, 28)
 local botoesEntrada = { jogar, passes, comoJogar }
 for _, b in ipairs(botoesEntrada) do T.escala(b).Scale = 0 end
@@ -229,15 +229,15 @@ T.borda(ajuda, CONTORNO, 4)
 local ajudaLim = Instance.new("UISizeConstraint"); ajudaLim.MaxSize = Vector2.new(620, 520); ajudaLim.Parent = ajuda
 local ajudaTitulo = T.novo("Frame", { Size = UDim2.new(1, 0, 0, 52), BackgroundColor3 = Color3.fromRGB(70, 160, 255), ZIndex = 21, Parent = ajuda })
 T.canto(ajudaTitulo, 18)
-T.novo("TextLabel", { Size = UDim2.new(1, -20, 1, -12), Position = UDim2.fromOffset(10, 6), Text = "❔ Como jogar", ZIndex = 22, Parent = ajudaTitulo })
+T.novo("TextLabel", { Size = UDim2.new(1, -20, 1, -12), Position = UDim2.fromOffset(10, 6), Text = "❔ How to play", ZIndex = 22, Parent = ajudaTitulo })
 local itens = {
-	"👆 Aperte TREINAR (ou clique no seu monstro) para ganhar moedas e XP.",
-	"🎯 Chegue perto de um monstro e aperte E. Clique quando o anel encostar no círculo!",
-	"🧬 Seu monstro evolui sozinho no nível 15 e no 35.",
-	"⛵ Pegue um barco no porto. 🚀 O foguete do Prado leva ao espaço.",
-	"🧗 Suba as torres de parkour e pegue as moedas.",
-	"🪂 Com a asa delta, pule e aperte F no ar.",
-	"🤝 Aperte T perto de alguém para trocar monstros.",
+	"👆 Press TRAIN (or click your monster) to earn coins and XP.",
+	"🎯 Walk up to a monster and press E. Click when the ring touches the circle!",
+	"🧬 Your monster evolves on its own at level 15 and 35.",
+	"⛵ Take a boat at the port. 🚀 The rocket on the Meadow goes to space.",
+	"🧗 Climb the parkour towers and grab the coins.",
+	"🪂 With the hang glider, jump and press F in the air.",
+	"🤝 Press T near someone to trade monsters.",
 }
 local listaAjuda = T.novo("Frame", { Size = UDim2.new(1, -36, 1, -130), Position = UDim2.fromOffset(18, 62), BackgroundTransparency = 1, ZIndex = 21, Parent = ajuda })
 local la = Instance.new("UIListLayout"); la.Padding = UDim.new(0, 4); la.Parent = listaAjuda
@@ -245,7 +245,7 @@ for i, txt in ipairs(itens) do
 	local l = T.novo("TextLabel", { Size = UDim2.new(1, 0, 1 / #itens, -4), Text = txt, TextColor3 = CONTORNO, TextStrokeTransparency = 1, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, LayoutOrder = i, ZIndex = 22, Parent = listaAjuda })
 	T.limiteTexto(l, 20)
 end
-T.botao({ Size = UDim2.fromOffset(170, 48), Position = UDim2.new(0.5, 0, 1, -14), AnchorPoint = Vector2.new(0.5, 1), Text = "Entendi!", ZIndex = 22, Parent = ajuda }, Color3.fromRGB(80, 200, 90), function()
+T.botao({ Size = UDim2.fromOffset(170, 48), Position = UDim2.new(0.5, 0, 1, -14), AnchorPoint = Vector2.new(0.5, 1), Text = "Got it!", ZIndex = 22, Parent = ajuda }, Color3.fromRGB(80, 200, 90), function()
 	ajuda.Visible = false
 end)
 local escAjuda = T.escala(ajuda)
@@ -260,11 +260,11 @@ end)
 
 -- dicas passando no rodapé
 local dicas = {
-	"Dica: monstros ✨ brilhantes valem muito mais na troca!",
-	"Dica: os chefes das arenas dão muitas gemas.",
-	"Dica: baús do tesouro aparecem pelas ilhas.",
-	"Dica: a Lua de Queijo tem gravidade baixa. Pule bem alto!",
-	"Dica: volte todo dia para pegar a recompensa diária.",
+	"Tip: ✨ shiny monsters are worth a lot more in trades!",
+	"Tip: arena bosses give lots of gems.",
+	"Tip: treasure chests show up around the islands.",
+	"Tip: the Cheese Moon has low gravity. Jump really high!",
+	"Tip: come back every day to claim your daily reward.",
 }
 local dicaL = T.novo("TextLabel", { Size = UDim2.new(0.7, 0, 0, 26), Position = UDim2.new(0.5, 0, 1, -10), AnchorPoint = Vector2.new(0.5, 1), Text = dicas[1],
 	TextColor3 = Color3.new(1, 1, 1), TextStrokeColor3 = CONTORNO, TextStrokeTransparency = 0, ZIndex = 6, Parent = raiz })

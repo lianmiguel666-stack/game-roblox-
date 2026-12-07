@@ -30,8 +30,8 @@ local function criarBau(ilha, pos, dourado, semLimite)
 	pe.Color = ColorSequence.new(Color3.fromRGB(255, 230, 120))
 	pe.Parent = base
 	local pp = Instance.new("ProximityPrompt")
-	pp.ActionText = "Abrir baú"
-	pp.ObjectText = dourado and "Baú Dourado" or "Baú do Tesouro"
+	pp.ActionText = "Open chest"
+	pp.ObjectText = dourado and "Golden Chest" or "Treasure Chest"
 	pp.HoldDuration = 1
 	pp.MaxActivationDistance = 10
 	pp.RequiresLineOfSight = false
@@ -59,11 +59,11 @@ function Baus.iniciar()
 		local base = math.floor(60 * 1.75 ^ (ilha.indice - 1))
 		local moedas = Economia.dar(player, "Moedas", base * math.random(8, 14) / 10 * (dourado and 4 or 1))
 		local gemas = Economia.dar(player, "Gemas", dourado and math.random(8, 15) or math.random(1, 3))
-		Economia.aviso(player, ("Baú aberto! +%s moedas  +%d gemas"):format(require(Shared.Util).formatar(moedas), gemas), "sucesso")
+		Economia.aviso(player, ("Chest opened! +%s coins  +%d gems"):format(require(Shared.Util).formatar(moedas), gemas), "sucesso")
 		Net.get("Efeito"):FireAllClients("Bau", m.PrimaryPart.Position, dourado)
 		ativos[ilha.id][m] = nil
 		if m:GetAttribute("Castelo") then
-			Economia.aviso(player, "🏰 Você pegou o tesouro do castelo! Ele volta em alguns minutos.", "sucesso")
+			Economia.aviso(player, "🏰 You got the castle treasure! It comes back in a few minutes.", "sucesso")
 		end
 		local tampa = m:FindFirstChild("Tampa")
 		if tampa then

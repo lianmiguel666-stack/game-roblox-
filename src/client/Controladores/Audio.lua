@@ -512,7 +512,7 @@ do
 	local escBotao = T.escala(moldura)
 	local botao = T.botao({ Size = UDim2.fromScale(1, 1), Text = "🎵", TextStrokeTransparency = 1, Parent = moldura }, T.cores.roxo)
 
-	local painel = T.painel(gui, "🎵 SONS", UDim2.fromOffset(420, 330), T.cores.roxo)
+	local painel = T.painel(gui, "🎵 SOUND", UDim2.fromOffset(420, 330), T.cores.roxo)
 	local c = T.lista(painel.conteudo, 10)
 
 	local function linha(ordem)
@@ -521,7 +521,7 @@ do
 
 	-- música ligada/desligada
 	local l1 = linha(1)
-	T.novo("TextLabel", { Size = UDim2.new(0.45, 0, 0.7, 0), Position = UDim2.fromScale(0, 0.15), Text = "Música", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22, Parent = l1 })
+	T.novo("TextLabel", { Size = UDim2.new(0.45, 0, 0.7, 0), Position = UDim2.fromScale(0, 0.15), Text = "Music", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22, Parent = l1 })
 	local botaoMusica = T.botao({ Size = UDim2.new(0.5, 0, 1, -6), Position = UDim2.new(0.5, 0, 0, 3), Text = "", ZIndex = 23, Parent = l1 }, T.cores.verde, function()
 		Audio.definir("musica", not opcoes.musica)
 	end)
@@ -543,20 +543,20 @@ do
 		menos.Name, mais.Name = "Menos", "Mais"
 		return cheio
 	end
-	local barraMusica = controleVolume(2, "Volume da música", "volMusica")
-	local barraEfeitos = controleVolume(3, "Volume dos sons", "volEfeitos")
+	local barraMusica = controleVolume(2, "Music volume", "volMusica")
+	local barraEfeitos = controleVolume(3, "Sound volume", "volEfeitos")
 
 	local l4 = linha(4)
 	local agora = T.novo("TextLabel", { Size = UDim2.fromScale(1, 0.7), Position = UDim2.fromScale(0, 0.15), Text = "", Font = T.FONTE2,
 		TextColor3 = Color3.fromRGB(220, 210, 255), ZIndex = 22, Parent = l4 })
 
 	atualizarPainel = function()
-		botaoMusica.Text = opcoes.musica and "LIGADA ✅" or "DESLIGADA ❌"
+		botaoMusica.Text = opcoes.musica and "ON ✅" or "OFF ❌"
 		botaoMusica.BackgroundColor3 = opcoes.musica and T.cores.verde or T.cores.vermelho
 		barraMusica.Size = UDim2.fromScale(opcoes.volMusica, 1)
 		barraEfeitos.Size = UDim2.fromScale(opcoes.volEfeitos, 1)
 		botao.Text = (opcoes.musica and opcoes.volMusica > 0) and "🎵" or "🔇"
-		agora.Text = Audio.musicaAtual and ("Tocando: " .. Audio.musicaAtual) or ""
+		agora.Text = Audio.musicaAtual and ("Now playing: " .. Audio.musicaAtual) or ""
 	end
 	atualizarPainel()
 	Audio.aoMudarMusica.Event:Connect(function() atualizarPainel() end)

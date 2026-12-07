@@ -16,7 +16,7 @@ local gui = Hud.gui
 ---------------------------------------------------------------------
 -- PAINEL MONSTROS
 ---------------------------------------------------------------------
-local painel = T.painel(gui, "🐾 Meus Monstros", UDim2.fromScale(0.72, 0.78), T.cores.rosa)
+local painel = T.painel(gui, "🐾 My Monsters", UDim2.fromScale(0.72, 0.78), T.cores.rosa)
 T.paineis.Inventario = painel
 local c = painel.conteudo
 
@@ -31,7 +31,7 @@ local detBorda = T.borda(det, T.cores.roxo, 3)
 local vpHolder = T.novo("Frame", { Size = UDim2.new(1, -16, 0.42, 0), Position = UDim2.fromOffset(8, 8), BackgroundColor3 = T.cores.escuro, ZIndex = 23, Parent = det })
 T.canto(vpHolder, 12)
 local vp = T.viewport(vpHolder, nil, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 24 })
-local detNome = T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 0.42, 14), Text = "Escolha um monstro", ZIndex = 23, Parent = det })
+local detNome = T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 0.42, 14), Text = "Pick a monster", ZIndex = 23, Parent = det })
 local detInfo = T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 22), Position = UDim2.new(0, 8, 0.42, 46), Text = "", TextColor3 = Color3.fromRGB(220, 210, 255), ZIndex = 23, Parent = det })
 local detStats = T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 44), Position = UDim2.new(0, 8, 0.42, 70), Text = "", TextWrapped = true, TextColor3 = Color3.fromRGB(255, 240, 200), ZIndex = 23, Parent = det })
 local botoes = T.novo("Frame", { Size = UDim2.new(1, -16, 0, 96), Position = UDim2.new(0, 8, 1, -104), BackgroundTransparency = 1, ZIndex = 23, Parent = det })
@@ -42,26 +42,26 @@ local function invocar(nome, ...)
 	return ok and r
 end
 
-local bEquipar = T.botao({ Size = UDim2.new(0.5, -4, 0, 44), Text = "Equipar", ZIndex = 24, Parent = botoes }, T.cores.verde, function()
+local bEquipar = T.botao({ Size = UDim2.new(0.5, -4, 0, 44), Text = "Equip", ZIndex = 24, Parent = botoes }, T.cores.verde, function()
 	local p = Estado.perfil
 	if not selecionado or not p then return end
 	invocar("Equipar", selecionado, not table.find(p.equipe, selecionado))
 end)
-local bLider = T.botao({ Size = UDim2.new(0.5, -4, 0, 44), Position = UDim2.new(0.5, 4, 0, 0), Text = "⭐ Líder", ZIndex = 24, Parent = botoes }, T.cores.amarelo, function()
+local bLider = T.botao({ Size = UDim2.new(0.5, -4, 0, 44), Position = UDim2.new(0.5, 4, 0, 0), Text = "⭐ Leader", ZIndex = 24, Parent = botoes }, T.cores.amarelo, function()
 	if selecionado then invocar("DefinirLider", selecionado) end
 end)
 local confirmando = false
 local bSoltar
-bSoltar = T.botao({ Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 52), Text = "Soltar (vender)", ZIndex = 24, Parent = botoes }, T.cores.vermelho, function()
+bSoltar = T.botao({ Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 52), Text = "Release (sell)", ZIndex = 24, Parent = botoes }, T.cores.vermelho, function()
 	if not selecionado then return end
 	if not confirmando then
 		confirmando = true
-		bSoltar.Text = "Tem certeza? Clique de novo"
-		task.delay(3, function() confirmando = false; bSoltar.Text = "Soltar (vender)" end)
+		bSoltar.Text = "Are you sure? Click again"
+		task.delay(3, function() confirmando = false; bSoltar.Text = "Release (sell)" end)
 		return
 	end
 	confirmando = false
-	bSoltar.Text = "Soltar (vender)"
+	bSoltar.Text = "Release (sell)"
 	if invocar("Soltar", selecionado) then selecionado = nil end
 end)
 
@@ -69,7 +69,7 @@ local function mostrarDetalhe(uid)
 	local p = Estado.perfil
 	local m = p and p.monstros[uid]
 	if not m then
-		detNome.Text = "Escolha um monstro"
+		detNome.Text = "Pick a monster"
 		detInfo.Text, detStats.Text = "", ""
 		vp.definir(nil)
 		return
@@ -79,12 +79,12 @@ local function mostrarDetalhe(uid)
 	local el = Config.ELEMENTOS[info.elemento]
 	detNome.Text = (m.brilhante and "✨ " or "") .. (m.apelido or Monstros.nome(m.id, m.estagio))
 	detNome.TextColor3 = m.brilhante and T.cores.amarelo or T.cores.branco
-	detInfo.Text = ("%s %s · %s · Nv. %d · %s"):format(el.icone, info.elemento, rar.nome, m.nivel, string.rep("★", m.estagio))
+	detInfo.Text = ("%s %s · %s · Lv. %d · %s"):format(el.icone, el.nome or info.elemento, rar.nome, m.nivel, string.rep("★", m.estagio))
 	local s = Monstros.stats(m.id, m.nivel, m.estagio)
 	detStats.Text = ("❤️ %s   ⚔️ %s   🛡️ %s   💨 %s"):format(Util.formatar(s.vida), Util.formatar(s.ataque), Util.formatar(s.defesa), Util.formatar(s.velocidade))
 	detBorda.Color = rar.cor
-	bEquipar.Text = table.find(p.equipe, uid) and "Desequipar" or "Equipar"
-	bLider.Text = (p.lider == uid) and "⭐ É o líder" or "⭐ Líder"
+	bEquipar.Text = table.find(p.equipe, uid) and "Unequip" or "Equip"
+	bLider.Text = (p.lider == uid) and "⭐ Is the leader" or "⭐ Leader"
 	local ok, modelo = pcall(Monstros.construir, m.id, m.estagio, CFrame.new(), { brilhante = m.brilhante })
 	vp.definir(ok and modelo or nil)
 end
@@ -106,7 +106,7 @@ local function cartao(uid, m, p)
 	T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 46), Position = UDim2.fromOffset(0, 8), Text = el.icone, ZIndex = 24, Parent = b })
 	local n = T.novo("TextLabel", { Size = UDim2.new(1, -8, 0, 34), Position = UDim2.fromOffset(4, 58), Text = (m.brilhante and "✨" or "") .. (m.apelido or Monstros.nome(m.id, m.estagio)), TextWrapped = true, ZIndex = 24, Parent = b })
 	T.limiteTexto(n, 16)
-	T.novo("TextLabel", { Size = UDim2.new(1, -8, 0, 20), Position = UDim2.fromOffset(4, 96), Text = "Nv. " .. m.nivel .. " " .. string.rep("★", m.estagio), TextColor3 = rar.cor, ZIndex = 24, Parent = b })
+	T.novo("TextLabel", { Size = UDim2.new(1, -8, 0, 20), Position = UDim2.fromOffset(4, 96), Text = "Lv. " .. m.nivel .. " " .. string.rep("★", m.estagio), TextColor3 = rar.cor, ZIndex = 24, Parent = b })
 	if p.lider == uid then
 		T.novo("TextLabel", { Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(4, 4), Text = "⭐", ZIndex = 25, Parent = b })
 	elseif naEquipe then
@@ -139,7 +139,7 @@ local function recarregar()
 		table.insert(cartoes, b)
 	end
 	local maxEquipe = (game.Players.LocalPlayer:GetAttribute("Passe_EquipeExtra") and Config.EQUIPE_MAX_PASSE or Config.EQUIPE_MAX)
-	topoInfo.Text = ("Monstros: %d/%d   ·   Equipe: %d/%d   ·   ⭐ = líder (ganha mais XP e dá poder ao clique)"):format(n, Config.INVENTARIO_MAX, #p.equipe, maxEquipe)
+	topoInfo.Text = ("Monsters: %d/%d   ·   Team: %d/%d   ·   ⭐ = leader (gets more XP and powers your click)"):format(n, Config.INVENTARIO_MAX, #p.equipe, maxEquipe)
 	if selecionado and not p.monstros[selecionado] then selecionado = nil end
 	mostrarDetalhe(selecionado or p.lider)
 	selecionado = selecionado or p.lider
@@ -163,7 +163,7 @@ end)
 ---------------------------------------------------------------------
 -- PAINEL COLEÇÃO (monstrodex)
 ---------------------------------------------------------------------
-local col = T.painel(gui, "📖 Coleção de Monstros", UDim2.fromScale(0.7, 0.75), T.cores.laranja)
+local col = T.painel(gui, "📖 Monster Collection", UDim2.fromScale(0.7, 0.75), T.cores.laranja)
 T.paineis.Colecao = col
 local colTopo = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 26), Text = "", ZIndex = 22, Parent = col.conteudo })
 local colArea = T.novo("Frame", { Size = UDim2.new(1, 0, 1, -32), Position = UDim2.fromOffset(0, 32), BackgroundTransparency = 1, ZIndex = 22, Parent = col.conteudo })
@@ -192,7 +192,7 @@ col.aoAbrir.Event:Connect(function()
 		T.novo("TextLabel", { Size = UDim2.new(1, -8, 0, 18), Position = UDim2.fromOffset(4, 94), Text = rar.nome .. " · " .. ilhaNome, TextColor3 = rar.cor, ZIndex = 24, Parent = f })
 		table.insert(colCartoes, f)
 	end
-	colTopo.Text = ("Você já encontrou %d de %d monstros! Capture ou choque ovos para completar."):format(tem, total)
+	colTopo.Text = ("You've found %d of %d monsters! Catch monsters or hatch eggs to complete it."):format(tem, total)
 end)
 
 return Inv

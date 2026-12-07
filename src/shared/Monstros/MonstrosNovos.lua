@@ -103,8 +103,8 @@ end
 -- ILHAS NOVAS (sugestão de nível: entre a Cidade e o Céu)
 ---------------------------------------------------------------------
 Novos.AREAS = {
-	{ id = "Doce", nome = "Vale Brigadeiro", nivel = { 55, 70 } },
-	{ id = "Pirata", nome = "Baía Banguela", nivel = { 45, 60 } },
+	{ id = "Doce", nome = "Fudge Valley", nivel = { 55, 70 } },
+	{ id = "Pirata", nome = "Toothless Bay", nivel = { 45, 60 } },
 }
 
 ---------------------------------------------------------------------
@@ -113,102 +113,102 @@ Novos.AREAS = {
 Novos.LISTA = {
 	-- ================= VALE BRIGADEIRO =================
 	{
-		id = "Brigadeirinho", nomes = { "Brigadeirinho", "Brigadeirão", "Brigadeiro Gourmet Supremo" },
+		id = "Brigadeirinho", nomes = { "Lil Fudge Ball", "Big Fudge Ball", "Supreme Gourmet Fudge Ball" },
 		area = "Doce", raridade = "Comum", elemento = "Terra", forma = "blob", locomocao = "pula",
 		base = st(55, 9, 9, 7), habilidades = { "Rolada", "Quique", "CaldaPegajosa", "TerremotoDoce" },
 		cores = { corpo = rgb(105, 60, 38), detalhe = rgb(75, 40, 25), extra = rgb(230, 60, 80) },
 		rosto = "feliz", acessorios = { "granulado" }, estagio2 = { "cereja" }, estagio3 = { "coroa" },
-		descricao = "Fugiu de uma festa de aniversário. Ainda está com a forminha grudada.",
+		descricao = "Ran away from a birthday party. Still has the paper cup stuck on.",
 	},
 	{
-		id = "Jujuba", nomes = { "Jujuba Pula-Pula", "Jujubona Elástica", "Jujuba Gigante Gelatinosa" },
+		id = "Jujuba", nomes = { "Bouncy Gummy", "Stretchy Gummy", "Giant Jelly Gummy" },
 		area = "Doce", raridade = "Comum", elemento = "Planta", forma = "blob", locomocao = "pula",
 		base = st(50, 8, 8, 10), habilidades = { "Quique", "Gosma", "Grudar", "Esporos" },
 		cores = { corpo = rgb(120, 225, 90), detalhe = rgb(80, 170, 60), extra = rgb(255, 255, 255) },
 		rosto = "doido", acessorios = { "gotas" }, estagio2 = { "antena" }, estagio3 = { "aureola" },
-		descricao = "Gruda no dente de quem tenta comer. E não solta mais.",
+		descricao = "Sticks to the teeth of anyone who tries to eat it. And never lets go.",
 	},
 	{
-		id = "Pirulito", nomes = { "Pirulito Tonto", "Pirulitão Girador", "Pirulito Hipnótico" },
+		id = "Pirulito", nomes = { "Dizzy Lollipop", "Spinning Lollipop", "Hypnotic Lollipop" },
 		area = "Doce", raridade = "Incomum", elemento = "Eletrico", forma = "objeto", locomocao = "pula",
 		base = st(52, 12, 7, 12), habilidades = { "Choquinho", "Tremida", "Trovaozinho", "RaveEletrica" },
 		cores = { corpo = rgb(255, 110, 170), detalhe = rgb(255, 60, 120), extra = rgb(120, 200, 255) },
 		corpo = V3(2.6, 3, 1.4), rosto = "doido", acessorios = { "pirulito" }, estagio2 = { "raios" }, estagio3 = { "oculos" },
-		descricao = "Fica rodando até ficar tonto. Depois roda mais um pouco.",
+		descricao = "Spins until it gets dizzy. Then spins some more.",
 	},
 	{
-		id = "Cupcake", nomes = { "Cupcake Vulcânico", "Cupcake Explosivo", "Bolo Erupção" },
+		id = "Cupcake", nomes = { "Volcanic Cupcake", "Explosive Cupcake", "Eruption Cake" },
 		area = "Doce", raridade = "Raro", elemento = "Fogo", forma = "bipede", locomocao = "anda",
 		base = st(62, 15, 9, 9), habilidades = { "Brasa", "Cobertura", "Esquentar", "Explosao" },
 		cores = { corpo = rgb(235, 165, 95), detalhe = rgb(180, 110, 60), extra = rgb(255, 150, 200) },
 		rosto = "bravo", acessorios = { "cobertura", "granulado" }, estagio2 = { "velas" }, estagio3 = { "chamas" },
-		descricao = "Assou demais no forno e agora solta fumaça quando fica bravo.",
+		descricao = "Baked too long and now puffs smoke when it gets angry.",
 	},
 	{
-		id = "DonutXerife", nomes = { "Donut Xerife", "Donut Delegado", "Donut Justiceiro" },
+		id = "DonutXerife", nomes = { "Sheriff Donut", "Deputy Donut", "Vigilante Donut" },
 		area = "Doce", raridade = "Epico", elemento = "Normal", forma = "objeto", locomocao = "anda",
 		base = st(78, 15, 13, 10), habilidades = { "Investida", "Rolada", "Strike", "DropPesado" },
 		cores = { corpo = rgb(230, 180, 110), detalhe = rgb(255, 120, 180), extra = rgb(120, 70, 40) },
 		corpo = V3(3.4, 3.4, 1.4), rosto = "serio", acessorios = { "calda", "granulado", "estrela_xerife" },
 		estagio2 = { "chapeu_couro" }, estagio3 = { "oculos" },
-		descricao = "Prende qualquer um que coma doce sem dividir.",
+		descricao = "Arrests anyone who eats candy without sharing.",
 	},
 	{
-		id = "Chiclete", nomes = { "Chiclete Esticadão", "Chiclete Bolha", "Chiclete Infinito" },
+		id = "Chiclete", nomes = { "Stretchy Gum", "Bubble Gum", "Infinite Gum" },
 		area = "Doce", raridade = "Lendario", elemento = "Sombra", forma = "blob", locomocao = "pula",
 		base = st(90, 18, 12, 11), habilidades = { "Grudar", "Gosma", "AbracoApertado", "Estouro" },
 		cores = { corpo = rgb(255, 140, 200), detalhe = rgb(220, 80, 160), extra = rgb(255, 210, 240) },
 		rosto = "doido", acessorios = { "gosma", "bolhas" }, estagio2 = { "dentes" }, estagio3 = { "chifres" },
-		descricao = "Foi mastigado por 3 anos sem parar. Ficou com raiva.",
+		descricao = "Got chewed for 3 years nonstop. Now it's mad.",
 	},
 	-- ================= BAÍA BANGUELA =================
 	{
-		id = "PeixeTapaOlho", nomes = { "Peixe Tapa-Olho", "Peixe Corsário", "Peixe Capitão dos Sete Mares" },
+		id = "PeixeTapaOlho", nomes = { "Eyepatch Fish", "Corsair Fish", "Captain of the Seven Seas Fish" },
 		area = "Pirata", raridade = "Comum", elemento = "Agua", forma = "peixe", locomocao = "nada",
 		base = st(48, 10, 7, 11), habilidades = { "Jato", "Mordida", "Onda", "Enchente" },
 		cores = { corpo = rgb(80, 170, 230), detalhe = rgb(40, 110, 180), extra = rgb(255, 210, 80) },
 		rosto = "bravo", acessorios = { "tapa_olho", "barbatana" }, estagio2 = { "bandana_pirata" }, estagio3 = { "chapeu_pirata" },
-		descricao = "Perdeu o olho? Não. Só acha que fica mais estiloso assim.",
+		descricao = "Lost an eye? Nope. Just thinks it looks cooler.",
 	},
 	{
-		id = "Papagaio", nomes = { "Papagaio Fofoqueiro", "Papagaio Repórter", "Papagaio Âncora do Jornal" },
+		id = "Papagaio", nomes = { "Gossip Parrot", "Reporter Parrot", "News Anchor Parrot" },
 		area = "Pirata", raridade = "Comum", elemento = "Eletrico", forma = "voador", locomocao = "voa",
 		base = st(45, 11, 6, 13), habilidades = { "Bicada", "Fofoca", "Zumbido", "Trending" },
 		cores = { corpo = rgb(60, 200, 90), detalhe = rgb(230, 60, 50), extra = rgb(255, 200, 40) },
 		rosto = "doido", acessorios = { "bico", "crista" }, estagio2 = { "microfone" }, estagio3 = { "chapeu_pirata" },
-		descricao = "Repete tudo que ouve. Principalmente o que era segredo.",
+		descricao = "Repeats everything it hears. Especially secrets.",
 	},
 	{
-		id = "RatoMaoDeVaca", nomes = { "Rato Mão-de-Vaca", "Ratão Pão-Duro", "Rei Rato Milionário" },
+		id = "RatoMaoDeVaca", nomes = { "Penny-Pincher Rat", "Cheapskate Rat", "Millionaire Rat King" },
 		area = "Pirata", raridade = "Incomum", elemento = "Normal", forma = "quadrupede", locomocao = "anda",
 		base = st(55, 12, 9, 12), habilidades = { "Mordida", "Imposto", "Cobranca", "Juros" },
 		cores = { corpo = rgb(150, 150, 165), detalhe = rgb(255, 170, 190), extra = rgb(90, 90, 105) },
 		rosto = "serio", acessorios = { "orelhas_urso", "moedas" }, estagio2 = { "tapa_olho" }, estagio3 = { "coroa" },
-		descricao = "Nunca paga a conta. Diz que esqueceu a carteira no navio.",
+		descricao = "Never pays the bill. Says it left its wallet on the ship.",
 	},
 	{
-		id = "Ancora", nomes = { "Âncora Ranzinza", "Âncora Rabugenta", "Âncora Abissal" },
+		id = "Ancora", nomes = { "Grumpy Anchor", "Cranky Anchor", "Abyssal Anchor" },
 		area = "Pirata", raridade = "Raro", elemento = "Agua", forma = "objeto", locomocao = "pula",
 		base = st(70, 13, 15, 6), habilidades = { "Pisada", "Jato", "DropPesado", "TsunamiDeCafe" },
 		cores = { corpo = rgb(95, 105, 125), detalhe = rgb(60, 65, 80), extra = rgb(200, 205, 215) },
 		corpo = V3(2.8, 3.2, 1.6), rosto = "bravo", acessorios = { "ancora", "bigode" }, estagio2 = { "rachaduras" }, estagio3 = { "coroa" },
-		descricao = "Passou 200 anos no fundo do mar e voltou reclamando da comida.",
+		descricao = "Spent 200 years at the bottom of the sea and came back complaining about the food.",
 	},
 	{
-		id = "TartarugaCanhao", nomes = { "Tartaruga Canhão", "Tartaruga Fragata", "Tartaruga Galeão" },
+		id = "TartarugaCanhao", nomes = { "Cannon Turtle", "Frigate Turtle", "Galleon Turtle" },
 		area = "Pirata", raridade = "Epico", elemento = "Terra", forma = "quadrupede", locomocao = "anda",
 		base = st(95, 15, 18, 5), habilidades = { "CascaDura", "Canhonada", "Cavar", "Explosao" },
 		cores = { corpo = rgb(115, 175, 85), detalhe = rgb(140, 95, 55), extra = rgb(70, 70, 80) },
 		rosto = "serio", acessorios = { "carapaca", "canhao" }, estagio2 = { "tapa_olho" }, estagio3 = { "chapeu_pirata" },
-		descricao = "Lenta pra andar, rápida pra atirar bolinha de coco.",
+		descricao = "Slow to walk, quick to fire coconut balls.",
 	},
 	{
-		id = "BauMordedor", nomes = { "Baú Mordedor", "Baú Comilão", "Baú do Tesouro Maldito" },
+		id = "BauMordedor", nomes = { "Biting Chest", "Hungry Chest", "Cursed Treasure Chest" },
 		area = "Pirata", raridade = "Lendario", elemento = "Sombra", forma = "objeto", locomocao = "pula",
 		base = st(92, 19, 14, 9), habilidades = { "Mordida", "MordidaAbissal", "Maldicao", "Falencia" },
 		cores = { corpo = rgb(150, 95, 50), detalhe = rgb(255, 200, 60), extra = rgb(120, 60, 200) },
 		corpo = V3(3.4, 2.8, 2.2), rosto = "doido", acessorios = { "dentes", "moedas" }, estagio2 = { "olho_topo" }, estagio3 = { "coroa" },
-		descricao = "Parece um tesouro. É um tesouro. Que morde.",
+		descricao = "Looks like treasure. It is treasure. That bites.",
 	},
 }
 
@@ -227,20 +227,20 @@ end
 -- EXCLUSIVOS DE CHEFE (só caem como prêmio)
 ---------------------------------------------------------------------
 table.insert(Novos.LISTA, {
-	id = "MiniCoral", nomes = { "Marujinho Coral", "Imediato Coral", "Almirante Coral" },
+	id = "MiniCoral", nomes = { "Lil Coral Sailor", "Coral First Mate", "Coral Admiral" },
 	area = "Pirata", raridade = "Mitico", elemento = "Agua", forma = "bipede", locomocao = "anda", spawnavel = false,
 	base = st(110, 22, 16, 13), habilidades = { "Canhonada", "Onda", "Enchente", "TsunamiUrbano" },
 	cores = { corpo = rgb(255, 120, 110), detalhe = rgb(40, 60, 120), extra = rgb(255, 205, 50) },
 	rosto = "bravo", acessorios = { "chapeu_pirata", "ancora" }, estagio2 = { "capa" }, estagio3 = { "coroa" },
-	descricao = "Caiu do chapéu do Capitão Barba-Coral e já quer mandar no navio.",
+	descricao = "Fell off Captain Coralbeard's hat and already wants to run the ship.",
 })
 table.insert(Novos.LISTA, {
-	id = "MiniBolo", nomes = { "Bolinho Real", "Bolo Nobre", "Bolo Imperador" },
+	id = "MiniBolo", nomes = { "Royal Cupcake", "Noble Cake", "Emperor Cake" },
 	area = "Doce", raridade = "Mitico", elemento = "Terra", forma = "blob", locomocao = "pula", spawnavel = false,
 	base = st(118, 24, 18, 12), habilidades = { "TerremotoDoce", "CaldaPegajosa", "Cobertura", "AvalancheSundae" },
 	cores = { corpo = rgb(255, 180, 210), detalhe = rgb(130, 75, 45), extra = rgb(255, 245, 250) },
 	rosto = "feliz", acessorios = { "cobertura", "granulado" }, estagio2 = { "velas" }, estagio3 = { "coroa" },
-	descricao = "Primeira fatia do bolo da Rainha. Ninguém teve coragem de comer.",
+	descricao = "The first slice of the Queen's cake. Nobody dared to eat it.",
 })
 
 ---------------------------------------------------------------------
@@ -248,19 +248,19 @@ table.insert(Novos.LISTA, {
 ---------------------------------------------------------------------
 Novos.CHEFES = {
 	{
-		id = "BarbaCoral", nome = "Capitão Barba-Coral", titulo = "Terror da Baía", area = "Pirata", elemento = "Agua",
-		descricao = "Afundou 40 navios. 39 foram sem querer.",
+		id = "BarbaCoral", nome = "Captain Coralbeard", titulo = "Terror of the Bay", area = "Pirata", elemento = "Agua",
+		descricao = "Sank 40 ships. 39 were by accident.",
 		nivel = 66, vida = 1500000, ataque = 70, defesa = 66, tempoRespawn = 270, tempoLimite = 240, nivelMinimo = 45,
 		forma = "bipede", corpo = V3(3, 2.8, 2.4), escala = 5, rosto = "bravo",
 		cores = { corpo = rgb(255, 120, 110), detalhe = rgb(40, 60, 120), extra = rgb(255, 205, 50) },
 		acessorios = { "chapeu_pirata", "tapa_olho", "ancora", "capa", "moedas" },
 		fases = {
-			{ vidaAte = 1.0, nome = "Todos ao convés!", habilidades = { "Canhonada", "Jato" }, intervaloAtaque = 2.8,
+			{ vidaAte = 1.0, nome = "All hands on deck!", habilidades = { "Canhonada", "Jato" }, intervaloAtaque = 2.8,
 				ataquesArea = { "Chuva", "Marcacao" }, pontosFracos = { quantidade = 3, multDano = 3, duracao = 3.5 }, corOlhos = rgb(255, 230, 120) },
-			{ vidaAte = 0.6, nome = "Fogo nos canhões!", habilidades = { "Canhonada", "Onda" }, intervaloAtaque = 2.2,
+			{ vidaAte = 0.6, nome = "Fire the cannons!", habilidades = { "Canhonada", "Onda" }, intervaloAtaque = 2.2,
 				ataquesArea = { "ChuvaForte", "Investida" }, pontosFracos = { quantidade = 4, multDano = 3, duracao = 3 },
 				invocar = { monstro = "PeixeTapaOlho", quantidade = 3 }, corOlhos = rgb(80, 200, 255) },
-			{ vidaAte = 0.25, nome = "O KRAKEN ACORDOU!", habilidades = { "TsunamiUrbano", "Enchente" }, intervaloAtaque = 1.6,
+			{ vidaAte = 0.25, nome = "THE KRAKEN IS AWAKE!", habilidades = { "TsunamiUrbano", "Enchente" }, intervaloAtaque = 1.6,
 				ataquesArea = { "PisaoGigante", "OndaDupla", "ChuvaForte" }, pontosFracos = { quantidade = 5, multDano = 4, duracao = 2.5 },
 				escudo = { cliques = 250 }, corOlhos = rgb(255, 80, 60) },
 		},
@@ -268,19 +268,19 @@ Novos.CHEFES = {
 			drops = { { monstro = "MiniCoral", chance = 0.05 }, { monstro = "BauMordedor", chance = 0.1 } } },
 	},
 	{
-		id = "RainhaConfeita", nome = "Rainha Confeita", titulo = "Dona do Bolo Gigante", area = "Doce", elemento = "Terra",
-		descricao = "Manda no Vale inteiro. Quem pegar o último brigadeiro vira granulado.",
+		id = "RainhaConfeita", nome = "Frosted Queen", titulo = "Lady of the Giant Cake", area = "Doce", elemento = "Terra",
+		descricao = "Rules the whole Valley. Whoever takes the last fudge ball becomes sprinkles.",
 		nivel = 78, vida = 3200000, ataque = 82, defesa = 75, tempoRespawn = 290, tempoLimite = 250, nivelMinimo = 55,
 		forma = "blob", corpo = V3(3.8, 3, 3.4), escala = 5.5, rosto = "doido",
 		cores = { corpo = rgb(255, 170, 205), detalhe = rgb(130, 75, 45), extra = rgb(255, 245, 250) },
 		acessorios = { "cobertura", "granulado", "velas", "coroa", "capa" },
 		fases = {
-			{ vidaAte = 1.0, nome = "Hora do lanche!", habilidades = { "CaldaPegajosa", "Cobertura" }, intervaloAtaque = 2.6,
+			{ vidaAte = 1.0, nome = "Snack time!", habilidades = { "CaldaPegajosa", "Cobertura" }, intervaloAtaque = 2.6,
 				ataquesArea = { "Chuva", "Pisao" }, pontosFracos = { quantidade = 3, multDano = 3, duracao = 3.3 }, corOlhos = rgb(255, 150, 200) },
-			{ vidaAte = 0.6, nome = "Chuva de granulado!", habilidades = { "TerremotoDoce", "AvalancheSundae" }, intervaloAtaque = 2,
+			{ vidaAte = 0.6, nome = "Sprinkle rain!", habilidades = { "TerremotoDoce", "AvalancheSundae" }, intervaloAtaque = 2,
 				ataquesArea = { "ChuvaForte", "Onda" }, pontosFracos = { quantidade = 4, multDano = 3, duracao = 3 },
 				invocar = { monstro = "Brigadeirinho", quantidade = 4 }, corOlhos = rgb(255, 220, 80) },
-			{ vidaAte = 0.25, nome = "AÇÚCAR NO MÁXIMO!", habilidades = { "AvalancheSundae", "Estouro" }, intervaloAtaque = 1.4,
+			{ vidaAte = 0.25, nome = "MAXIMUM SUGAR!", habilidades = { "AvalancheSundae", "Estouro" }, intervaloAtaque = 1.4,
 				ataquesArea = { "PisaoGigante", "OndaDupla", "ChuvaForte", "Investida" }, pontosFracos = { quantidade = 5, multDano = 4, duracao = 2.5 },
 				escudo = { cliques = 320 }, corOlhos = rgb(255, 60, 120) },
 		},

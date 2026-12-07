@@ -92,11 +92,11 @@ end
 local function um(admin, nome)
 	local lista = acharJogadores(admin, nome)
 	if #lista == 0 then
-		responder(admin, "Jogador não encontrado: " .. tostring(nome), "erro")
+		responder(admin, "Player not found: " .. tostring(nome), "erro")
 		return nil
 	end
 	if #lista > 1 and nome:lower() ~= "todos" and nome:lower() ~= "all" then
-		responder(admin, "Mais de um jogador com esse nome, escreva mais letras.", "erro")
+		responder(admin, "More than one player has that name, type more letters.", "erro")
 		return nil
 	end
 	return lista
@@ -160,13 +160,14 @@ end
 local TIPOS = {
 	moedas = "moedas", moeda = "moedas", coins = "moedas", coin = "moedas", dinheiro = "moedas", grana = "moedas",
 	gemas = "gemas", gema = "gemas", gems = "gemas", gem = "gemas", diamantes = "gemas", diamante = "gemas",
-	monstro = "monstro", monstros = "monstro", pet = "monstro", pets = "monstro",
+	monstro = "monstro", monstros = "monstro", pet = "monstro", pets = "monstro", monster = "monstro", monsters = "monstro",
 	passe = "passe", passes = "passe", gamepass = "passe", pass = "passe",
-	asa = "asa", asadelta = "asa",
+	asa = "asa", asadelta = "asa", glider = "asa", hangglider = "asa",
 	boost = "boost", boosts = "boost",
 	item = "item", itens = "itens", items = "itens",
 }
-for apelido in pairs({ tapa = 1, tapakick = 1, voador = 1, tapavoador = 1, gelo = 1, varinha = 1, congelar = 1, luva = 1 }) do
+for apelido in pairs({ tapa = 1, tapakick = 1, voador = 1, tapavoador = 1, gelo = 1, varinha = 1, congelar = 1, luva = 1,
+	slap = 1, slapkick = 1, flyer = 1, flyingslap = 1, ice = 1, icewand = 1, wand = 1, freeze = 1 }) do
 	TIPOS[apelido] = "item"
 end
 Admin._TIPOS = TIPOS
@@ -295,30 +296,31 @@ Admin._organizar = organizar
 ---------------------------------------------------------------------
 -- o que aparece na janela de ajuda (/cmds). { título } começa uma seção.
 local AJUDA = {
-	{ "🪙 Dar coisas" },
-	{ "/dar Fulano 1000 moedas", "dá moedas (também: /darFulano1000moedas)" },
-	{ "/dar Fulano 50 gemas", "dá gemas" },
-	{ "/dar eu 100k moedas", "eu = você mesmo • todos = todo mundo • 100k, 2m, 100.000" },
-	{ "/moedas Fulano 1000", "atalho (também /gemas)" },
-	{ "/dar Fulano monstro dragão 10 brilhante", "dá um monstro (nível e brilhante são opcionais)" },
-	{ "/dar Fulano passe vip", "dá um game pass (ou: passe todos)" },
-	{ "/dar Fulano asa", "dá a asa delta" },
-	{ "/dar Fulano boost 30", "30 minutos de 2x moedas" },
-	{ "👑 Itens de admin" },
-	{ "/itens", "você ganha 👋 Tapa Kick, 💨 Tapa Voador e ❄️ Varinha de Gelo" },
-	{ "/dar Fulano tapa", "dá um item para alguém (tapa, voador, gelo ou itens)" },
-	{ "/tapa Fulano", "uma MÃO GIGANTE dá um tapa e expulsa do servidor" },
-	{ "/voar Fulano", "manda voando longe • /congelar Fulano = congela 6 s" },
-	{ "/tiraritens Fulano", "tira os itens de admin de alguém" },
-	{ "🧹 Tirar e punir" },
-	{ "/tirar Fulano 500 moedas", "tira moedas ou gemas" },
-	{ "/tirarpasse Fulano vip", "tira passe de presente (ou: todos)" },
-	{ "/kick Fulano motivo", "expulsa do servidor" },
-	{ "/banir Fulano motivo", "bane para sempre • /desbanir Fulano" },
-	{ "🧭 Outros" },
-	{ "/tp Fulano", "vai até a pessoa • /trazer Fulano = traz ela até você" },
-	{ "/anuncio texto", "mensagem para todo mundo" },
-	{ "/cmds", "abre esta janela" },
+	{ "🪙 Give stuff" },
+	{ "/give Player 1000 coins", "gives coins (also: /givePlayer1000coins)" },
+	{ "/give Player 50 gems", "gives gems" },
+	{ "/give me 100k coins", "me = yourself • all = everyone • 100k, 2m, 100,000" },
+	{ "/coins Player 1000", "shortcut (also /gems)" },
+	{ "/give Player monster dragon 10 shiny", "gives a monster (level and shiny are optional)" },
+	{ "/give Player pass vip", "gives a game pass (or: pass all)" },
+	{ "/give Player glider", "gives the hang glider" },
+	{ "/give Player boost 30", "30 minutes of 2x coins" },
+	{ "👑 Admin items" },
+	{ "/items", "you get 👋 Slap Kick, 💨 Flying Slap and ❄️ Ice Wand" },
+	{ "/give Player slap", "gives someone an item (slap, flyer, ice or items)" },
+	{ "/slap Player", "a GIANT HAND slaps them out of the server" },
+	{ "/fly Player", "sends them flying far away • /freeze Player = freezes for 6 s" },
+	{ "/takeitems Player", "takes someone's admin items" },
+	{ "🧹 Take and punish" },
+	{ "/take Player 500 coins", "takes coins or gems" },
+	{ "/takepass Player vip", "takes a gifted pass (or: all)" },
+	{ "/kick Player reason", "kicks them from the server" },
+	{ "/ban Player reason", "bans forever • /unban Player" },
+	{ "🧭 Other" },
+	{ "/tp Player", "go to that player • /bring Player = brings them to you" },
+	{ "/announce text", "message for everyone" },
+	{ "/cmds", "opens this window" },
+	{ "🇧🇷 Os comandos em português também funcionam (/dar, /tirar, /moedas, /banir...)" },
 }
 Admin.AJUDA = AJUDA
 
@@ -334,12 +336,14 @@ function comandos.cmds(admin)
 	end
 end
 comandos.ajuda = comandos.cmds
+comandos.help = comandos.cmds
+comandos.commands = comandos.cmds
 comandos.comandos = comandos.cmds
 comandos.admin = comandos.cmds
 
 function comandos.dar(admin, args)
 	args = organizar(args)
-	if #args == 0 then return responder(admin, "Exemplo: /dar Fulano 1000 moedas  (digite /cmds para ver tudo)", "erro") end
+	if #args == 0 then return responder(admin, "Example: /give Player 1000 coins  (type /cmds to see everything)", "erro") end
 	local alvos = um(admin, args[1])
 	if not alvos then return end
 	local tipo = (args[2] or ""):lower()
@@ -350,13 +354,13 @@ function comandos.dar(admin, args)
 		if p then
 			if tipo == "moedas" or tipo == "moeda" or tipo == "gemas" or tipo == "gema" then
 				local qtd = numero(args[3])
-				if not qtd then return responder(admin, "Use: /dar <jogador> " .. tipo .. " <quantidade>", "erro") end
+				if not qtd then return responder(admin, "Use: /give <player> " .. (tipo:sub(1, 4) == "gema" and "gems" or "coins") .. " <amount>", "erro") end
 				local moeda = tipo:sub(1, 4) == "gema" and "Gemas" or "Moedas"
 				Economia.dar(pl, moeda, qtd, true)
-				responder(pl, ("🎁 Você ganhou %d %s de presente!"):format(qtd, moeda:lower()), "especial")
+				responder(pl, ("🎁 You got %d %s as a gift!"):format(qtd, moeda == "Gemas" and "gems" or "coins"), "especial")
 				feitos += 1
 			elseif tipo == "monstro" or tipo == "pet" then
-				if not args[3] then return responder(admin, "Use: /dar <jogador> monstro <nome> [nível] [brilhante]", "erro") end
+				if not args[3] then return responder(admin, "Use: /give <player> monster <name> [level] [shiny]", "erro") end
 				local nivel, brilhante = 1, false
 				local partes = {}
 				for i = 3, #args do
@@ -370,20 +374,20 @@ function comandos.dar(admin, args)
 					end
 				end
 				local id = acharMonstro(table.concat(partes, " "))
-				if not id then return responder(admin, "Monstro não encontrado: " .. table.concat(partes, " "), "erro") end
+				if not id then return responder(admin, "Monster not found: " .. table.concat(partes, " "), "erro") end
 				local uid = Equipe.adicionar(pl, id, nivel, brilhante)
 				if uid then
-					responder(pl, ("🎁 Você ganhou %s%s (Nv. %d) de presente!"):format(Monstros.nome(id, 1) or id, brilhante and " ✨brilhante" or "", nivel), "especial")
+					responder(pl, ("🎁 You got %s%s (Lv. %d) as a gift!"):format(Monstros.nome(id, 1) or id, brilhante and " ✨shiny" or "", nivel), "especial")
 					feitos += 1
 				end
 			elseif tipo == "passe" or tipo == "gamepass" then
 				local nome = args[3] or ""
 				local lista = {}
-				if nome:lower() == "todos" then
+				if nome:lower() == "todos" or nome:lower() == "all" then
 					lista = Config.PASSES
 				else
 					local passe = acharPasse(nome)
-					if not passe then return responder(admin, "Passe não encontrado. Nomes: VIP, Cliques2x, AutoClique, EquipeExtra, CapturaFacil, SorteDupla, AsaDelta, Apoiador, Velocidade", "erro") end
+					if not passe then return responder(admin, "Pass not found. Names: VIP, Cliques2x, AutoClique, EquipeExtra, CapturaFacil, SorteDupla, AsaDelta, Apoiador, Velocidade", "erro") end
 					lista = { passe }
 				end
 				for _, passe in ipairs(lista) do
@@ -391,42 +395,42 @@ function comandos.dar(admin, args)
 					Passes.aplicarPasse(pl, passe.chave)
 				end
 				Dados.sujo(pl)
-				responder(pl, "🎁 Você ganhou de presente: " .. (#lista == 1 and lista[1].nome or "todos os passes") .. "!", "especial")
+				responder(pl, "🎁 You got a gift: " .. (#lista == 1 and lista[1].nome or "all the passes") .. "!", "especial")
 				Net.get("Efeito"):FireAllClients("Confete", pl)
 				feitos += 1
 			elseif tipo == "asa" or tipo == "asadelta" then
 				p.asaDelta = true
 				Dados.sujo(pl)
-				responder(pl, "🎁 Você ganhou a asa delta! Pule e aperte F no ar.", "especial")
+				responder(pl, "🎁 You got the hang glider! Jump and press F in the air.", "especial")
 				feitos += 1
 			elseif tipo == "item" or tipo == "itens" then
 				local qual = (args[3] or "todos"):lower()
 				local lista = {}
-				if qual == "todos" or qual == "itens" then
+				if qual == "todos" or qual == "itens" or qual == "all" or qual == "items" then
 					lista = ItensAdmin.ORDEM
 				else
 					local chave = ItensAdmin.acharItem(qual)
-					if not chave then return responder(admin, "Itens: tapa, voador, gelo (ou itens = todos)", "erro") end
+					if not chave then return responder(admin, "Items: slap, flyer, ice (or items = all)", "erro") end
 					lista = { chave }
 				end
 				local nomes = {}
 				for _, chave in ipairs(lista) do
 					if ItensAdmin.dar(pl, chave) then table.insert(nomes, ItensAdmin.ITENS[chave].icone .. " " .. ItensAdmin.ITENS[chave].nome) end
 				end
-				if pl ~= admin then responder(pl, "🎁 Um admin te deu: " .. table.concat(nomes, ", "), "especial") end
+				if pl ~= admin then responder(pl, "🎁 An admin gave you: " .. table.concat(nomes, ", "), "especial") end
 				feitos += 1
 			elseif tipo == "boost" then
 				local min = numero(args[3]) or 30
 				p.boosts.Moedas2x = math.max(p.boosts.Moedas2x or 0, os.time()) + min * 60
 				Dados.sujo(pl)
-				responder(pl, ("🎁 Você ganhou %d min de 2x moedas!"):format(min), "especial")
+				responder(pl, ("🎁 You got %d min of 2x coins!"):format(min), "especial")
 				feitos += 1
 			else
-				return responder(admin, "Tipos: moedas, gemas, monstro, passe, asa, boost, tapa, voador, gelo, itens", "erro")
+				return responder(admin, "Types: coins, gems, monster, pass, glider, boost, slap, flyer, ice, items", "erro")
 			end
 		end
 	end
-	if feitos > 0 then responder(admin, ("✅ Presente entregue para %d jogador(es)."):format(feitos), "sucesso") end
+	if feitos > 0 then responder(admin, ("✅ Gift delivered to %d player(s)."):format(feitos), "sucesso") end
 end
 
 function comandos.tirar(admin, args)
@@ -436,7 +440,7 @@ function comandos.tirar(admin, args)
 	local tipo = (args[2] or ""):lower()
 	local qtd = numero(args[3])
 	if not qtd or (tipo:sub(1, 4) ~= "moed" and tipo:sub(1, 4) ~= "gema") then
-		return responder(admin, "Use: /tirar <jogador> moedas|gemas <quantidade>", "erro")
+		return responder(admin, "Use: /take <player> coins|gems <amount>", "erro")
 	end
 	for _, pl in ipairs(alvos) do
 		local p = Dados.perfil(pl)
@@ -446,7 +450,7 @@ function comandos.tirar(admin, args)
 			Dados.sujo(pl)
 		end
 	end
-	responder(admin, "✅ Feito.", "sucesso")
+	responder(admin, "✅ Done.", "sucesso")
 end
 
 function comandos.tirarpasse(admin, args)
@@ -457,7 +461,7 @@ function comandos.tirarpasse(admin, args)
 		local p = Dados.perfil(pl)
 		if p then
 			for _, passe in ipairs(Config.PASSES) do
-				if nome:lower() == "todos" or passe == acharPasse(nome) then
+				if nome:lower() == "todos" or nome:lower() == "all" or passe == acharPasse(nome) then
 					if p.passesPresente[passe.chave] then
 						p.passesPresente[passe.chave] = nil
 						pl:SetAttribute("Passe_" .. passe.chave, nil)
@@ -467,7 +471,7 @@ function comandos.tirarpasse(admin, args)
 			Dados.sujo(pl)
 		end
 	end
-	responder(admin, "✅ Passes de presente removidos (passes comprados continuam).", "sucesso")
+	responder(admin, "✅ Gifted passes removed (bought passes stay).", "sucesso")
 end
 
 function comandos.kick(admin, args)
@@ -476,16 +480,16 @@ function comandos.kick(admin, args)
 	local motivo = table.concat(args, " ", 2)
 	for _, pl in ipairs(alvos) do
 		if pl ~= admin and not Passes.ehDono(pl) then
-			pl:Kick("Você foi expulso do servidor." .. (motivo ~= "" and (" Motivo: " .. motivo) or ""))
+			pl:Kick("You were kicked from the server." .. (motivo ~= "" and (" Reason: " .. motivo) or ""))
 		end
 	end
-	responder(admin, "✅ Expulso.", "sucesso")
+	responder(admin, "✅ Kicked.", "sucesso")
 end
 comandos.expulsar = comandos.kick
 
 function comandos.banir(admin, args)
 	local nome = args[1]
-	if not nome then return responder(admin, "Use: /banir <jogador> [motivo]", "erro") end
+	if not nome then return responder(admin, "Use: /ban <player> [reason]", "erro") end
 	local motivo = table.concat(args, " ", 2)
 	local alvos = acharJogadores(admin, nome)
 	local userId, nomeAlvo
@@ -496,28 +500,28 @@ function comandos.banir(admin, args)
 		local ok, id = pcall(Players.GetUserIdFromNameAsync, Players, nome)
 		if ok and id then userId, nomeAlvo = id, nome end
 	end
-	if not userId then return responder(admin, "Jogador não encontrado (ou nome ambíguo): " .. nome, "erro") end
+	if not userId then return responder(admin, "Player not found (or name is ambiguous): " .. nome, "erro") end
 	if userId == admin.UserId or userId == game.CreatorId or table.find(Config.ADMINS, userId) then
-		return responder(admin, "Não dá para banir um admin.", "erro")
+		return responder(admin, "You can't ban an admin.", "erro")
 	end
 	salvarBan(userId, { motivo = motivo, por = admin.UserId, quando = os.time() })
 	local pl = Players:GetPlayerByUserId(userId)
-	if pl then pl:Kick("Você foi banido do Monster CLICK." .. (motivo ~= "" and (" Motivo: " .. motivo) or "")) end
-	responder(admin, "⛔ " .. nomeAlvo .. " foi banido.", "sucesso")
+	if pl then pl:Kick("You were banned from Monster CLICK." .. (motivo ~= "" and (" Reason: " .. motivo) or "")) end
+	responder(admin, "⛔ " .. nomeAlvo .. " was banned.", "sucesso")
 end
 comandos.ban = comandos.banir
 
 function comandos.desbanir(admin, args)
 	local nome = args[1]
-	if not nome then return responder(admin, "Use: /desbanir <nome ou UserId>", "erro") end
+	if not nome then return responder(admin, "Use: /unban <name or UserId>", "erro") end
 	local userId = tonumber(nome)
 	if not userId then
 		local ok, id = pcall(Players.GetUserIdFromNameAsync, Players, nome)
 		if ok then userId = id end
 	end
-	if not userId then return responder(admin, "Usuário não encontrado: " .. nome, "erro") end
+	if not userId then return responder(admin, "User not found: " .. nome, "erro") end
 	salvarBan(userId, nil)
-	responder(admin, "✅ " .. nome .. " foi desbanido.", "sucesso")
+	responder(admin, "✅ " .. nome .. " was unbanned.", "sucesso")
 end
 comandos.unban = comandos.desbanir
 
@@ -532,17 +536,23 @@ function comandos.gemas(admin, args)
 	comandos.dar(admin, args)
 end
 comandos.gema = comandos.gemas
+comandos.coins = comandos.moedas
+comandos.coin = comandos.moedas
+comandos.gems = comandos.gemas
+comandos.gem = comandos.gemas
 
 -- /itens: você ganha todos os itens de admin
 function comandos.itens(admin, args)
 	comandos.dar(admin, { args[1] or "eu", "itens" })
 end
 
+comandos.items = comandos.itens
+
 function comandos.tiraritens(admin, args)
 	local alvos = um(admin, args[1] or "eu")
 	if not alvos then return end
 	for _, pl in ipairs(alvos) do ItensAdmin.tirarTodos(pl) end
-	responder(admin, "✅ Itens de admin removidos.", "sucesso")
+	responder(admin, "✅ Admin items removed.", "sucesso")
 end
 
 -- /tapa Fulano: mão gigante + expulsa. /voar e /congelar fazem o efeito à distância.
@@ -564,6 +574,7 @@ function comandos.voar(admin, args)
 	end
 end
 comandos.fling = comandos.voar
+comandos.fly = comandos.voar
 
 function comandos.congelar(admin, args)
 	local alvos = um(admin, args[1])
@@ -607,6 +618,14 @@ function comandos.anuncio(admin, args)
 		Economia.aviso(pl, "📢 " .. texto, "especial")
 	end
 end
+
+-- nomes em inglês (os em português continuam funcionando)
+comandos.give = comandos.dar
+comandos.take = comandos.tirar
+comandos.takepass = comandos.tirarpasse
+comandos.takeitems = comandos.tiraritens
+comandos.bring = comandos.trazer
+comandos.announce = comandos.anuncio
 
 -- nomes de comando do maior para o menor (para achar "/darDora..." = "dar" + "Dora...")
 local nomesComandos
@@ -652,7 +671,7 @@ local function executar(admin, mensagem)
 	local ok, err = pcall(f, admin, args)
 	if not ok then
 		warn("[Admin] erro no comando " .. cmd .. ": " .. tostring(err))
-		responder(admin, "Erro no comando: " .. tostring(err), "erro")
+		responder(admin, "Command error: " .. tostring(err), "erro")
 	end
 	return true
 end
@@ -664,7 +683,7 @@ function Admin.iniciar()
 		task.spawn(function()
 			local ban = lerBan(pl.UserId)
 			if ban and not Passes.ehDono(pl) then
-				pl:Kick("Você está banido do Monster CLICK." .. ((type(ban) == "table" and ban.motivo and ban.motivo ~= "") and (" Motivo: " .. ban.motivo) or ""))
+				pl:Kick("You are banned from Monster CLICK." .. ((type(ban) == "table" and ban.motivo and ban.motivo ~= "") and (" Reason: " .. ban.motivo) or ""))
 			end
 		end)
 		pl.Chatted:Connect(function(msg)
@@ -673,7 +692,7 @@ function Admin.iniciar()
 			executar(pl, msg)
 		end)
 		if Admin.ehAdmin(pl) then
-			task.delay(8, responder, pl, "👑 Você é admin! Digite /cmds no chat para ver os comandos.", "especial")
+			task.delay(8, responder, pl, "👑 You're an admin! Type /cmds in chat to see the commands.", "especial")
 			-- o dono nasce com os itens de admin
 			if ITENS_AO_NASCER and Passes.ehDono(pl) then
 				local function darItens()
@@ -697,7 +716,7 @@ function Admin.iniciar()
 	Net.get("AdminComando").OnServerEvent:Connect(function(pl, texto)
 		if type(texto) ~= "string" or #texto > 200 then return end
 		if not executar(pl, texto) and Admin.ehAdmin(pl) then
-			responder(pl, "Comando não entendido. Veja os exemplos na janela.", "erro")
+			responder(pl, "Command not understood. Check the examples in the window.", "erro")
 		end
 	end)
 

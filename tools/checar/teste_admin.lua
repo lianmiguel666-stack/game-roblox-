@@ -76,10 +76,10 @@ confere("jogador comum não usa comando", moedas(LOCAL) == m1 and Dados.perfil(d
 -- itens
 Admin._executar(LOCAL, "/itens")
 local bp = LOCAL:FindFirstChildOfClass("Backpack")
-confere("/itens dá os 3 itens", bp:FindFirstChild("Tapa Kick") and bp:FindFirstChild("Tapa Voador") and bp:FindFirstChild("Varinha de Gelo"))
+confere("/itens dá os 3 itens", bp:FindFirstChild("Slap Kick") and bp:FindFirstChild("Flying Slap") and bp:FindFirstChild("Ice Wand"))
 Admin._executar(LOCAL, "/dar dora tapa")
 TICK(2)
-confere("/dar dora tapa", dora.Backpack:FindFirstChild("Tapa Kick") ~= nil)
+confere("/dar dora tapa", dora.Backpack:FindFirstChild("Slap Kick") ~= nil)
 -- Dora usa o tapa em mim: admin é protegido
 local ItensAdmin = require(SRC.server.Servicos.ItensAdmin)
 confere("admin protegido", ItensAdmin.aplicar("tapa", dora, LOCAL) == false)
@@ -87,7 +87,7 @@ confere("admin protegido", ItensAdmin.aplicar("tapa", dora, LOCAL) == false)
 LOCAL.Character.HumanoidRootPart.CFrame = CFrame.new(0, 5, 0)
 dora.Character.HumanoidRootPart.CFrame = CFrame.new(0, 5, -5)
 dora.Character.HumanoidRootPart.Anchored = false
-local vara = bp:FindFirstChild("Varinha de Gelo")
+local vara = bp:FindFirstChild("Ice Wand")
 vara.Parent = LOCAL.Character
 ItensAdmin._usar(vara)
 confere("varinha congela", dora.Character.HumanoidRootPart.Anchored == true)

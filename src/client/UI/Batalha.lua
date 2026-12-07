@@ -60,10 +60,10 @@ T.borda(energiaFundo, T.cores.amarelo, 3)
 local energia = T.novo("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = T.cores.amarelo, Parent = energiaFundo })
 T.canto(energia, 15)
 T.gradiente(energia, Color3.fromRGB(255, 240, 120), Color3.fromRGB(255, 150, 30), 0)
-T.novo("TextLabel", { Size = UDim2.fromScale(1, 1), Text = "⚡ ENERGIA (clique para encher)", ZIndex = 3, Parent = energiaFundo })
-local dica = T.novo("TextLabel", { Size = UDim2.new(1, -200, 0, 36), Position = UDim2.new(0, 0, 1, -84), Text = "CLIQUE EM QUALQUER LUGAR PARA ATACAR!", TextColor3 = T.cores.branco, Parent = baixo })
-local botaoEspecial = T.botao({ Size = UDim2.fromOffset(180, 110), Position = UDim2.new(1, 0, 1, 0), AnchorPoint = Vector2.new(1, 1), Text = "ESPECIAL", ZIndex = 5, Parent = baixo }, T.cores.fundo3)
-local botaoFugir = T.botao({ Size = UDim2.fromOffset(110, 40), Position = UDim2.new(1, -16, 1, -150), AnchorPoint = Vector2.new(1, 1), Text = "🏃 Fugir", Parent = gui }, T.cores.vermelho)
+T.novo("TextLabel", { Size = UDim2.fromScale(1, 1), Text = "⚡ ENERGY (click to fill)", ZIndex = 3, Parent = energiaFundo })
+local dica = T.novo("TextLabel", { Size = UDim2.new(1, -200, 0, 36), Position = UDim2.new(0, 0, 1, -84), Text = "CLICK ANYWHERE TO ATTACK!", TextColor3 = T.cores.branco, Parent = baixo })
+local botaoEspecial = T.botao({ Size = UDim2.fromOffset(180, 110), Position = UDim2.new(1, 0, 1, 0), AnchorPoint = Vector2.new(1, 1), Text = "SPECIAL", ZIndex = 5, Parent = baixo }, T.cores.fundo3)
+local botaoFugir = T.botao({ Size = UDim2.fromOffset(110, 40), Position = UDim2.new(1, -16, 1, -150), AnchorPoint = Vector2.new(1, 1), Text = "🏃 Run", Parent = gui }, T.cores.vermelho)
 
 ---------------------------------------------------------------------
 -- EFEITOS
@@ -199,7 +199,7 @@ local function atualizarBarra(chave, instantaneo)
 	local m = lado.monstros[lado.ativo]
 	if not m then return end
 	local el = Config.ELEMENTOS[m.elemento]
-	ui.nome.Text = ("%s %s%s · Nv.%d"):format(el.icone, m.brilhante and "✨" or "", m.nome, m.nivel)
+	ui.nome.Text = ("%s %s%s · Lv.%d"):format(el.icone, m.brilhante and "✨" or "", m.nome, m.nivel)
 	local frac = math.clamp(m.vida / math.max(1, m.vidaMax), 0, 1)
 	ui.texto.Text = Util.formatar(m.vida) .. " / " .. Util.formatar(m.vidaMax)
 	local cor = frac > 0.5 and T.cores.verde or (frac > 0.2 and T.cores.amarelo or T.cores.vermelho)
@@ -272,7 +272,7 @@ local function aoEvento(tipo, dados, meuLado)
 		energia.Size = UDim2.fromScale(0, 1)
 		botaoFugir.Visible = b.tipo ~= "PvP"
 		camera.CameraType = Enum.CameraType.Scriptable
-		local tituloTxt = b.tipo == "Chefe" and "☠️ CHEFE!" or (b.tipo == "PvP" and "⚔️ DUELO!" or "BATALHA!")
+		local tituloTxt = b.tipo == "Chefe" and "☠️ BOSS!" or (b.tipo == "PvP" and "⚔️ DUEL!" or "BATTLE!")
 		N.titulo(tituloTxt, b[outro].nome, b.tipo == "Chefe" and T.cores.roxo or T.cores.amarelo, 2)
 		b.t0 = os.clock()
 	elseif not b then
@@ -297,13 +297,13 @@ local function aoEvento(tipo, dados, meuLado)
 			end
 			local cor = dados.crit and T.cores.laranja or (dados.vantagem > 1 and T.cores.verde or (dados.vantagem < 1 and Color3.fromRGB(180, 180, 180) or T.cores.branco))
 			local txt = "-" .. Util.formatar(dados.dano)
-			if dados.tipo == "especial" then txt = "ESPECIAL! " .. txt
-			elseif dados.crit then txt = "CRÍTICO " .. txt end
+			if dados.tipo == "especial" then txt = "SPECIAL! " .. txt
+			elseif dados.crit then txt = "CRITICAL " .. txt end
 			if dados.tipo ~= "clique" or cliquesVisiveis < 6 then
 				numeroDano(ladoDef.modelo, txt, cor, dados.tipo == "especial")
 			end
 			if dados.tipo ~= "clique" and dados.vantagem > 1 then
-				numeroDano(ladoDef.modelo, "SUPER EFETIVO!", T.cores.verde, false)
+				numeroDano(ladoDef.modelo, "SUPER EFFECTIVE!", T.cores.verde, false)
 			end
 			tremer(dados.tipo == "especial" and 1.4 or (dados.tipo == "clique" and 0.08 or 0.35))
 		end
@@ -315,13 +315,13 @@ local function aoEvento(tipo, dados, meuLado)
 			local atkModelo = b[dados.lado].modelo
 			local mAtk = b[dados.lado].monstros[b[dados.lado].ativo]
 			if dados.golpe and mAtk then
-				golpeTexto.Text = mAtk.nome .. " usou " .. dados.golpe .. "!"
+				golpeTexto.Text = mAtk.nome .. " used " .. dados.golpe .. "!"
 				golpeTexto.TextColor3 = corEl
 				golpeTexto.TextTransparency = 0
 				golpeTexto.TextStrokeTransparency = 0.3
 				task.delay(1.2, function() T.tween(golpeTexto, 0.3, { TextTransparency = 1, TextStrokeTransparency = 1 }) end)
 			end
-			if dados.tipo == "especial" then N.titulo("ESPECIAL!", nil, corEl, 0.8) end
+			if dados.tipo == "especial" then N.titulo("SPECIAL!", nil, corEl, 0.8) end
 			animarAtaque(dados.lado, dados.tipo == "especial", dados.elemento, dados.animacao, function()
 				if dados.tipo == "especial" and atkModelo and atkModelo.PrimaryPart and ladoDef.modelo and ladoDef.modelo.PrimaryPart then
 					task.spawn(function()
@@ -340,7 +340,7 @@ local function aoEvento(tipo, dados, meuLado)
 		T.tween(energia, 0.1, { Size = UDim2.fromScale(minha / 100, 1) })
 		local cheia = minha >= 100
 		botaoEspecial.BackgroundColor3 = cheia and T.cores.laranja or T.cores.fundo3
-		botaoEspecial.Text = cheia and "⚡ ESPECIAL!" or "ESPECIAL"
+		botaoEspecial.Text = cheia and "⚡ SPECIAL!" or "SPECIAL"
 	elseif tipo == "desmaio" then
 		local lado = b[dados.lado]
 		local m = lado.monstros[dados.indice]
@@ -354,7 +354,7 @@ local function aoEvento(tipo, dados, meuLado)
 			if modelo then modelo:Destroy() end
 		end)
 		lado.modelo = nil
-		N.mostrar((m and m.nome or "Monstro") .. " desmaiou!", dados.lado == b.meuLado and "erro" or "sucesso", 2)
+		N.mostrar((m and m.nome or "Monster") .. " fainted!", dados.lado == b.meuLado and "erro" or "sucesso", 2)
 	elseif tipo == "troca" then
 		local lado = b[dados.lado]
 		lado.ativo = dados.indice
@@ -374,11 +374,11 @@ local function aoEvento(tipo, dados, meuLado)
 			if r.gemas then table.insert(partes, "+" .. r.gemas .. " 💎") end
 			if r.xp then table.insert(partes, "+" .. Util.formatar(r.xp) .. " XP") end
 			sub = table.concat(partes, "   ")
-			if r.primeira then sub ..= "   (1ª vitória: 3x!)" end
+			if r.primeira then sub ..= "   (1st win: 3x!)" end
 		else
-			sub = dados.motivo == "fugiu" and "Você fugiu da batalha" or "Treine mais seus monstros clicando!"
+			sub = dados.motivo == "fugiu" and "You ran from the battle" or "Train your monsters more by clicking!"
 		end
-		N.titulo(venceu and "VITÓRIA!" or "DERROTA...", sub, venceu and T.cores.amarelo or T.cores.vermelho, 3)
+		N.titulo(venceu and "VICTORY!" or "DEFEAT...", sub, venceu and T.cores.amarelo or T.cores.vermelho, 3)
 		T.som(venceu and "sucesso" or "erro", 0.7, venceu and 1 or 0.6)
 		local meu = b[b.meuLado]
 		if venceu and meu.anim then pcall(function() meu.anim:Celebrate() end) end

@@ -48,7 +48,7 @@ local function atualizarEspaco()
 	workspace.Gravity = agora and Config.GRAVIDADE_ESPACO or GRAVIDADE_NORMAL
 	if conCeu then conCeu:Disconnect(); conCeu = nil end
 	if agora then
-		N.mostrar("🌙 Gravidade baixa! Seus pulos vão muito mais alto.", "especial", 3)
+		N.mostrar("🌙 Low gravity! Your jumps go way higher.", "especial", 3)
 		-- céu de noite cheio de estrelas (o servidor tem ciclo de dia, então seguramos aqui)
 		conCeu = RunService.RenderStepped:Connect(function()
 			Lighting.ClockTime = 0.5
@@ -90,7 +90,7 @@ local function comecarPlanar()
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
 	if not hum or not hrp or hum.Health <= 0 then return end
 	if not temAsa() then
-		N.mostrar("Você ainda não tem a asa delta! Compre na Loja (" .. Config.ASA_DELTA_PRECO .. " moedas).", "info", 3)
+		N.mostrar("You don't have the hang glider yet! Buy it in the Shop (" .. Config.ASA_DELTA_PRECO .. " coins).", "info", 3)
 		return
 	end
 	if player:GetAttribute("EmBatalha") or player:GetAttribute("Lancando") or hum.SeatPart then return end
@@ -98,7 +98,7 @@ local function comecarPlanar()
 	local noAr = hum.FloorMaterial == Enum.Material.Air
 		and (estado == Enum.HumanoidStateType.Freefall or estado == Enum.HumanoidStateType.Jumping)
 	if not noAr then
-		N.mostrar("Pule e aperte de novo no ar para abrir a asa delta 🪂", "info", 2)
+		N.mostrar("Jump and press it again in the air to open the hang glider 🪂", "info", 2)
 		return
 	end
 	planando = true

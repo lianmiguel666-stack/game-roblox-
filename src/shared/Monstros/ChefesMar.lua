@@ -25,17 +25,17 @@ local CM = {}
 --   tipo: "onda" (anel de água que cresce) | "chuva" (círculos que caem do céu) | "puxao" (puxa para perto)
 CM.ATAQUES = {
 	Tsunami = { nome = "Tsunami!", tipo = "onda", raio = 170, aviso = 2.5, forca = 90, cor = rgb(90, 190, 255) },
-	ChuvaTinta = { nome = "Chuva de Tinta", tipo = "chuva", raio = 16, quantidade = 10, aviso = 2, forca = 60, cor = rgb(60, 30, 90) },
-	Rodamoinho = { nome = "Rodamoinho", tipo = "puxao", raio = 140, aviso = 2, forca = 70, cor = rgb(60, 140, 220) },
-	Jorro = { nome = "Jorro da Baleia", tipo = "chuva", raio = 22, quantidade = 6, aviso = 2.2, forca = 110, cor = rgb(200, 240, 255) },
-	Bote = { nome = "Bote da Serpente", tipo = "onda", raio = 130, aviso = 1.8, forca = 120, cor = rgb(40, 200, 170) },
-	Mordida = { nome = "Mordida Gigante", tipo = "puxao", raio = 120, aviso = 1.6, forca = 100, cor = rgb(200, 40, 50) },
+	ChuvaTinta = { nome = "Ink Rain", tipo = "chuva", raio = 16, quantidade = 10, aviso = 2, forca = 60, cor = rgb(60, 30, 90) },
+	Rodamoinho = { nome = "Whirlpool", tipo = "puxao", raio = 140, aviso = 2, forca = 70, cor = rgb(60, 140, 220) },
+	Jorro = { nome = "Whale Spout", tipo = "chuva", raio = 22, quantidade = 6, aviso = 2.2, forca = 110, cor = rgb(200, 240, 255) },
+	Bote = { nome = "Serpent Strike", tipo = "onda", raio = 130, aviso = 1.8, forca = 120, cor = rgb(40, 200, 170) },
+	Mordida = { nome = "Giant Bite", tipo = "puxao", raio = 120, aviso = 1.6, forca = 100, cor = rgb(200, 40, 50) },
 }
 
 CM.LISTA = {
 	{
-		id = "PolvoTsunami", nome = "Polvo Tsunami", titulo = "Terror das Profundezas",
-		descricao = "Oito tentáculos do tamanho de navios. Quando sobe, o mar inteiro treme.",
+		id = "PolvoTsunami", nome = "Tsunami Octopus", titulo = "Terror of the Deep",
+		descricao = "Eight tentacles the size of ships. When it rises, the whole sea shakes.",
 		plano = "polvo", escala = 9,
 		cores = { corpo = rgb(150, 35, 60), detalhe = rgb(255, 175, 160), extra = rgb(70, 255, 220), olho = rgb(255, 230, 60) },
 		vidaBase = 4500, vidaPorJogador = 2600, tempoLimite = 300, nivelMinimo = 20,
@@ -43,8 +43,8 @@ CM.LISTA = {
 		recompensas = { moedas = 15000, gemas = 60, xp = 3000 },
 	},
 	{
-		id = "BaleiaGinormica", nome = "Baleia Ginórmica", titulo = "Engolidora de Navios",
-		descricao = "Tão grande que já foi confundida com uma ilha. Cheia de cicatrizes de batalha.",
+		id = "BaleiaGinormica", nome = "Ginormous Whale", titulo = "Ship Swallower",
+		descricao = "So big it's been mistaken for an island. Covered in battle scars.",
 		plano = "peixe", tipo = "baleia", escala = 8.5, altura = 1.2, olhoTam = 1.7, pose = { inclina = 0.3, desce = 1.1 },
 		cores = { corpo = rgb(70, 95, 130), detalhe = rgb(200, 205, 210), extra = rgb(255, 255, 255), olho = rgb(255, 80, 40) },
 		vidaBase = 5500, vidaPorJogador = 3000, tempoLimite = 320, nivelMinimo = 30,
@@ -52,8 +52,8 @@ CM.LISTA = {
 		recompensas = { moedas = 20000, gemas = 80, xp = 4000 },
 	},
 	{
-		id = "SerpenteOceano", nome = "Serpente do Oceano", titulo = "Rainha das Correntes",
-		descricao = "Dá a volta no mundo nadando. As corcovas parecem pequenas ilhas no mar.",
+		id = "SerpenteOceano", nome = "Ocean Serpent", titulo = "Queen of the Currents",
+		descricao = "Swims around the whole world. Its humps look like little islands.",
 		plano = "serpente", escala = 7, olhoTam = 1.25,
 		cores = { corpo = rgb(30, 95, 105), detalhe = rgb(210, 230, 170), extra = rgb(70, 230, 200), olho = rgb(255, 210, 40) },
 		vidaBase = 5000, vidaPorJogador = 2800, tempoLimite = 300, nivelMinimo = 25,
@@ -61,8 +61,8 @@ CM.LISTA = {
 		recompensas = { moedas = 18000, gemas = 70, xp = 3500 },
 	},
 	{
-		id = "Megalodonte", nome = "Megalodonte", titulo = "Rei dos Tubarões",
-		descricao = "Um tubarão do tempo dos dinossauros. Os dentes dele são do tamanho de uma pessoa.",
+		id = "Megalodonte", nome = "Megalodon", titulo = "King of Sharks",
+		descricao = "A shark from the age of dinosaurs. Its teeth are as big as a person.",
 		plano = "peixe", tipo = "tubarao", escala = 7.5, altura = 1.4, olhoTam = 1.35, pose = { inclina = 0.4, desce = 0.9 },
 		cores = { corpo = rgb(105, 125, 150), detalhe = rgb(225, 228, 232), extra = rgb(255, 255, 255), olho = rgb(255, 40, 40) },
 		vidaBase = 4800, vidaPorJogador = 2700, tempoLimite = 280, nivelMinimo = 22,
@@ -78,7 +78,7 @@ function CM.get(id) return CM.POR_ID[id] end
 
 -- OVO DO MAR: o que pode nascer dele (peso maior = mais comum)
 CM.OVO = {
-	nome = "Ovo do Mar",
+	nome = "Sea Egg",
 	cor = rgb(60, 170, 255),
 	pool = {
 		{ id = "CaranguejoAranha", peso = 30 },

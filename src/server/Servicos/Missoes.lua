@@ -181,7 +181,7 @@ local function checarDiarias(player, p, m)
 	end
 	if todas and not m.bonusDia and #m.diarias > 0 then
 		m.bonusDia = true
-		premiar(player, { gemas = Dados_M.BONUS_DIA.gemas }, { tipo = "bonus", texto = "Todas as missões do dia!", icone = "🎉" })
+		premiar(player, { gemas = Dados_M.BONUS_DIA.gemas }, { tipo = "bonus", texto = "All the daily quests!", icone = "🎉" })
 	end
 end
 
@@ -238,16 +238,16 @@ local function alvoDaSeta(player, passo)
 	if ilhaAlvo and aqui and aqui ~= ilhaAlvo and Ilhas.porId[aqui] then
 		local alvo = Ilhas.porId[ilhaAlvo]
 		if alvo and alvo.id == "Ceu" then
-			if aqui == "Prado" then return Estruturas.pontos.peDeFeijao or pos, "Escale o Pé de Feijão" end
+			if aqui == "Prado" then return Estruturas.pontos.peDeFeijao or pos, "Climb the Beanstalk" end
 			local d = Mapa.dados[aqui]
-			if d and d.porto then return d.porto.cf.Position, "Volte ao Prado (Viagem rápida no porto)" end
+			if d and d.porto then return d.porto.cf.Position, "Go back to the Meadow (Fast Travel at the port)" end
 		elseif alvo and alvo.espacial and aqui ~= "Lua" then
-			if aqui == "Prado" then return Estruturas.pontos.foguete or praca(Ilhas.porId.Prado), "Pegue o foguete no Prado" end
+			if aqui == "Prado" then return Estruturas.pontos.foguete or praca(Ilhas.porId.Prado), "Take the rocket on the Meadow" end
 			local d = Mapa.dados[aqui]
-			if d and d.porto then return d.porto.cf.Position, "Volte ao Prado (Viagem rápida no porto)" end
+			if d and d.porto then return d.porto.cf.Position, "Go back to the Meadow (Fast Travel at the port)" end
 		elseif not Ilhas.porId[aqui].flutuante then
 			local d = Mapa.dados[aqui]
-			if d and d.porto then return d.porto.cf.Position, "Pegue o barco no porto" end
+			if d and d.porto then return d.porto.cf.Position, "Take the boat at the port" end
 		end
 	end
 	return pos, nil
@@ -344,7 +344,7 @@ local function ligarSegredo(toque)
 		local ilha = Ilhas.porId[toque:GetAttribute("Ilha") or "Prado"]
 		local gemas = Economia.dar(pl, "Gemas", 10 + (ilha and ilha.indice or 1) * 2, true)
 		local moedas = Economia.dar(pl, "Moedas", math.floor(precoOvo(ilha and ilha.id or "Prado") * 0.5), true)
-		rSegredo:FireClient(pl, id, toque:GetAttribute("Nome") or "Segredo", moedas, gemas, m.cont.segredos, #Estruturas.listaSegredos)
+		rSegredo:FireClient(pl, id, toque:GetAttribute("Nome") or "Secret", moedas, gemas, m.cont.segredos, #Estruturas.listaSegredos)
 		pcall(function() RS.Remotes.Efeito:FireAllClients("Confete", pl) end)
 		Dados.sujo(pl)
 		task.defer(atualizar, pl)
@@ -370,7 +370,7 @@ local function ligarFimObby(toque)
 		local i = ilha and ilha.indice or 1
 		local moedas = Economia.dar(pl, "Moedas", 20 * Config.PARKOUR_MOEDA_BASE * 1.8 ^ (i - 1))
 		local gemas = Economia.dar(pl, "Gemas", (primeira and 15 or 3) + i, true)
-		Economia.aviso(pl, ("🏃 Desafio \"%s\" completo! +%d moedas e +%d gemas%s"):format(toque:GetAttribute("Nome") or "", moedas, gemas, primeira and " (1ª vez!)" or ""), "especial")
+		Economia.aviso(pl, ("🏃 Challenge \"%s\" complete! +%d coins and +%d gems%s"):format(toque:GetAttribute("Nome") or "", moedas, gemas, primeira and " (1st time!)" or ""), "especial")
 		pcall(function() RS.Remotes.Efeito:FireAllClients("Confete", pl) end)
 		task.defer(atualizar, pl)
 	end)
@@ -435,7 +435,7 @@ local function redeDoCeu()
 				noCeu[pl] = nil
 				hrp.AssemblyLinearVelocity = Vector3.zero
 				char:PivotTo(CFrame.new(praca(ceu) + Vector3.new(0, 4, 18)))
-				Economia.aviso(pl, "☁️ Uma nuvem te pegou e te trouxe de volta!", "info")
+				Economia.aviso(pl, "☁️ A cloud caught you and brought you back!", "info")
 			end
 		end
 	end
