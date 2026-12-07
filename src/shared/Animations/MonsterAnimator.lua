@@ -134,7 +134,10 @@ function MonsterAnimator.new(model)
 	self.extras = {}
 	for _, d in ipairs(model:GetDescendants()) do
 		if d:IsA("Motor6D") and string.sub(d.Name, 1, 5) == "Extra" then
-			table.insert(self.extras, { motor = d, c0 = d.C0, seed = rng:NextNumber(0, 50) })
+			-- gomos de corrente (tentáculo, rabo, pescoço) têm "Onda" = posição: a onda passa por eles
+			local onda = d:GetAttribute("Onda")
+			table.insert(self.extras, { motor = d, c0 = d.C0, seed = rng:NextNumber(0, 50), onda = onda,
+				amp = d:GetAttribute("OndaAmp") or 0.1, cadeia = string.match(d.Name, "^(.-)%d+$") })
 		end
 	end
 
@@ -1645,7 +1648,21 @@ function MonsterAnimator:_apply(pose, body)
 			if e.last and not Util.cfEqual(m.C0, e.last) then
 				e.c0 = m.C0
 			end
-			local new = e.c0 * ang(math.sin(t * 3 + e.seed) * 0.12, 0, math.cos(t * 2.3 + e.seed) * 0.12)
+			local new
+			if e.onda then
+				-- cada corrente tem a sua fase (pelo nome), e a onda anda da base para a ponta
+				local base = e.base
+				if not base then
+					base = 0
+					for i = 1, #(e.cadeia or "") do base = base + string.byte(e.cadeia, i) * i end
+					e.base = base % 63 / 10
+				end
+				base = e.base
+				local fase = t * 2.2 - e.onda * 0.75 + base
+				new = e.c0 * ang(math.sin(fase) * e.amp, math.cos(fase * 0.8) * e.amp * 0.6, math.cos(fase) * e.amp * 0.5)
+			else
+				new = e.c0 * ang(math.sin(t * 3 + e.seed) * 0.12, 0, math.cos(t * 2.3 + e.seed) * 0.12)
+			end
 			m.C0 = new
 			e.last = new
 		end

@@ -9,8 +9,10 @@ def luau2lua(code):
     return '\n'.join(out)
 L = lua54.LuaRuntime(unpack_returned_tuples=True)
 L.execute(open(os.path.join(os.path.dirname(__file__),'mock.lua')).read())
+# imitações extras (CFrame.lookAt, Enum, Random...) usadas pelas prévias
+L.execute(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','preview','mock_extra.lua'), encoding='utf-8').read())
 mods = {}
-files = {'init':'init.lua','MonsterData':'MonsterData.lua','Habilidades':'Habilidades.lua','BossData':'BossData.lua','MonsterBuilder':'MonsterBuilder.lua','BossBuilder':'BossBuilder.lua','MonstrosNovos':'MonstrosNovos.lua','MonstrosExtras':'MonstrosExtras.lua'}
+files = {'init':'init.lua','MonsterData':'MonsterData.lua','Habilidades':'Habilidades.lua','BossData':'BossData.lua','MonsterBuilder':'MonsterBuilder.lua','BossBuilder':'BossBuilder.lua','MonstrosNovos':'MonstrosNovos.lua','MonstrosExtras':'MonstrosExtras.lua','MonstrosFeras':'MonstrosFeras.lua','DetalhesElemento':'DetalhesElemento.lua','Anatomia':'Anatomia.lua','CorposChefes':'CorposChefes.lua','ChefesMar':'ChefesMar.lua'}
 loaders = {}
 for name, f in files.items():
     code = luau2lua(open(os.path.join(SRC,f)).read())
@@ -27,7 +29,7 @@ local function mk(name)
      return scripts[k] end})
   return s
 end
-for _,n in ipairs({"MonsterData","Habilidades","BossData","MonsterBuilder","BossBuilder","MonstrosNovos","MonstrosExtras"}) do scripts[n]=mk(n) end
+for _,n in ipairs({"MonsterData","Habilidades","BossData","MonsterBuilder","BossBuilder","MonstrosNovos","MonstrosExtras","MonstrosFeras","DetalhesElemento","Anatomia","CorposChefes","ChefesMar"}) do scripts[n]=mk(n) end
 setmetatable(parent, {__index=function(t,k) return scripts[k] end})
 local initScript = setmetatable({_name="init"}, {__index=function(t,k) return scripts[k] end})
 local realrequire = require
