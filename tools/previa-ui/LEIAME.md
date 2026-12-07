@@ -8,3 +8,13 @@ Gera fotos da interface de verdade (PlayerGui) usando o mock do tools/checar.
    `node tools/previa-ui/render.js out.txt pasta-das-fotos [fundo.png] [largura] [altura]`
 
 É só uma aproximação: o visual no Roblox pode mudar um pouco.
+
+## Novidades (eventos ao vivo e fusão)
+
+    echo 'CENAS_PAINEIS = {}' > /tmp/pre.lua
+    tools/checar/lr/target/release/lr tools/checar/boot.lua tools/teste-monstros/mock.lua tools/preview/mock_extra.lua \
+      tools/checar/smoke_mock.lua /tmp/pre.lua tools/previa-ui/pre_bindable.lua tools/previa-ui/cenas_ui.lua \
+      tools/previa-ui/cenas_novidades.lua tools/checar/fim.lua > out.txt
+    node tools/previa-ui/render.js out.txt fotos fundo.png
+
+`pre_bindable.lua` faz os BindableEvent funcionarem no teste (sem ele os painéis abrem vazios).

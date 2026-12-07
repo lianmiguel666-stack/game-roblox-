@@ -4,6 +4,7 @@ local Shared = RS:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Net = require(Shared.Net)
 local Dados = require(script.Parent.Dados)
+local Eventos = require(Shared.Eventos)
 
 local Economia = {}
 
@@ -23,6 +24,7 @@ function Economia.multMoedas(player)
 	if Economia.temPasse(player, "VIP") then m *= 1.5 end
 	if Economia.temPasse(player, "Apoiador") then m *= 1.2 end
 	if Economia.boostAtivo(player, "Moedas2x") then m *= 2 end
+	m *= Eventos.mult("moedas") -- evento ao vivo (2x moedas) e bônus de fim de semana
 	return m
 end
 
@@ -30,6 +32,7 @@ function Economia.multGemas(player)
 	local m = 1
 	if Economia.temPasse(player, "VIP") then m += 0.25 end
 	if Economia.temPasse(player, "Apoiador") then m += 0.1 end
+	m *= Eventos.mult("gemas") -- evento ao vivo (chuva de gemas)
 	return m
 end
 

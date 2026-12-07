@@ -62,7 +62,7 @@ local function cenaEvolucao(d)
 	local girando = true
 	task.spawn(function()
 		while girando do
-			local dt = RunService.RenderStepped:Wait()
+			local dt = RunService.RenderStepped:Wait() or (1 / 60)
 			vp.girar(dt * (1 + (vp.velocidadeExtra or 0)))
 			raios.Rotation += dt * 30
 		end

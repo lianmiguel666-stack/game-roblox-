@@ -255,6 +255,9 @@ function A.nivelSelvagem(area: string)
 end
 
 function A.brilhante(sorte: number?)
+	-- evento ao vivo "Shiny Rush": brilhantes mais comuns
+	local okEv, Eventos = pcall(require, Shared:FindFirstChild("Eventos"))
+	if okEv and Eventos and Eventos.mult then sorte = (sorte or 1) * Eventos.mult("brilhante") end
 	local b = M and chamar(M.sortearBrilhante, sorte or 1)
 	if type(b) == "boolean" then return b end
 	return math.random() < Config.CHANCE_BRILHANTE * (sorte or 1)

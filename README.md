@@ -37,6 +37,12 @@ de ilhas para explorar de barco. Todo o código fica aqui no GitHub e vai para o
 - **Ranking** 🏆: placar dos maiores clicadores do mundo no Prado (perto do spawn) e no botão Ranking.
 - **Boas-vindas**: quem entra pela 1ª vez vê "CLIQUE AQUI!" e ganha um presente depois de 20 cliques. O Diário abre
   sozinho quando tem prêmio e, depois de 6 minutos, aparece uma oferta do passe VIP (uma vez por vez que entra).
+- **Eventos ao vivo** ⏰: a cada 30 min começa um evento de 8 min (2x COINS, 2x XP, SHINY RUSH, GEM RAIN), igual em
+  todos os servidores. Sábado e domingo: +50% de moedas o dia todo. Admin liga na hora com `/event coins 10`.
+  Ajuste em `Config.EVENTOS`.
+- **Fusão** 🧬: no menu Monsters, junte 3 monstros iguais (o escolhido + 2 cópias fora da equipe). Ganha níveis
+  (pode evoluir), +15% de moedas por clique como líder a cada fusão (até +5) e 8% de chance de ficar brilhante.
+  Ajuste em `Config.FUSAO`.
 - **Comandos de admin** no chat para o dono: dar presentes, banir, expulsar (veja a seção 6).
 
 ## 1. Instalar o Rojo (uma vez só)

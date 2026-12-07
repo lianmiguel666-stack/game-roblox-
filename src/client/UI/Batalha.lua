@@ -169,6 +169,7 @@ end
 local function criarModelo(chave, indice)
 	local lado = b[chave]
 	local m = lado.monstros[indice]
+	if not m then return end
 	if lado.modelo then lado.modelo:Destroy() end
 	if lado.anim then pcall(function() lado.anim:Destroy() end) end
 	local cf = posicaoLado(chave)

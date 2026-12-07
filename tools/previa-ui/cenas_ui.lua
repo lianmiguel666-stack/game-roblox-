@@ -191,3 +191,5 @@ local Admin = require(SRC.server.Servicos.Admin)
 table.insert(require(SRC.shared.Config).ADMINS, LOCAL.UserId)
 Admin._executar(LOCAL, "/cmds")
 tela("p-AdminAjuda")
+-- para outras cenas rodarem depois deste arquivo (ex.: cenas_novidades.lua)
+PREVIA = { tela = tela, abrir = abrir, passar = passar, botaoComTexto = botaoComTexto }
