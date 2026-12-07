@@ -35,6 +35,8 @@ local EVENTOS = {
 	"PintarBloco",      -- cliente -> servidor: pintou um bloco do chão (índice da cor, 0 = borracha)
 	"BlocoPintado",     -- servidor -> todos: um bloco foi pintado (respingos de tinta)
 	"BlocoQuebrado",    -- servidor -> todos: um bloco quebrou (efeito de pedacinhos)
+	"AdminAjuda",       -- servidor -> admin: abre a janela com os comandos de admin (/cmds)
+	"AdminComando",     -- admin -> servidor: comando mandado pela janela de admin (o servidor confere se é admin)
 	"SalvarAudio",      -- cliente -> servidor: opções de música/volume do jogador
 }
 

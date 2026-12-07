@@ -10,3 +10,8 @@ Interface compacta (celular e computador), com as mesmas contas de `Hud.aplicarL
 
     python3 tools/previa-interface/compacta.py /tmp/mock2   # precisa de bg.png dentro de /tmp/mock2
     node tools/previa-interface/shot-compacta.js /tmp/mock2 /tmp/saida
+
+Botão TREINAR some com menu aberto + janela de comandos de admin:
+
+    python3 tools/previa-interface/admin.py /tmp/prevadm   # precisa de bg.png dentro de /tmp/prevadm
+    node tools/previa-interface/shot-admin.js /tmp/prevadm /tmp/saida
