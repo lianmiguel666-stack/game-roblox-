@@ -7,7 +7,7 @@ Players.CharacterAutoLoads = false
 
 local ordem = {
 	"Dados", "Economia", "Interacoes", "Equipe", "Poderes", "Clique", "Loja", "Passes",
-	"Mapa", "Blocos", "Selvagens", "Captura", "Baus", "Transporte", "Batalha", "Aventura", "Admin", "Troca", "Recompensas", "Ranking", "RaidMar", "Sons",
+	"Mapa", "Blocos", "Selvagens", "Captura", "Baus", "Transporte", "Batalha", "Aventura", "Admin", "Troca", "Recompensas", "Ranking", "RaidMar", "Sons", "Missoes", "Chocadeira",
 }
 
 local modulos = {}

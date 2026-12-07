@@ -155,4 +155,7 @@ function Ovos.abrir(ilhaId)
 	painel.abrir()
 end
 
+-- a Chocadeira (UI/ZonaOvos.lua) usa a mesma animação de chocar
+Ovos.mostrarResultado = chocar
+
 return Ovos

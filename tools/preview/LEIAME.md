@@ -59,3 +59,10 @@ node tools/preview/render.js /tmp/admin.json /tmp/previa-admin 2
 ## Chefes do mar, feras e poderes animados
 - `cenas_chefes_anatomicos.lua` (render 4 520 520), `cenas_chefes_mar.lua` (render 2 960 720), `cenas_feras.lua`, `cenas_poderes_animados.lua` (render 3; os tweens param no meio, FRACAO).
 - Imagens em docs/previa-chefes-mar.
+## Construções novas, desafios, segredos, Zona dos Ovos e Pé de Feijão
+
+```bash
+python3 tools/preview/cena.py tools/preview/cenas_estruturas.lua /tmp/est.json
+node tools/preview/render.js /tmp/est.json /tmp/prev-est 1
+# só algumas cenas: printf 'SO_CENAS = { ["prado-zona-ovos"]=true }\n' > /tmp/pre.lua; CENA_PRE=/tmp/pre.lua python3 ...
+```

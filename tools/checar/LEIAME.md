@@ -22,3 +22,12 @@ As imitações do Roblox são simples: um erro pode ser falta da imitação, con
 O aviso "[TelaInicio] transição demorou" é esperado aqui (o relógio de teste não é o de verdade).
 
 Comandos de admin, itens de admin e o botão TREINAR sumindo com menus: acrescente `tools/checar/teste_admin.lua` antes do `fim.lua`.
+## 3) Missões, segredos, Zona dos Ovos e paredões
+
+    tools/checar/lr/target/release/lr tools/checar/boot.lua tools/teste-monstros/mock.lua \
+      tools/preview/mock_extra.lua tools/checar/smoke_mock.lua tools/checar/toque_mock.lua \
+      tools/checar/smoke_srv.lua tools/checar/teste_colunas.lua tools/checar/teste_missoes.lua tools/checar/fim.lua
+
+`teste_colunas.lua` acusa ilha no alto em cima de outra ilha (a grade de blocos tem 1 coluna
+por quadradinho, então as duas viram um paredão). Tem que dar 0.
+`toque_mock.lua` faz o evento Touched funcionar no teste.
