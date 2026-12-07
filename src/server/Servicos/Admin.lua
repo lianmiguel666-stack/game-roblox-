@@ -1,14 +1,15 @@
 -- Admin.lua — comandos de admin pelo chat (só o dono do jogo e quem estiver em Config.ADMINS)
 --
--- Digite no chat (a lista completa aparece com /cmds):
---   /dar <jogador> moedas <qtd>          /dar <jogador> gemas <qtd>
---   /dar <jogador> monstro <nome> [nível] [brilhante]
---   /dar <jogador> passe <nome|todos>    /dar <jogador> asa
---   /dar <jogador> boost <minutos>
---   /tirar <jogador> moedas|gemas <qtd>  /tirarpasse <jogador> <nome|todos>
---   /kick <jogador> [motivo]             /banir <jogador> [motivo]   /desbanir <nome ou UserId>
---   /tp <jogador>   /trazer <jogador>    /anuncio <texto>            /cmds
--- <jogador> aceita parte do nome, "eu" ou "todos".
+-- Digite /cmds no chat: abre uma janela com todos os comandos e exemplos.
+-- Os comandos aceitam espaço OU tudo grudado, e o nome do jogador pode ser só o começo:
+--   /dar Dora666linda 100000 moedas      /darDora666linda100000moedas      /dar dora 100k moedas
+--   /dar eu 50 gemas      /moedas dora 1000      /dar dora monstro dragão 10 brilhante
+--   /dar dora passe vip   /dar dora asa          /dar dora boost 30
+--   /itens  (você ganha os itens de admin)        /dar dora tapa  (dá o Tapa Kick para alguém)
+--   /tapa dora   (mão gigante dá um tapa e expulsa)  /congelar dora   /voar dora
+--   /tirar dora 500 moedas  /tirarpasse dora vip  /tiraritens dora
+--   /kick dora [motivo]  /banir dora [motivo]  /desbanir nome  /tp dora  /trazer dora  /anuncio texto
+-- <jogador> aceita parte do nome, "eu" ou "todos". Números aceitam 100k, 2m, 100.000.
 
 local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
@@ -22,6 +23,10 @@ local Dados = require(script.Parent.Dados)
 local Economia = require(script.Parent.Economia)
 local Equipe = require(script.Parent.Equipe)
 local Passes = require(script.Parent.Passes)
+local ItensAdmin = require(script.Parent.ItensAdmin)
+
+-- o dono do jogo já nasce com os itens de admin na mochila
+local ITENS_AO_NASCER = true
 
 local Admin = {}
 
@@ -97,10 +102,25 @@ local function um(admin, nome)
 	return lista
 end
 
+-- "1000", "100k", "2m", "1.5k", "100.000" (ponto de milhar), "1kk"
 local function numero(txt)
+	if type(txt) ~= "string" then txt = txt and tostring(txt) or nil end
+	if not txt then return nil end
+	txt = txt:lower()
+	local mult = 1
+	local letras = txt:match("([kmb]+)$")
+	if letras then
+		for c in letras:gmatch(".") do mult *= (c == "k" and 1e3 or c == "m" and 1e6 or 1e9) end
+		txt = txt:sub(1, #txt - #letras)
+	end
+	if txt:match("^%d+[%.,]%d%d%d[%.,%d]*$") and not txt:match("[%.,]%d%d?$") and not txt:match("[%.,]%d%d%d%d") then
+		txt = txt:gsub("[%.,]", "") -- 100.000 = cem mil
+	else
+		txt = txt:gsub(",", ".")
+	end
 	local n = tonumber(txt)
 	if not n or n ~= n or n <= 0 then return nil end
-	return math.floor(math.min(n, 1e12))
+	return math.floor(math.min(n * mult, 1e12))
 end
 
 local function semAcento(s)
@@ -134,37 +154,196 @@ local function acharPasse(texto)
 end
 
 ---------------------------------------------------------------------
+-- ENTENDER O QUE O ADMIN ESCREVEU (com espaço, grudado, em qualquer ordem)
+---------------------------------------------------------------------
+-- palavra -> tipo do /dar
+local TIPOS = {
+	moedas = "moedas", moeda = "moedas", coins = "moedas", coin = "moedas", dinheiro = "moedas", grana = "moedas",
+	gemas = "gemas", gema = "gemas", gems = "gemas", gem = "gemas", diamantes = "gemas", diamante = "gemas",
+	monstro = "monstro", monstros = "monstro", pet = "monstro", pets = "monstro",
+	passe = "passe", passes = "passe", gamepass = "passe", pass = "passe",
+	asa = "asa", asadelta = "asa",
+	boost = "boost", boosts = "boost",
+	item = "item", itens = "itens", items = "itens",
+}
+for apelido in pairs({ tapa = 1, tapakick = 1, voador = 1, tapavoador = 1, gelo = 1, varinha = 1, congelar = 1, luva = 1 }) do
+	TIPOS[apelido] = "item"
+end
+Admin._TIPOS = TIPOS
+
+local function ehNumero(t) return numero(t) ~= nil and t:lower():match("^[%d%.,]+[kmb]*$") ~= nil end
+
+-- maior nome de jogador (Name ou DisplayName) que é o começo de "texto"
+local function nomeNoComeco(texto)
+	local t = texto:lower()
+	local melhor
+	for _, pl in ipairs(Players:GetPlayers()) do
+		for _, n in ipairs({ pl.Name:lower(), pl.DisplayName:lower() }) do
+			if #n > 0 and t:sub(1, #n) == n and (not melhor or #n > #melhor) then melhor = n end
+		end
+	end
+	return melhor and texto:sub(1, #melhor) or nil
+end
+
+-- palavra de tipo no fim (ou no começo) de um pedaço grudado: "100000moedas" -> "100000", "moedas"
+local function separarTipo(tok)
+	local low = tok:lower()
+	local melhor
+	for palavra in pairs(TIPOS) do
+		if #palavra < #low and low:sub(-#palavra) == palavra and (not melhor or #palavra > #melhor) then melhor = palavra end
+	end
+	if melhor then
+		local antes = tok:sub(1, #tok - #melhor)
+		-- só separa se antes do tipo tem um número grudado ("100000moedas"), assim
+		-- um nome como "Bitcoin" não vira "Bit" + "coin"
+		if antes:match("%d[kKmMbB]*$") then return antes, tok:sub(#tok - #melhor + 1) end
+	end
+	return nil
+end
+
+-- quebra um pedaço grudado tipo "Dora666linda100000moedas" em { "Dora666linda", "100000", "moedas" }
+local function quebrarGrudado(tok)
+	local low = tok:lower()
+	if TIPOS[low] or ehNumero(tok) or low == "eu" or low == "todos" or low == "me" or low == "all" then return { tok } end
+	local partes = {}
+	-- 1) começa com o nome de alguém do servidor?
+	local nome = nomeNoComeco(tok)
+	if nome and #nome == #tok then return { tok } end
+	local resto = tok
+	if nome then
+		table.insert(partes, nome)
+		resto = tok:sub(#nome + 1)
+	end
+	-- 2) tira o tipo do fim ("moedas", "gemas"...)
+	local fim = {}
+	local antes, tipo = separarTipo(resto)
+	if tipo then
+		table.insert(fim, 1, tipo)
+		resto = antes
+	end
+	-- 3) tira o número do fim ("100000", "100k")
+	local semNum, num = resto:match("^(.-)(%d[%d%.,]*[kKmMbB]*)$")
+	if num and (nome or tipo or semNum == "" or semNum:match("%a$")) and numero(num) then
+		table.insert(fim, 1, num)
+		resto = semNum
+	end
+	-- 4) o que sobrou é o nome (ou parte do nome)
+	if resto ~= "" then table.insert(partes, resto) end
+	for _, f in ipairs(fim) do table.insert(partes, f) end
+	-- nada mudou: devolve como veio
+	if #partes == 0 then return { tok } end
+	return partes
+end
+Admin._quebrarGrudado = quebrarGrudado
+
+-- organiza os argumentos do /dar e /tirar como { jogador, tipo, resto... }
+-- Aceita: "/dar Dora 100 moedas", "/dar Dora moedas 100", "/dar 100 moedas Dora", "/dar 100 moedas" (= eu)
+local function organizar(args)
+	local toks = {}
+	local parar = false -- depois de "monstro"/"passe" o resto é nome de monstro/passe: não quebra
+	for _, a in ipairs(args) do
+		local partes = parar and { a } or quebrarGrudado(a)
+		for _, parte in ipairs(partes) do
+			table.insert(toks, parte)
+			local t = TIPOS[parte:lower()]
+			if t == "monstro" or t == "passe" then parar = true end
+		end
+	end
+	-- acha o tipo
+	local iTipo
+	for i, t in ipairs(toks) do
+		if TIPOS[t:lower()] then iTipo = i break end
+	end
+	if not iTipo then return toks end
+	local tipo = TIPOS[toks[iTipo]:lower()]
+	local palavraTipo = toks[iTipo]:lower()
+	if tipo == "moedas" or tipo == "gemas" or tipo == "boost" then
+		local jogador, qtd
+		for i, t in ipairs(toks) do
+			if i ~= iTipo then
+				if not qtd and ehNumero(t) then qtd = t
+				elseif not jogador then jogador = t end
+			end
+		end
+		return { jogador or "eu", tipo, qtd }
+	elseif tipo == "item" or tipo == "itens" then
+		local jogador
+		for i, t in ipairs(toks) do
+			if i ~= iTipo and not jogador then jogador = t end
+		end
+		-- "/dar dora tapa": a própria palavra já diz o item
+		local item = tipo == "itens" and "todos" or (palavraTipo ~= "item" and palavraTipo) or toks[iTipo + 1]
+		if palavraTipo == "item" and jogador == toks[iTipo + 1] then
+			jogador = nil
+			for i, t in ipairs(toks) do
+				if i < iTipo then jogador = t break end
+			end
+		end
+		return { jogador or "eu", "item", item }
+	else
+		-- monstro / passe / asa: jogador vem antes da palavra, o resto depois
+		local jogador = iTipo > 1 and toks[1] or "eu"
+		local saida = { jogador, tipo }
+		for i = iTipo + 1, #toks do table.insert(saida, toks[i]) end
+		return saida
+	end
+end
+Admin._organizar = organizar
+
+---------------------------------------------------------------------
 -- COMANDOS
 ---------------------------------------------------------------------
+-- o que aparece na janela de ajuda (/cmds). { título } começa uma seção.
 local AJUDA = {
-	"/dar <jogador> moedas <qtd>",
-	"/dar <jogador> gemas <qtd>",
-	"/dar <jogador> monstro <nome> [nível] [brilhante]",
-	"/dar <jogador> passe <nome|todos>",
-	"/dar <jogador> asa",
-	"/dar <jogador> boost <minutos>",
-	"/tirar <jogador> moedas|gemas <qtd>",
-	"/tirarpasse <jogador> <nome|todos>",
-	"/kick <jogador> [motivo]",
-	"/banir <jogador> [motivo]",
-	"/desbanir <nome ou UserId>",
-	"/tp <jogador>  •  /trazer <jogador>",
-	"/anuncio <texto>",
+	{ "🪙 Dar coisas" },
+	{ "/dar Fulano 1000 moedas", "dá moedas (também: /darFulano1000moedas)" },
+	{ "/dar Fulano 50 gemas", "dá gemas" },
+	{ "/dar eu 100k moedas", "eu = você mesmo • todos = todo mundo • 100k, 2m, 100.000" },
+	{ "/moedas Fulano 1000", "atalho (também /gemas)" },
+	{ "/dar Fulano monstro dragão 10 brilhante", "dá um monstro (nível e brilhante são opcionais)" },
+	{ "/dar Fulano passe vip", "dá um game pass (ou: passe todos)" },
+	{ "/dar Fulano asa", "dá a asa delta" },
+	{ "/dar Fulano boost 30", "30 minutos de 2x moedas" },
+	{ "👑 Itens de admin" },
+	{ "/itens", "você ganha 👋 Tapa Kick, 💨 Tapa Voador e ❄️ Varinha de Gelo" },
+	{ "/dar Fulano tapa", "dá um item para alguém (tapa, voador, gelo ou itens)" },
+	{ "/tapa Fulano", "uma MÃO GIGANTE dá um tapa e expulsa do servidor" },
+	{ "/voar Fulano", "manda voando longe • /congelar Fulano = congela 6 s" },
+	{ "/tiraritens Fulano", "tira os itens de admin de alguém" },
+	{ "🧹 Tirar e punir" },
+	{ "/tirar Fulano 500 moedas", "tira moedas ou gemas" },
+	{ "/tirarpasse Fulano vip", "tira passe de presente (ou: todos)" },
+	{ "/kick Fulano motivo", "expulsa do servidor" },
+	{ "/banir Fulano motivo", "bane para sempre • /desbanir Fulano" },
+	{ "🧭 Outros" },
+	{ "/tp Fulano", "vai até a pessoa • /trazer Fulano = traz ela até você" },
+	{ "/anuncio texto", "mensagem para todo mundo" },
+	{ "/cmds", "abre esta janela" },
 }
+Admin.AJUDA = AJUDA
 
 local comandos = {}
 
 function comandos.cmds(admin)
-	for i, linha in ipairs(AJUDA) do
-		task.delay(i * 0.15, responder, admin, linha, "info")
+	-- abre a janela de ajuda no jogador (UI/AdminAjuda.lua)
+	local ok = pcall(function() Net.get("AdminAjuda"):FireClient(admin, AJUDA) end)
+	if not ok then
+		for i, linha in ipairs(AJUDA) do
+			if linha[2] then task.delay(i * 0.15, responder, admin, linha[1], "info") end
+		end
 	end
 end
 comandos.ajuda = comandos.cmds
+comandos.comandos = comandos.cmds
+comandos.admin = comandos.cmds
 
 function comandos.dar(admin, args)
+	args = organizar(args)
+	if #args == 0 then return responder(admin, "Exemplo: /dar Fulano 1000 moedas  (digite /cmds para ver tudo)", "erro") end
 	local alvos = um(admin, args[1])
 	if not alvos then return end
 	local tipo = (args[2] or ""):lower()
+	tipo = TIPOS[tipo] or tipo
 	local feitos = 0
 	for _, pl in ipairs(alvos) do
 		local p = Dados.perfil(pl)
@@ -220,6 +399,22 @@ function comandos.dar(admin, args)
 				Dados.sujo(pl)
 				responder(pl, "🎁 Você ganhou a asa delta! Pule e aperte F no ar.", "especial")
 				feitos += 1
+			elseif tipo == "item" or tipo == "itens" then
+				local qual = (args[3] or "todos"):lower()
+				local lista = {}
+				if qual == "todos" or qual == "itens" then
+					lista = ItensAdmin.ORDEM
+				else
+					local chave = ItensAdmin.acharItem(qual)
+					if not chave then return responder(admin, "Itens: tapa, voador, gelo (ou itens = todos)", "erro") end
+					lista = { chave }
+				end
+				local nomes = {}
+				for _, chave in ipairs(lista) do
+					if ItensAdmin.dar(pl, chave) then table.insert(nomes, ItensAdmin.ITENS[chave].icone .. " " .. ItensAdmin.ITENS[chave].nome) end
+				end
+				if pl ~= admin then responder(pl, "🎁 Um admin te deu: " .. table.concat(nomes, ", "), "especial") end
+				feitos += 1
 			elseif tipo == "boost" then
 				local min = numero(args[3]) or 30
 				p.boosts.Moedas2x = math.max(p.boosts.Moedas2x or 0, os.time()) + min * 60
@@ -227,7 +422,7 @@ function comandos.dar(admin, args)
 				responder(pl, ("🎁 Você ganhou %d min de 2x moedas!"):format(min), "especial")
 				feitos += 1
 			else
-				return responder(admin, "Tipos: moedas, gemas, monstro, passe, asa, boost", "erro")
+				return responder(admin, "Tipos: moedas, gemas, monstro, passe, asa, boost, tapa, voador, gelo, itens", "erro")
 			end
 		end
 	end
@@ -235,6 +430,7 @@ function comandos.dar(admin, args)
 end
 
 function comandos.tirar(admin, args)
+	args = organizar(args)
 	local alvos = um(admin, args[1])
 	if not alvos then return end
 	local tipo = (args[2] or ""):lower()
@@ -325,6 +521,60 @@ function comandos.desbanir(admin, args)
 end
 comandos.unban = comandos.desbanir
 
+-- atalhos: /moedas Fulano 1000  •  /gemas Fulano 50
+function comandos.moedas(admin, args)
+	table.insert(args, "moedas")
+	comandos.dar(admin, args)
+end
+comandos.moeda = comandos.moedas
+function comandos.gemas(admin, args)
+	table.insert(args, "gemas")
+	comandos.dar(admin, args)
+end
+comandos.gema = comandos.gemas
+
+-- /itens: você ganha todos os itens de admin
+function comandos.itens(admin, args)
+	comandos.dar(admin, { args[1] or "eu", "itens" })
+end
+
+function comandos.tiraritens(admin, args)
+	local alvos = um(admin, args[1] or "eu")
+	if not alvos then return end
+	for _, pl in ipairs(alvos) do ItensAdmin.tirarTodos(pl) end
+	responder(admin, "✅ Itens de admin removidos.", "sucesso")
+end
+
+-- /tapa Fulano: mão gigante + expulsa. /voar e /congelar fazem o efeito à distância.
+function comandos.tapa(admin, args)
+	local alvos = um(admin, args[1])
+	if not alvos then return end
+	for _, pl in ipairs(alvos) do
+		if pl ~= admin then ItensAdmin.tapaGigante(admin, pl) end
+	end
+end
+comandos.tapakick = comandos.tapa
+comandos.slap = comandos.tapa
+
+function comandos.voar(admin, args)
+	local alvos = um(admin, args[1])
+	if not alvos then return end
+	for _, pl in ipairs(alvos) do
+		if pl ~= admin then ItensAdmin.aplicar("voador", admin, pl) end
+	end
+end
+comandos.fling = comandos.voar
+
+function comandos.congelar(admin, args)
+	local alvos = um(admin, args[1])
+	if not alvos then return end
+	for _, pl in ipairs(alvos) do
+		if pl ~= admin then ItensAdmin.aplicar("gelo", admin, pl) end
+	end
+end
+comandos.gelo = comandos.congelar
+comandos.freeze = comandos.congelar
+
 local function personagem(pl)
 	local char = pl.Character
 	return char and char:FindFirstChild("HumanoidRootPart") and char
@@ -358,15 +608,47 @@ function comandos.anuncio(admin, args)
 	end
 end
 
-local function executar(admin, mensagem)
-	if not Admin.ehAdmin(admin) then return false end
+-- nomes de comando do maior para o menor (para achar "/darDora..." = "dar" + "Dora...")
+local nomesComandos
+local function listaNomes()
+	if not nomesComandos then
+		nomesComandos = {}
+		for nome in pairs(comandos) do table.insert(nomesComandos, nome) end
+		table.sort(nomesComandos, function(x, y) return #x > #y end)
+	end
+	return nomesComandos
+end
+
+-- separa "/darDora666linda100000moedas" em "dar" e { "Dora666linda100000moedas" }
+function Admin.entender(mensagem)
 	local prefixo = mensagem:sub(1, 1)
-	if prefixo ~= "/" and prefixo ~= ";" and prefixo ~= ":" then return false end
+	if prefixo ~= "/" and prefixo ~= ";" and prefixo ~= ":" then return nil end
 	local args = {}
 	for palavra in mensagem:sub(2):gmatch("%S+") do table.insert(args, palavra) end
-	local cmd = table.remove(args, 1)
-	local f = cmd and comandos[cmd:lower()]
+	local primeiro = table.remove(args, 1)
+	if not primeiro then return nil end
+	local low = primeiro:lower()
+	if comandos[low] then return low, args end
+	for _, nome in ipairs(listaNomes()) do
+		if #low > #nome and low:sub(1, #nome) == nome then
+			table.insert(args, 1, primeiro:sub(#nome + 1))
+			return nome, args
+		end
+	end
+	return nil
+end
+
+-- o mesmo comando pode chegar duas vezes (TextChatCommand + Chatted): roda uma vez só
+local ultimaMsg = setmetatable({}, { __mode = "k" })
+local function executar(admin, mensagem)
+	if not Admin.ehAdmin(admin) then return false end
+	local cmd, args = Admin.entender(mensagem)
+	local f = cmd and comandos[cmd]
 	if not f then return false end
+	local agora = os.clock()
+	local u = ultimaMsg[admin]
+	if u and u.texto == mensagem and agora - u.quando < 1.5 then return true end
+	ultimaMsg[admin] = { texto = mensagem, quando = agora }
 	local ok, err = pcall(f, admin, args)
 	if not ok then
 		warn("[Admin] erro no comando " .. cmd .. ": " .. tostring(err))
@@ -374,6 +656,7 @@ local function executar(admin, mensagem)
 	end
 	return true
 end
+Admin._executar = executar
 
 function Admin.iniciar()
 	-- banidos não entram
@@ -385,17 +668,53 @@ function Admin.iniciar()
 			end
 		end)
 		pl.Chatted:Connect(function(msg)
-			-- chat antigo (e comandos com ; no chat novo). No chat novo os comandos com "/"
-			-- chegam pelos TextChatCommand lá embaixo, então não roda duas vezes.
-			if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService and msg:sub(1, 1) == "/" then return end
+			-- chat antigo, comandos com ; e os grudados ("/darFulano100moedas") no chat novo.
+			-- Se o TextChatCommand também mandar, executar() ignora a repetição.
 			executar(pl, msg)
 		end)
 		if Admin.ehAdmin(pl) then
 			task.delay(8, responder, pl, "👑 Você é admin! Digite /cmds no chat para ver os comandos.", "especial")
+			-- o dono nasce com os itens de admin
+			if ITENS_AO_NASCER and Passes.ehDono(pl) then
+				local function darItens()
+					task.wait(1)
+					for _, chave in ipairs(ItensAdmin.ORDEM) do ItensAdmin.dar(pl, chave) end
+				end
+				pl.CharacterAdded:Connect(function() task.spawn(darItens) end)
+				if pl.Character then task.spawn(darItens) end
+			end
 		end
 	end
+	-- itens de admin: ninguém leva tapa se for dono/admin; avisos pela notificação normal
+	ItensAdmin.protegido = function(pl) return Admin.ehAdmin(pl) end
+	ItensAdmin.avisar = responder
+	ItensAdmin.iniciar()
+
 	Players.PlayerAdded:Connect(entrou)
 	for _, pl in ipairs(Players:GetPlayers()) do entrou(pl) end
+
+	-- comandos mandados pela janela de admin (/cmds). executar() confere se é admin.
+	Net.get("AdminComando").OnServerEvent:Connect(function(pl, texto)
+		if type(texto) ~= "string" or #texto > 200 then return end
+		if not executar(pl, texto) and Admin.ehAdmin(pl) then
+			responder(pl, "Comando não entendido. Veja os exemplos na janela.", "erro")
+		end
+	end)
+
+	-- comando de admin não aparece no chat dos outros jogadores
+	if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
+		task.spawn(function()
+			local canais = TextChatService:WaitForChild("TextChannels", 20)
+			local geral = canais and canais:WaitForChild("RBXGeneral", 20)
+			if not geral then return end
+			geral.ShouldDeliverCallback = function(mensagem, _destino)
+				local origem = mensagem.TextSource
+				local pl = origem and Players:GetPlayerByUserId(origem.UserId)
+				if pl and Admin.ehAdmin(pl) and Admin.entender(mensagem.Text or "") then return false end
+				return true
+			end
+		end)
+	end
 
 	-- chat novo (TextChatService): cria os comandos com "/" para eles não aparecerem no chat
 	if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then

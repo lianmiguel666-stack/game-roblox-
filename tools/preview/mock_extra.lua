@@ -233,3 +233,12 @@ do
 		return antes(c, k)
 	end
 end
+
+-- partículas e rastros (só guardam os valores)
+ColorSequenceKeypoint = ColorSequenceKeypoint or { new = function(...) return { ... } end }
+ColorSequence = ColorSequence or { new = function(...) return { ... } end }
+NumberSequence = NumberSequence or { new = function(...) return { ... } end }
+NumberSequenceKeypoint = NumberSequenceKeypoint or { new = function(...) return { ... } end }
+NumberRange = NumberRange or { new = function(...) return { ... } end }
+Vector2 = Vector2 or { new = function(x, y) return { X = x or 0, Y = y or 0 } end }
+TweenInfo = TweenInfo or { new = function(...) return { ... } end }

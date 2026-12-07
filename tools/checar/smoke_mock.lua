@@ -71,7 +71,7 @@ local function ehEvento(k)
 	return type(k) == "string" and (k:match("ed$") or k:match("Event$") or k:match("^On") and false or k == "Triggered" or k == "Activated" or k == "Changed" or k == "Heartbeat" or k == "Stepped"
 		or k == "RenderStepped" or k == "InputBegan" or k == "InputEnded" or k == "InputChanged" or k == "MouseEnter" or k == "MouseLeave" or k == "MouseButton1Click" or k == "MouseButton1Down"
 		or k == "MouseButton1Up" or k == "Button1Down" or k == "Button1Up" or k == "Died" or k == "Touched" or k == "TouchEnded" or k == "FocusLost" or k == "Completed" or k == "Equipped"
-		or k == "Unequipped" or k == "Seated" or k == "StateChanged" or k == "Running" or k == "Jumping" or k == "PromptTriggered" or k == "PromptShown" or k == "TouchTap" or k == "JumpRequest"
+		or k == "Unequipped" or k == "Seated" or k == "StateChanged" or k == "Running" or k == "Jumping" or k == "PromptTriggered" or k == "PromptShown" or k == "TouchTap" or k == "JumpRequest" or k == "MouseClick" or k == "RightMouseClick"
 		or k == "TouchStarted" or k == "PostSimulation" or k == "PreRender" or k == "PreSimulation" or k == "OnServerEvent" or k == "OnClientEvent" or k == "MoveToFinished" or k == "Chatted")
 end
 INST.__index = function(self, k)
