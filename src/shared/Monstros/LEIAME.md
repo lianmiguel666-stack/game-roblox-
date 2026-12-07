@@ -89,3 +89,10 @@ Monstros.BossBuilder.aplicarFase(chefe, fase)
 ## Como balancear
 
 Mexa só nos números de `MonsterData.lua` (raridades, evolução) e `BossData.lua` (vida, recompensas). O `init.lua` confere tudo quando o jogo liga e avisa se algum golpe, ataque de chefe ou monstro estiver com nome errado (enfeites errados aparecem como aviso no Output).
+
+## Chefes com corpo de bicho, feras e chefes do mar
+- `Anatomia.lua`: kit de criaturas em blocos (planos: quadrupede, dragao, caranguejo, escorpiao, abelha, ave, sapo, gorila, peixe, serpente, polvo, manta, tartaruga). Cadeias `Extra*` com atributo `Onda` balançam em onda no MonsterAnimator.
+- `CorposChefes.lua`: qual bicho é cada chefe de ilha. `BossBuilder.build(..., {anatomico=false})` volta ao modelo antigo.
+- `MonstrosFeras.lua`: 16 feras (mar, ar, fogo), 13 golpes e enfeites. Entram no MonsterData e nas Habilidades.
+- `DetalhesElemento.lua`: no estágio 2 e 3 o monstro ganha detalhes do elemento (barbatanas, chamas, folhas, cristais...). `opts.detalhesElemento=false` desliga.
+- `ChefesMar.lua`: Polvo Tsunami, Baleia Ginórmica, Serpente do Oceano e Megalodonte + sorteio do Ovo do Mar. O servidor é `Servicos/RaidMar.lua` (`RaidMar.invocar(id)` para comandos de admin).

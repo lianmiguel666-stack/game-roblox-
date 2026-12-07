@@ -846,4 +846,10 @@ do
 	for _, m in ipairs(Extras.LISTA) do table.insert(Data.LISTA, m) end
 end
 
+-- Leva das feras: criaturas do mar, aves mitológicas e felinos/canídeos de fogo (MonstrosFeras)
+do
+	local Feras = require(script.Parent.MonstrosFeras)
+	for _, m in ipairs(Feras.LISTA) do table.insert(Data.LISTA, m) end
+end
+
 return Data
