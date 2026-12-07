@@ -48,3 +48,7 @@ ffmpeg -framerate 24 -i /tmp/quadros/q%04d.png -pix_fmt yuv420p animacoes.mp4
 python3 tools/preview/cena.py tools/preview/cenas_modelos.lua /tmp/mod.json && node tools/preview/render.js /tmp/mod.json /tmp/pm 3 640 520
 python3 tools/preview/cena.py tools/preview/cenas_prado_casas.lua /tmp/prado.json && node tools/preview/render.js /tmp/prado.json /tmp/pp 3
 ```
+
+## Chefes do mar, feras e poderes animados
+- `cenas_chefes_anatomicos.lua` (render 4 520 520), `cenas_chefes_mar.lua` (render 2 960 720), `cenas_feras.lua`, `cenas_poderes_animados.lua` (render 3; os tweens param no meio, FRACAO).
+- Imagens em docs/previa-chefes-mar.

@@ -237,6 +237,11 @@ local L = {
 	BuracoNegro = { "Buraco Negro", "Sombra", 4, "giro", "roubarVida" },
 }
 
+-- golpes novos das feras (MonstrosFeras.GOLPES)
+for id, d in pairs(require(script.Parent.MonstrosFeras).GOLPES) do
+	if not L[id] then L[id] = d end
+end
+
 ---------------------------------------------------------------------
 -- Monta a tabela final H.LISTA[id]
 ---------------------------------------------------------------------

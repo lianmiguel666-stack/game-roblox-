@@ -73,6 +73,6 @@ for _, c in ipairs(M.Bosses.LISTA) do
   check(BB.faseParaVida(c.id, 50, 100)==2 and BB.faseParaVida(c.id, 10, 100)==3 and BB.faseParaVida(c.id, 100, 100)==1, "faseParaVida "..c.id)
   check(#WARNS==0, c.id.." avisos: "..table.concat(WARNS," | "))
   print(string.format("chefe %-15s altura=%.1f", c.id, m:GetAttribute("Tamanho")))
-  dump(m, "chefe_"..c.id)
+  pcall(dump, m, "chefe_"..c.id)
 end
 print("FALHAS:", fails)

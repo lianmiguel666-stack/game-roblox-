@@ -13,14 +13,52 @@
 
 local BossData = require(script.Parent.BossData)
 local Builder = require(script.Parent.MonsterBuilder)
+local Anatomia = require(script.Parent.Anatomia)
+local CorposChefes = require(script.Parent.CorposChefes)
 
 local BossBuilder = {}
+BossBuilder.FRENTE_MAX = 11 -- studs que o chefe pode passar para a frente do ponto dele
 
 function BossBuilder.build(bossId, cframe, opts)
 	local chefe = BossData.get(bossId)
 	assert(chefe, "Chefe inexistente: " .. tostring(bossId))
 	opts = table.clone(opts or {})
 	opts.semAura = true
+	-- corpo de bicho de verdade (CorposChefes). opts.anatomico = false volta ao modelo antigo.
+	local corpo = opts.anatomico ~= false and CorposChefes.get(chefe.id)
+	if corpo then
+		local p = table.clone(corpo)
+		p.cores = table.clone(corpo.cores)
+		local cf0 = cframe or CFrame.new()
+		local optsA = { escala = corpo.escala * (opts.escala or 1), pai = false, ancorado = opts.ancorado, nome = "Chefe_" .. chefe.id }
+		local ok, model, partes = pcall(Anatomia.build, corpo.plano, p, cf0, optsA)
+		-- bichos compridos: empurra para trás para a frente (boca/patas) não passar de FRENTE_MAX studs
+		-- do ponto pedido (na arena o monstro do jogador fica a 18 studs na frente)
+		if ok and model then
+			local frente = Anatomia.frente(model, cf0)
+			local limite = opts.frenteMax or BossBuilder.FRENTE_MAX
+			if frente > limite then
+				model:Destroy()
+				ok, model, partes = pcall(Anatomia.build, corpo.plano, p, cf0 * CFrame.new(0, 0, frente - limite), optsA)
+			end
+		end
+		if ok and model then
+			model:SetAttribute("BossId", chefe.id)
+			model:SetAttribute("Area", chefe.area)
+			model:SetAttribute("Nivel", chefe.nivel)
+			model:SetAttribute("Elemento", chefe.elemento)
+			model:SetAttribute("Raridade", "Mitico")
+			model:SetAttribute("Locomocao", (corpo.plano == "ave" or corpo.plano == "manta" or corpo.plano == "abelha") and "voa"
+				or ((corpo.plano == "peixe") and "nada" or "anda"))
+			model:SetAttribute("Fase", 0)
+			local pai = opts.pai
+			if pai == nil then pai = workspace end
+			if pai then model.Parent = pai end
+			BossBuilder.aplicarFase(model, 1)
+			return model, partes
+		end
+		warn("[BossBuilder] corpo anatômico falhou, usando o antigo: " .. tostring(model))
+	end
 	local spec = table.clone(chefe)
 	spec.nomeModelo = "Chefe_" .. chefe.id
 	spec.estagioVisual = 3 -- chefes ganham listras, ombreiras e emblema
