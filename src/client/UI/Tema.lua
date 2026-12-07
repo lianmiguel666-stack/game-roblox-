@@ -44,6 +44,7 @@ function T.som(nome, volume, pitch)
 		s.Parent = SoundService
 		cacheSons[id] = s
 	end
+	if not s.SoundGroup then s.SoundGroup = SoundService:FindFirstChild("Efeitos") end -- volume dos efeitos (Controladores/Audio)
 	s.Volume = volume or 0.5
 	s.PlaybackSpeed = pitch or 1
 	pcall(function() SoundService:PlayLocalSound(s) end)

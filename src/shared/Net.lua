@@ -37,6 +37,7 @@ local EVENTOS = {
 	"BlocoQuebrado",    -- servidor -> todos: um bloco quebrou (efeito de pedacinhos)
 	"AdminAjuda",       -- servidor -> admin: abre a janela com os comandos de admin (/cmds)
 	"AdminComando",     -- admin -> servidor: comando mandado pela janela de admin (o servidor confere se é admin)
+	"SalvarAudio",      -- cliente -> servidor: opções de música/volume do jogador
 }
 
 local FUNCOES = {

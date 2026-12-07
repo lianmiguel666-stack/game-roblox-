@@ -7,6 +7,7 @@ local ordem = {
 	raiz.UI.Captura, raiz.UI.Batalha, raiz.UI.Troca, raiz.UI.Extras, raiz.UI.AdminAjuda, raiz.UI.TelaInicio,
 	raiz.Controladores.Ambiente, raiz.Controladores.Pets, raiz.Controladores.Poderes, raiz.Controladores.Movimento,
 	raiz.Controladores.Transporte, raiz.Controladores.Efeitos, raiz.Controladores.Mundo, raiz.Controladores.Aventura, raiz.Controladores.Pincel, raiz.Controladores.AnimarMapa,
+	raiz.Controladores.Audio,
 }
 
 for _, modulo in ipairs(ordem) do
