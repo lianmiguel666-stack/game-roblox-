@@ -25,9 +25,9 @@ local TEMPO_GELO = 6     -- segundos congelado
 local M = Enum.Material
 
 ItensAdmin.ITENS = {
-	tapa = { nome = "Tapa Kick", icone = "👋", dica = "Chegue perto de alguém e clique: TAPA que expulsa do servidor!", cor = Color3.fromRGB(235, 50, 60) },
-	voador = { nome = "Tapa Voador", icone = "💨", dica = "Chegue perto e clique: manda o jogador voando longe", cor = Color3.fromRGB(60, 150, 255) },
-	gelo = { nome = "Varinha de Gelo", icone = "❄️", dica = "Chegue perto e clique: congela o jogador por 6 segundos", cor = Color3.fromRGB(140, 220, 255) },
+	tapa = { nome = "Slap Kick", icone = "👋", dica = "Get close to someone and click: a SLAP that kicks them from the server!", cor = Color3.fromRGB(235, 50, 60) },
+	voador = { nome = "Flying Slap", icone = "💨", dica = "Get close and click: sends the player flying far away", cor = Color3.fromRGB(60, 150, 255) },
+	gelo = { nome = "Ice Wand", icone = "❄️", dica = "Get close and click: freezes the player for 6 seconds", cor = Color3.fromRGB(140, 220, 255) },
 }
 ItensAdmin.ORDEM = { "tapa", "voador", "gelo" }
 
@@ -36,6 +36,7 @@ local APELIDOS = {
 	tapa = "tapa", tapakick = "tapa", kick = "tapa", luva = "tapa", slap = "tapa",
 	voador = "voador", tapavoador = "voador", voar = "voador", fling = "voador",
 	gelo = "gelo", varinha = "gelo", varinhadegelo = "gelo", congelar = "gelo", freeze = "gelo",
+	slapkick = "tapa", flyer = "voador", flyingslap = "voador", fly = "voador", ice = "gelo", wand = "gelo", icewand = "gelo",
 }
 function ItensAdmin.acharItem(texto)
 	if not texto then return nil end
@@ -266,7 +267,7 @@ end
 local function chutarDoServidor(alvo, quem)
 	task.delay(0.9, function()
 		if alvo and alvo.Parent == Players then
-			alvo:Kick("👋 Você levou um TAPA tão forte de " .. (quem and quem.Name or "um admin") .. " que voou para fora do servidor!")
+			alvo:Kick("👋 You got SLAPPED so hard by " .. (quem and quem.Name or "an admin") .. " that you flew out of the server!")
 		end
 	end)
 end
@@ -275,7 +276,7 @@ end
 function ItensAdmin.aplicar(chave, quem, alvo)
 	if not alvo or alvo == quem then return false end
 	if ItensAdmin.protegido(alvo) then
-		if quem then ItensAdmin.avisar(quem, "Não dá para usar item de admin em outro admin! 😅", "erro") end
+		if quem then ItensAdmin.avisar(quem, "You can't use admin items on another admin! 😅", "erro") end
 		return false
 	end
 	local hrpAlvo = hrpDe(alvo)
@@ -291,17 +292,17 @@ function ItensAdmin.aplicar(chave, quem, alvo)
 		estrelas(hrpAlvo.Position, Color3.fromRGB(255, 230, 80))
 		arremessar(alvo, direcao, 160, 120)
 		chutarDoServidor(alvo, quem)
-		ItensAdmin.avisar(alvo, "👋 TAPA KICK!", "erro")
+		ItensAdmin.avisar(alvo, "👋 SLAP KICK!", "erro")
 	elseif chave == "voador" then
 		som(hrpAlvo, "rbxasset://sounds/swoosh.wav", 2, 0.8)
-		balao(hrpAlvo, "VOOOOU! 💨", info.cor)
+		balao(hrpAlvo, "WHOOOOSH! 💨", info.cor)
 		estrelas(hrpAlvo.Position, info.cor)
 		arremessar(alvo, direcao, 130, 150)
 		task.delay(2.5, devolver, alvo)
 	elseif chave == "gelo" then
 		if hrpAlvo.Anchored then return false end
 		som(hrpAlvo, "rbxasset://sounds/electronicpingshort.wav", 1.5, 0.5)
-		balao(hrpAlvo, "CONGELADO! ❄️", info.cor)
+		balao(hrpAlvo, "FROZEN! ❄️", info.cor)
 		hrpAlvo.Anchored = true
 		local bloco = Instance.new("Part")
 		bloco.Name = "GeloAdmin"
@@ -372,7 +373,7 @@ end
 -- MÃO GIGANTE: /tapa <jogador> — uma mão enorme desce do céu e dá o tapa, de qualquer lugar do mapa
 function ItensAdmin.tapaGigante(quem, alvo)
 	if ItensAdmin.protegido(alvo) then
-		ItensAdmin.avisar(quem, "Não dá para dar tapa em outro admin! 😅", "erro")
+		ItensAdmin.avisar(quem, "You can't slap another admin! 😅", "erro")
 		return false
 	end
 	local hrp = hrpDe(alvo)

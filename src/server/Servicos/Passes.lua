@@ -39,7 +39,7 @@ function Passes.tagVIP(char, player)
 	local l = Instance.new("TextLabel")
 	l.Size = UDim2.fromScale(1, 1)
 	l.BackgroundTransparency = 1
-	l.Text = (vip and "👑 VIP" or "") .. ((vip and apoiador) and "  " or "") .. (apoiador and "💖 Apoiador" or "")
+	l.Text = (vip and "👑 VIP" or "") .. ((vip and apoiador) and "  " or "") .. (apoiador and "💖 Supporter" or "")
 	l.Font = Enum.Font.FredokaOne
 	l.TextScaled = true
 	l.TextColor3 = vip and Color3.fromRGB(255, 215, 60) or Color3.fromRGB(255, 130, 200)
@@ -100,7 +100,7 @@ function Passes.iniciar()
 		for _, passe in ipairs(Config.PASSES) do
 			if passe.id == passId then
 				aplicarPasse(player, passe.chave)
-				Economia.aviso(player, "Obrigado! Passe " .. passe.nome .. " ativado! 🎉", "sucesso")
+				Economia.aviso(player, "Thank you! Pass " .. passe.nome .. " activated! 🎉", "sucesso")
 				Net.get("Efeito"):FireAllClients("Confete", player)
 				Dados.sujo(player)
 			end
@@ -111,11 +111,11 @@ function Passes.iniciar()
 		local passe = type(chave) == "string" and Config.passe(chave)
 		if not passe then return false end
 		if passe.id == 0 then
-			Economia.aviso(player, "Esse passe ainda não foi configurado (id = 0 no Config).", "erro")
+			Economia.aviso(player, "This pass isn't set up yet (id = 0 in Config).", "erro")
 			return false
 		end
 		if player:GetAttribute("Passe_" .. chave) then
-			Economia.aviso(player, "Você já tem esse passe!", "info")
+			Economia.aviso(player, "You already have this pass!", "info")
 			return false
 		end
 		MarketplaceService:PromptGamePassPurchase(player, passe.id)
@@ -126,7 +126,7 @@ function Passes.iniciar()
 		for _, prod in ipairs(Config.PRODUTOS) do
 			if prod.chave == chave then
 				if prod.id == 0 then
-					Economia.aviso(player, "Esse produto ainda não foi configurado (id = 0 no Config).", "erro")
+					Economia.aviso(player, "This product isn't set up yet (id = 0 in Config).", "erro")
 					return false
 				end
 				MarketplaceService:PromptProductPurchase(player, prod.id)
@@ -151,11 +151,11 @@ function Passes.iniciar()
 		end
 		if prod.gemas then
 			Economia.dar(player, "Gemas", prod.gemas, true)
-			Economia.aviso(player, ("+%d gemas! Obrigado pela compra 💎"):format(prod.gemas), "sucesso")
+			Economia.aviso(player, ("+%d gems! Thanks for your purchase 💎"):format(prod.gemas), "sucesso")
 		elseif prod.boost then
 			local fim = math.max(p.boosts[prod.boost] or 0, os.time()) + prod.minutos * 60
 			p.boosts[prod.boost] = fim
-			Economia.aviso(player, prod.nome .. " ativado!", "sucesso")
+			Economia.aviso(player, prod.nome .. " activated!", "sucesso")
 		end
 		table.insert(p.recibos, info.PurchaseId)
 		while #p.recibos > 60 do table.remove(p.recibos, 1) end

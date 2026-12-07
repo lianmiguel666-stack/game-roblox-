@@ -47,26 +47,26 @@ end
 ---------------------------------------------------------------------
 local AREAS = { "Prado", "Praia", "Floresta", "Deserto", "Pantano", "Gelo", "Vulcao", "Cidade", "Abismo", "Ceu" }
 local RESERVA = {
-	{ id = "TorradaoBigode",  nome = "Torradão Bigodudo",   el = "Terra",    rar = "Comum",    area = "Prado",    cor = Color3.fromRGB(210, 150, 80),  det = Color3.fromRGB(60, 35, 20),  acc = "bigode" },
-	{ id = "Gelatino",        nome = "Gelatino Sábio",      el = "Agua",     rar = "Incomum",  area = "Prado",    cor = Color3.fromRGB(80, 205, 255),  det = Color3.fromRGB(255, 255, 140), acc = "antena" },
-	{ id = "ChineloAlado",    nome = "Chinelo Alado",       el = "Normal",   rar = "Comum",    area = "Praia",    cor = Color3.fromRGB(60, 140, 255),  det = Color3.fromRGB(255, 255, 255), acc = "asas" },
-	{ id = "CocoMarrento",    nome = "Coco Marrento",       el = "Agua",     rar = "Raro",     area = "Praia",    cor = Color3.fromRGB(120, 80, 50),   det = Color3.fromRGB(90, 200, 90),  acc = "oculos" },
-	{ id = "BananaDetetive",  nome = "Banana Detetive",     el = "Planta",   rar = "Comum",    area = "Floresta", cor = Color3.fromRGB(255, 225, 60),  det = Color3.fromRGB(110, 80, 50),  acc = "chapeu" },
-	{ id = "AbacaxiFortao",   nome = "Abacaxi Fortão",      el = "Planta",   rar = "Raro",     area = "Floresta", cor = Color3.fromRGB(240, 180, 40),  det = Color3.fromRGB(60, 170, 60),  acc = "folhas" },
+	{ id = "TorradaoBigode",  nome = "Mustache Toast",   el = "Terra",    rar = "Comum",    area = "Prado",    cor = Color3.fromRGB(210, 150, 80),  det = Color3.fromRGB(60, 35, 20),  acc = "bigode" },
+	{ id = "Gelatino",        nome = "Wise Jelly",      el = "Agua",     rar = "Incomum",  area = "Prado",    cor = Color3.fromRGB(80, 205, 255),  det = Color3.fromRGB(255, 255, 140), acc = "antena" },
+	{ id = "ChineloAlado",    nome = "Winged Flip-Flop",       el = "Normal",   rar = "Comum",    area = "Praia",    cor = Color3.fromRGB(60, 140, 255),  det = Color3.fromRGB(255, 255, 255), acc = "asas" },
+	{ id = "CocoMarrento",    nome = "Cocky Coconut",       el = "Agua",     rar = "Raro",     area = "Praia",    cor = Color3.fromRGB(120, 80, 50),   det = Color3.fromRGB(90, 200, 90),  acc = "oculos" },
+	{ id = "BananaDetetive",  nome = "Detective Banana",     el = "Planta",   rar = "Comum",    area = "Floresta", cor = Color3.fromRGB(255, 225, 60),  det = Color3.fromRGB(110, 80, 50),  acc = "chapeu" },
+	{ id = "AbacaxiFortao",   nome = "Buff Pineapple",      el = "Planta",   rar = "Raro",     area = "Floresta", cor = Color3.fromRGB(240, 180, 40),  det = Color3.fromRGB(60, 170, 60),  acc = "folhas" },
 	{ id = "Cactaco",         nome = "Cactaco",             el = "Planta",   rar = "Incomum",  area = "Deserto",  cor = Color3.fromRGB(80, 170, 80),   det = Color3.fromRGB(240, 200, 90), acc = "espinhos" },
-	{ id = "CafeteiraBrava",  nome = "Cafeteira Brava",     el = "Fogo",     rar = "Epico",    area = "Deserto",  cor = Color3.fromRGB(70, 70, 80),    det = Color3.fromRGB(255, 120, 40), acc = "chamas" },
-	{ id = "SapoPatinete",    nome = "Sapo de Patinete",    el = "Agua",     rar = "Comum",    area = "Pantano",  cor = Color3.fromRGB(90, 190, 70),   det = Color3.fromRGB(230, 60, 60),  acc = "rodas" },
-	{ id = "PolvoPijama",     nome = "Polvo de Pijama",     el = "Sombra",   rar = "Raro",     area = "Pantano",  cor = Color3.fromRGB(170, 90, 200),  det = Color3.fromRGB(255, 255, 255), acc = "gorro" },
-	{ id = "PinguimGeladeira",nome = "Pinguim Geladeira",   el = "Gelo",     rar = "Incomum",  area = "Gelo",     cor = Color3.fromRGB(235, 240, 250), det = Color3.fromRGB(30, 30, 40),   acc = "gorro" },
-	{ id = "YetiPicole",      nome = "Yeti Picolé",         el = "Gelo",     rar = "Epico",    area = "Gelo",     cor = Color3.fromRGB(190, 230, 255), det = Color3.fromRGB(255, 120, 170), acc = "chifres" },
-	{ id = "Brasinha",        nome = "Brasinha",            el = "Fogo",     rar = "Incomum",  area = "Vulcao",   cor = Color3.fromRGB(255, 104, 56),  det = Color3.fromRGB(255, 220, 80), acc = "chamas" },
-	{ id = "GalinhaFoguete",  nome = "Galinha Foguete",     el = "Fogo",     rar = "Lendario", area = "Vulcao",   cor = Color3.fromRGB(255, 250, 240), det = Color3.fromRGB(255, 80, 40),  acc = "asas" },
-	{ id = "RatoMicroondas",  nome = "Rato Micro-ondas",    el = "Eletrico", rar = "Incomum",  area = "Cidade",   cor = Color3.fromRGB(160, 160, 170), det = Color3.fromRGB(255, 225, 50), acc = "antena" },
-	{ id = "CabritoAntena",   nome = "Cabrito Antena",      el = "Eletrico", rar = "Epico",    area = "Cidade",   cor = Color3.fromRGB(240, 240, 240), det = Color3.fromRGB(60, 200, 255), acc = "chifres" },
-	{ id = "Dentuco",         nome = "Dentuço",             el = "Sombra",   rar = "Raro",     area = "Abismo",   cor = Color3.fromRGB(95, 60, 170),   det = Color3.fromRGB(255, 245, 210), acc = "presas" },
-	{ id = "FantasminhaWifi", nome = "Fantasminha Wi-Fi",   el = "Sombra",   rar = "Lendario", area = "Abismo",   cor = Color3.fromRGB(230, 230, 255), det = Color3.fromRGB(120, 255, 230), acc = "antena" },
-	{ id = "Cristalino",      nome = "Cristalino",          el = "Gelo",     rar = "Epico",    area = "Ceu",      cor = Color3.fromRGB(70, 90, 140),   det = Color3.fromRGB(120, 255, 230), acc = "cristais" },
-	{ id = "DragaoPapelao",   nome = "Dragão de Papelão",   el = "Fogo",     rar = "Mitico",   area = "Ceu",      cor = Color3.fromRGB(200, 160, 110), det = Color3.fromRGB(255, 80, 60),  acc = "asas" },
+	{ id = "CafeteiraBrava",  nome = "Angry Coffee Pot",     el = "Fogo",     rar = "Epico",    area = "Deserto",  cor = Color3.fromRGB(70, 70, 80),    det = Color3.fromRGB(255, 120, 40), acc = "chamas" },
+	{ id = "SapoPatinete",    nome = "Scooter Frog",    el = "Agua",     rar = "Comum",    area = "Pantano",  cor = Color3.fromRGB(90, 190, 70),   det = Color3.fromRGB(230, 60, 60),  acc = "rodas" },
+	{ id = "PolvoPijama",     nome = "Pajama Octopus",     el = "Sombra",   rar = "Raro",     area = "Pantano",  cor = Color3.fromRGB(170, 90, 200),  det = Color3.fromRGB(255, 255, 255), acc = "gorro" },
+	{ id = "PinguimGeladeira",nome = "Fridge Penguin",   el = "Gelo",     rar = "Incomum",  area = "Gelo",     cor = Color3.fromRGB(235, 240, 250), det = Color3.fromRGB(30, 30, 40),   acc = "gorro" },
+	{ id = "YetiPicole",      nome = "Popsicle Yeti",         el = "Gelo",     rar = "Epico",    area = "Gelo",     cor = Color3.fromRGB(190, 230, 255), det = Color3.fromRGB(255, 120, 170), acc = "chifres" },
+	{ id = "Brasinha",        nome = "Lil Ember",            el = "Fogo",     rar = "Incomum",  area = "Vulcao",   cor = Color3.fromRGB(255, 104, 56),  det = Color3.fromRGB(255, 220, 80), acc = "chamas" },
+	{ id = "GalinhaFoguete",  nome = "Rocket Hen",     el = "Fogo",     rar = "Lendario", area = "Vulcao",   cor = Color3.fromRGB(255, 250, 240), det = Color3.fromRGB(255, 80, 40),  acc = "asas" },
+	{ id = "RatoMicroondas",  nome = "Microwave Rat",    el = "Eletrico", rar = "Incomum",  area = "Cidade",   cor = Color3.fromRGB(160, 160, 170), det = Color3.fromRGB(255, 225, 50), acc = "antena" },
+	{ id = "CabritoAntena",   nome = "Antenna Goat",      el = "Eletrico", rar = "Epico",    area = "Cidade",   cor = Color3.fromRGB(240, 240, 240), det = Color3.fromRGB(60, 200, 255), acc = "chifres" },
+	{ id = "Dentuco",         nome = "Bucktooth",             el = "Sombra",   rar = "Raro",     area = "Abismo",   cor = Color3.fromRGB(95, 60, 170),   det = Color3.fromRGB(255, 245, 210), acc = "presas" },
+	{ id = "FantasminhaWifi", nome = "Wi-Fi Ghostie",   el = "Sombra",   rar = "Lendario", area = "Abismo",   cor = Color3.fromRGB(230, 230, 255), det = Color3.fromRGB(120, 255, 230), acc = "antena" },
+	{ id = "Cristalino",      nome = "Crystalline",          el = "Gelo",     rar = "Epico",    area = "Ceu",      cor = Color3.fromRGB(70, 90, 140),   det = Color3.fromRGB(120, 255, 230), acc = "cristais" },
+	{ id = "DragaoPapelao",   nome = "Cardboard Dragon",   el = "Fogo",     rar = "Mitico",   area = "Ceu",      cor = Color3.fromRGB(200, 160, 110), det = Color3.fromRGB(255, 80, 60),  acc = "asas" },
 }
 local RES_POR_ID = {}
 for _, r in ipairs(RESERVA) do RES_POR_ID[r.id] = r end
@@ -191,7 +191,7 @@ function A.nome(id, estagio)
 		if type(v) == "table" then v = campo(v, "nome", "Nome") end
 		if type(v) == "string" then return v end
 	end
-	local titulos = { "", " Turbo", " Supremo", " Lendário" }
+	local titulos = { "", " Turbo", " Supreme", " Legendary" }
 	return info.nome .. (titulos[estagio or 1] or "")
 end
 
@@ -328,16 +328,16 @@ end
 -- CHEFES
 ---------------------------------------------------------------------
 local CHEFES_RESERVA = {
-	Prado = { nome = "Rei Dentuço", elemento = "Normal", cor = Color3.fromRGB(150, 40, 120), acc = "coroa" },
-	Praia = { nome = "Caranguejo Caixa-de-Som", elemento = "Agua", cor = Color3.fromRGB(255, 90, 70), acc = "presas" },
-	Floresta = { nome = "Árvore Fofoqueira", elemento = "Planta", cor = Color3.fromRGB(90, 60, 40), acc = "folhas" },
-	Deserto = { nome = "Faraó Torrada", elemento = "Terra", cor = Color3.fromRGB(240, 200, 90), acc = "coroa" },
-	Pantano = { nome = "Sapão Bocejão", elemento = "Agua", cor = Color3.fromRGB(70, 130, 50), acc = "presas" },
-	Gelo = { nome = "Yeti de Cristal", elemento = "Gelo", cor = Color3.fromRGB(190, 230, 255), acc = "chifres" },
-	Vulcao = { nome = "Golem de Lava", elemento = "Fogo", cor = Color3.fromRGB(70, 35, 35), acc = "chamas" },
-	Cidade = { nome = "Robô Pane Geral", elemento = "Eletrico", cor = Color3.fromRGB(120, 130, 150), acc = "antena" },
-	Abismo = { nome = "Olho Sombrio", elemento = "Sombra", cor = Color3.fromRGB(35, 22, 60), acc = "cristais" },
-	Ceu = { nome = "Devorador Sorridente", elemento = "Fogo", cor = Color3.fromRGB(150, 15, 45), acc = "asas" },
+	Prado = { nome = "King Bucktooth", elemento = "Normal", cor = Color3.fromRGB(150, 40, 120), acc = "coroa" },
+	Praia = { nome = "Speaker Crab", elemento = "Agua", cor = Color3.fromRGB(255, 90, 70), acc = "presas" },
+	Floresta = { nome = "Gossip Tree", elemento = "Planta", cor = Color3.fromRGB(90, 60, 40), acc = "folhas" },
+	Deserto = { nome = "Toast Pharaoh", elemento = "Terra", cor = Color3.fromRGB(240, 200, 90), acc = "coroa" },
+	Pantano = { nome = "Big Yawning Frog", elemento = "Agua", cor = Color3.fromRGB(70, 130, 50), acc = "presas" },
+	Gelo = { nome = "Crystal Yeti", elemento = "Gelo", cor = Color3.fromRGB(190, 230, 255), acc = "chifres" },
+	Vulcao = { nome = "Lava Golem", elemento = "Fogo", cor = Color3.fromRGB(70, 35, 35), acc = "chamas" },
+	Cidade = { nome = "Total Breakdown Robot", elemento = "Eletrico", cor = Color3.fromRGB(120, 130, 150), acc = "antena" },
+	Abismo = { nome = "Shadow Eye", elemento = "Sombra", cor = Color3.fromRGB(35, 22, 60), acc = "cristais" },
+	Ceu = { nome = "Smiling Devourer", elemento = "Fogo", cor = Color3.fromRGB(150, 15, 45), acc = "asas" },
 }
 
 -- retorna { id, nome, elemento, nivel, stats = {vida, ataque, defesa, velocidade}, recompensa = {moedas, gemas} }

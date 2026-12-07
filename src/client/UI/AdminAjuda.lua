@@ -6,14 +6,14 @@ local Net = require(RS:WaitForChild("Shared"):WaitForChild("Net"))
 local T = require(script.Parent.Tema)
 
 local gui = T.gui("AdminAjuda", 30)
-local painel = T.painel(gui, "👑 Comandos de Admin", UDim2.fromScale(0.7, 0.82), T.cores.amarelo)
+local painel = T.painel(gui, "👑 Admin Commands", UDim2.fromScale(0.7, 0.82), T.cores.amarelo)
 T.paineis = T.paineis or {}
 T.paineis.AdminAjuda = painel
 
 -- caixinha para digitar/mandar o comando direto daqui
 local caixa = T.novo("TextBox", {
 	Size = UDim2.new(1, -110, 0, 44), Position = UDim2.fromOffset(0, 0),
-	BackgroundTransparency = 0, BackgroundColor3 = T.cores.escuro, PlaceholderText = "/dar Fulano 1000 moedas",
+	BackgroundTransparency = 0, BackgroundColor3 = T.cores.escuro, PlaceholderText = "/give Player 1000 coins",
 	PlaceholderColor3 = Color3.fromRGB(140, 120, 170), Text = "", ClearTextOnFocus = false,
 	TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23, Parent = painel.conteudo,
 })
@@ -30,7 +30,7 @@ local function mandar()
 	caixa.Text = ""
 	T.som("sucesso", 0.5, 1.2)
 end
-T.botao({ Size = UDim2.fromOffset(100, 44), Position = UDim2.new(1, 0, 0, 0), AnchorPoint = Vector2.new(1, 0), Text = "ENVIAR", ZIndex = 23, Parent = painel.conteudo }, T.cores.verde, mandar)
+T.botao({ Size = UDim2.fromOffset(100, 44), Position = UDim2.new(1, 0, 0, 0), AnchorPoint = Vector2.new(1, 0), Text = "SEND", ZIndex = 23, Parent = painel.conteudo }, T.cores.verde, mandar)
 caixa.FocusLost:Connect(function(enter) if enter then mandar() end end)
 
 local lista = T.novo("ScrollingFrame", {

@@ -130,7 +130,7 @@ local painel = T.novo("Frame", { Size = UDim2.fromOffset(CEL * 2 + ESP * 3, 50 +
 T.canto(painel, 14)
 T.borda(painel, T.cores.escuro, 3)
 local escPainel = T.escala(painel)
-local tituloP = T.novo("TextLabel", { Size = UDim2.new(1, -8, 0, 26), Position = UDim2.fromOffset(4, 4), Text = "🎨 Pincel", TextSize = 20, Font = T.FONTE, TextColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, Parent = painel })
+local tituloP = T.novo("TextLabel", { Size = UDim2.new(1, -8, 0, 26), Position = UDim2.fromOffset(4, 4), Text = "🎨 Brush", TextSize = 20, Font = T.FONTE, TextColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, Parent = painel })
 local amostra = T.novo("Frame", { Size = UDim2.new(1, -16, 0, 12), Position = UDim2.fromOffset(8, 32), BackgroundColor3 = corAtual(), Parent = painel })
 T.canto(amostra, 6)
 T.borda(amostra, T.cores.escuro, 2)
@@ -146,14 +146,14 @@ local function atualizar()
 	end
 	if botaoModo then
 		if Pic.modo == "Quebrar" then
-			botaoModo.Text = "⛏️ Quebrar"
+			botaoModo.Text = "⛏️ Break"
 			botaoModo.BackgroundColor3 = T.cores.laranja
 		else
-			botaoModo.Text = "🎨 Pintar"
+			botaoModo.Text = "🎨 Paint"
 			botaoModo.BackgroundColor3 = T.cores.verde
 		end
 	end
-	tituloP.Text = Pic.modo == "Quebrar" and "⛏️ Quebrar" or (Pic.cor == 0 and "🧽 Borracha" or "🎨 " .. CORES[Pic.cor].nome)
+	tituloP.Text = Pic.modo == "Quebrar" and "⛏️ Break" or (Pic.cor == 0 and "🧽 Eraser" or "🎨 " .. CORES[Pic.cor].nome)
 	-- pinta a ponta do pincel na mão
 	local tool = Pic.ferramenta
 	local tinta = tool and tool:FindFirstChild("Tinta")
@@ -169,10 +169,10 @@ function Pic.trocarModo(modo)
 	atualizar()
 end
 
-botaoModo = T.botao({ Size = UDim2.new(1, -ESP * 2, 0, 44), Position = UDim2.fromOffset(ESP, 50), Text = "🎨 Pintar", TextSize = 18, Font = T.FONTE, TextColor3 = Color3.new(1, 1, 1), Parent = painel }, T.cores.verde, function()
+botaoModo = T.botao({ Size = UDim2.new(1, -ESP * 2, 0, 44), Position = UDim2.fromOffset(ESP, 50), Text = "🎨 Paint", TextSize = 18, Font = T.FONTE, TextColor3 = Color3.new(1, 1, 1), Parent = painel }, T.cores.verde, function()
 	Pic.trocarModo()
 end)
-T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 12), Position = UDim2.new(0, 0, 1, -2), Text = "tecla G", TextSize = 11, Font = T.FONTE, TextColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, Parent = botaoModo })
+T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 12), Position = UDim2.new(0, 0, 1, -2), Text = "G key", TextSize = 11, Font = T.FONTE, TextColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, Parent = botaoModo })
 
 for i = 1, nCores do
 	local idx = (i <= #CORES) and i or 0

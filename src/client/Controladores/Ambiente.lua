@@ -64,7 +64,7 @@ do
 end
 -- o fundo segura os cliques (nada atrás dele pode ser apertado sem querer)
 fundo.Active = true
-local subC = T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.06), Position = UDim2.fromScale(0.5, 0.52), AnchorPoint = Vector2.new(0.5, 0.5), Text = "Conectando ao servidor...", TextColor3 = Color3.new(1, 1, 1), TextStrokeColor3 = CONTORNO, TextStrokeTransparency = 0, Parent = fundo })
+local subC = T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.06), Position = UDim2.fromScale(0.5, 0.52), AnchorPoint = Vector2.new(0.5, 0.5), Text = "Connecting to server...", TextColor3 = Color3.new(1, 1, 1), TextStrokeColor3 = CONTORNO, TextStrokeTransparency = 0, Parent = fundo })
 -- barra de progresso em blocos
 local barra = T.novo("Frame", { Size = UDim2.fromOffset(360, 30), Position = UDim2.fromScale(0.5, 0.62), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(255, 255, 255), Parent = fundo })
 T.canto(barra, 8)
@@ -89,12 +89,12 @@ for i = 1, 5 do
 end
 local progresso = 0
 local dicas = {
-	"Clique no botão TREINAR para evoluir seus monstros!",
-	"Pegue um barco no porto para explorar outras ilhas.",
-	"Monstros raros pedem mais pontos certos na captura.",
-	"Aperte espaço no ar para dar um pulo duplo e Q para o dash!",
-	"Baús do tesouro aparecem pelas ilhas. Fique de olho!",
-	"Os chefes ficam nas arenas. Vença para ganhar muitas gemas!",
+	"Click the TRAIN button to level up your monsters!",
+	"Take a boat at the port to explore other islands.",
+	"Rare monsters need more correct hits to catch.",
+	"Press space in the air to double jump and Q to dash!",
+	"Treasure chests show up around the islands. Keep an eye out!",
+	"Bosses live in the arenas. Beat them to win lots of gems!",
 }
 local dicaC = T.novo("TextLabel", { Size = UDim2.fromScale(0.8, 0.05), Position = UDim2.fromScale(0.5, 0.92), AnchorPoint = Vector2.new(0.5, 0.5), Text = "💡 " .. dicas[math.random(1, #dicas)], TextColor3 = Color3.new(1, 1, 1), TextStrokeColor3 = CONTORNO, TextStrokeTransparency = 0.2, Parent = fundo })
 local con = RunService.RenderStepped:Connect(function(dt)
@@ -154,17 +154,17 @@ task.spawn(function()
 		end
 		-- 2) personagem (até 100%)
 		progresso = math.max(progresso, 0.88)
-		subC.Text = "Chamando seu personagem..."
+		subC.Text = "Calling your character..."
 		while not player.Character and tempo() < TEMPO_MAXIMO do
 			trocarDica()
 			task.wait(0.15)
 		end
 		progresso = 1
 		if tempo() >= TEMPO_MAXIMO then
-			subC.Text = "Demorou um pouco... entrando assim mesmo!"
+			subC.Text = "That took a while... joining anyway!"
 			warn("[Carregando] passou de " .. TEMPO_MAXIMO .. "s; fechando a tela mesmo assim")
 		else
-			subC.Text = "Pronto!"
+			subC.Text = "Ready!"
 		end
 		task.wait(0.6)
 	end)
@@ -295,7 +295,7 @@ local function faixa(ilha, nova)
 	local linha2 = T.novo("Frame", { Size = UDim2.new(0, 0, 0, 4), Position = UDim2.new(0.5, 0, 1, -4), AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = T.cores.branco, Parent = f })
 	local nome = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0.6, 0), Position = UDim2.fromScale(0, 0.08), Text = ilha.icone .. "  " .. ilha.nome:upper() .. "  " .. ilha.icone, TextTransparency = 1, TextStrokeTransparency = 1, Parent = f })
 	T.limiteTexto(nome, 64)
-	local sub = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0.26, 0), Position = UDim2.fromScale(0, 0.7), Text = (nova and "✨ NOVA ILHA DESCOBERTA! ✨   " or "") .. "Nível recomendado " .. ilha.nivel
+	local sub = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0.26, 0), Position = UDim2.fromScale(0, 0.7), Text = (nova and "✨ NEW ISLAND DISCOVERED! ✨   " or "") .. "Recommended level " .. ilha.nivel
 		.. (Castelos.TEMAS[ilha.id] and ("   ·   🏰 " .. Castelos.TEMAS[ilha.id][7]) or ""), TextColor3 = nova and T.cores.amarelo or Color3.fromRGB(230, 230, 230), TextTransparency = 1, TextStrokeTransparency = 1, Parent = f })
 	T.tween(linha1, 0.5, { Size = UDim2.new(1, 0, 0, 4) })
 	T.tween(linha2, 0.5, { Size = UDim2.new(1, 0, 0, 4) })
@@ -334,7 +334,7 @@ end)
 Net.get("IlhaNova").OnClientEvent:Connect(function(id, gemas)
 	local ilha = Ilhas.porId[id]
 	if not ilha then return end
-	N.mostrar(("Nova ilha: %s! +%d gemas 💎"):format(ilha.nome, gemas), "especial", 5)
+	N.mostrar(("New island: %s! +%d gems 💎"):format(ilha.nome, gemas), "especial", 5)
 end)
 
 return Amb

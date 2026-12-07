@@ -61,7 +61,7 @@ function Recompensas.iniciar()
 		local s = sessao[player]
 		local r = type(i) == "number" and Config.PRESENTES[i]
 		if not s or not r or not Dados.perfil(player) then return nil end
-		if s.pegos[i] then return { ok = false, motivo = "Você já pegou esse presente!" } end
+		if s.pegos[i] then return { ok = false, motivo = "You already claimed this gift!" } end
 		local falta = s.inicio + r.minutos * 60 - os.time()
 		if falta > 0 then return { ok = false, falta = falta } end
 		s.pegos[i] = true
@@ -75,18 +75,18 @@ function Recompensas.iniciar()
 	local tentativas = {}
 	Net.get("UsarCodigo").OnServerInvoke = function(player, texto)
 		local p = Dados.perfil(player)
-		if not p or type(texto) ~= "string" or #texto > 40 then return { ok = false, motivo = "Código inválido." } end
+		if not p or type(texto) ~= "string" or #texto > 40 then return { ok = false, motivo = "Invalid code." } end
 		-- evita ficar chutando códigos sem parar
 		local agora = os.clock()
 		if tentativas[player] and agora - tentativas[player] < 1.5 then
-			return { ok = false, motivo = "Calma! Espere um pouquinho." }
+			return { ok = false, motivo = "Easy! Wait a moment." }
 		end
 		tentativas[player] = agora
 		local codigo = limpar(texto)
 		local c = Config.CODIGOS[codigo]
-		if not c then return { ok = false, motivo = "Esse código não existe. 😕" } end
-		if expirou(c) then return { ok = false, motivo = "Esse código já expirou. ⏰" } end
-		if p.codigos[codigo] then return { ok = false, motivo = "Você já usou esse código!" } end
+		if not c then return { ok = false, motivo = "That code doesn't exist. 😕" } end
+		if expirou(c) then return { ok = false, motivo = "That code has expired. ⏰" } end
+		if p.codigos[codigo] then return { ok = false, motivo = "You already used this code!" } end
 		p.codigos[codigo] = true
 		local dado = entregar(player, c)
 		dado.ok = true

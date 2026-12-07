@@ -30,7 +30,7 @@ local function textoPremio(r)
 	local partes = {}
 	if r.moedas then table.insert(partes, "🪙 " .. Util.formatar(r.moedas)) end
 	if r.gemas then table.insert(partes, "💎 " .. Util.formatar(r.gemas)) end
-	if r.boost then table.insert(partes, "⚡ 2x Moedas " .. (r.boostMin or 10) .. "min") end
+	if r.boost then table.insert(partes, "⚡ 2x Coins " .. (r.boostMin or 10) .. "min") end
 	return table.concat(partes, "  ")
 end
 
@@ -69,8 +69,8 @@ local function botaoCol(icone, texto, cor, painel, ordem)
 	T.borda(dot, T.cores.branco, 2)
 	return b, l, dot, ic
 end
-local bPresentes, lPresentes, dotPresentes, icPresentes = botaoCol("🎁", "Presentes", T.cores.verde, "Presentes", 1)
-botaoCol("🎟️", "Códigos", T.cores.rosa, "Codigos", 2)
+local bPresentes, lPresentes, dotPresentes, icPresentes = botaoCol("🎁", "Gifts", T.cores.verde, "Presentes", 1)
+botaoCol("🎟️", "Codes", T.cores.rosa, "Codigos", 2)
 botaoCol("🏆", "Ranking", T.cores.amarelo, "Ranking", 3)
 T.brilho(bPresentes, 3)
 
@@ -82,9 +82,9 @@ if Hud.botoesPorPainel.Passes then T.brilho(Hud.botoesPorPainel.Passes, 2.2) end
 ---------------------------------------------------------------------
 -- PRESENTES GRÁTIS (por tempo jogado nesta sessão)
 ---------------------------------------------------------------------
-local presentes = T.painel(gui, "🎁 Presentes Grátis", UDim2.fromScale(0.62, 0.66), T.cores.verde)
+local presentes = T.painel(gui, "🎁 Free Gifts", UDim2.fromScale(0.62, 0.66), T.cores.verde)
 T.paineis.Presentes = presentes
-local dicaP = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 26), Text = "Fique no jogo para abrir todos! Eles voltam toda vez que você entra.", TextColor3 = Color3.fromRGB(210, 255, 220), ZIndex = 22, Parent = presentes.conteudo })
+local dicaP = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 26), Text = "Stay in the game to open them all! They come back every time you join.", TextColor3 = Color3.fromRGB(210, 255, 220), ZIndex = 22, Parent = presentes.conteudo })
 T.limiteTexto(dicaP, 20)
 local areaP = T.novo("Frame", { Size = UDim2.new(1, 0, 1, -32), Position = UDim2.fromOffset(0, 32), BackgroundTransparency = 1, ZIndex = 22, Parent = presentes.conteudo })
 local gradeP = T.grade(areaP, UDim2.fromOffset(150, 160), UDim2.fromOffset(12, 12))
@@ -115,9 +115,9 @@ for i, r in ipairs(Config.PRESENTES) do
 		local res = invocar("PegarPresente", i)
 		if res and res.ok then
 			T.som("sucesso", 0.6, 1.3)
-			N.titulo("🎁 " .. textoPremio(res), "Presente " .. i .. " de " .. #Config.PRESENTES, T.cores.verde, 2)
+			N.titulo("🎁 " .. textoPremio(res), "Gift " .. i .. " of " .. #Config.PRESENTES, T.cores.verde, 2)
 		elseif res and res.falta then
-			N.mostrar("Faltam " .. Util.tempo(res.falta) .. " para esse presente!", "info")
+			N.mostrar("" .. Util.tempo(res.falta) .. " left for this gift!", "info")
 		elseif res and res.motivo then
 			N.mostrar(res.motivo, "erro")
 		end
@@ -133,12 +133,12 @@ task.spawn(function()
 		for i, c in ipairs(cartoesP) do
 			local resta = falta(i)
 			if set[i] then
-				c.b.Text = "✅ Pego"
+				c.b.Text = "✅ Claimed"
 				c.b.BackgroundColor3 = T.cores.fundo3
 				c.borda.Color = T.cores.fundo3
 			elseif resta <= 0 then
 				prontos += 1
-				c.b.Text = "PEGAR!"
+				c.b.Text = "CLAIM!"
 				c.b.BackgroundColor3 = T.cores.verde
 				c.borda.Color = T.cores.amarelo
 				c.caixa.Rotation = math.sin(os.clock() * 8 + i) * 12
@@ -153,13 +153,13 @@ task.spawn(function()
 		dotPresentes.Visible = prontos > 0
 		dotPresentes.Text = tostring(prontos)
 		if prontos > 0 then
-			lPresentes.Text = "PEGAR!"
+			lPresentes.Text = "CLAIM!"
 			icPresentes.Rotation = math.sin(os.clock() * 10) * 15
 		elseif proximo < math.huge then
 			lPresentes.Text = Util.tempo(proximo)
 			icPresentes.Rotation = 0
 		else
-			lPresentes.Text = "Presentes"
+			lPresentes.Text = "Gifts"
 			icPresentes.Rotation = 0
 		end
 		task.wait(prontos > 0 and 0.1 or 1)
@@ -169,13 +169,13 @@ end)
 ---------------------------------------------------------------------
 -- CÓDIGOS
 ---------------------------------------------------------------------
-local codigos = T.painel(gui, "🎟️ Códigos", UDim2.fromScale(0.46, 0.46), T.cores.rosa)
+local codigos = T.painel(gui, "🎟️ Codes", UDim2.fromScale(0.46, 0.46), T.cores.rosa)
 T.paineis.Codigos = codigos
-local txtC = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 50), Text = "Digite um código para ganhar prêmios!\nAche códigos novos na descrição do jogo.", TextWrapped = true, ZIndex = 22, Parent = codigos.conteudo })
+local txtC = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 50), Text = "Type a code to win prizes!\nFind new codes in the game description.", TextWrapped = true, ZIndex = 22, Parent = codigos.conteudo })
 T.limiteTexto(txtC, 22)
 local caixaC = T.novo("TextBox", {
 	Size = UDim2.new(1, -20, 0, 60), Position = UDim2.new(0.5, 0, 0, 64), AnchorPoint = Vector2.new(0.5, 0),
-	BackgroundTransparency = 0, BackgroundColor3 = T.cores.escuro, PlaceholderText = "CÓDIGO AQUI", PlaceholderColor3 = Color3.fromRGB(140, 120, 170),
+	BackgroundTransparency = 0, BackgroundColor3 = T.cores.escuro, PlaceholderText = "CODE HERE", PlaceholderColor3 = Color3.fromRGB(140, 120, 170),
 	Text = "", ClearTextOnFocus = false, ZIndex = 23, Parent = codigos.conteudo,
 })
 T.canto(caixaC, 12)
@@ -190,7 +190,7 @@ local function resgatar()
 		T.som("sucesso", 0.7, 1.1)
 		N.titulo("🎟️ " .. r.codigo .. "!", textoPremio(r), T.cores.rosa, 2.5)
 	elseif r then
-		N.mostrar(r.motivo or "Não deu certo.", "erro")
+		N.mostrar(r.motivo or "That didn't work.", "erro")
 		for k = 1, 4 do
 			caixaC.Rotation = (k % 2 == 0) and 3 or -3
 			task.wait(0.04)
@@ -198,14 +198,14 @@ local function resgatar()
 		caixaC.Rotation = 0
 	end
 end
-local bResgatar = T.botao({ Size = UDim2.fromOffset(240, 58), Position = UDim2.new(0.5, 0, 1, -36), AnchorPoint = Vector2.new(0.5, 0.5), Text = "RESGATAR", ZIndex = 23, Parent = codigos.conteudo }, T.cores.verde, resgatar)
+local bResgatar = T.botao({ Size = UDim2.fromOffset(240, 58), Position = UDim2.new(0.5, 0, 1, -36), AnchorPoint = Vector2.new(0.5, 0.5), Text = "REDEEM", ZIndex = 23, Parent = codigos.conteudo }, T.cores.verde, resgatar)
 T.brilho(bResgatar, 2)
 caixaC.FocusLost:Connect(function(enter) if enter then resgatar() end end)
 
 ---------------------------------------------------------------------
 -- RANKING
 ---------------------------------------------------------------------
-local ranking = T.painel(gui, "🏆 Top Clicadores do Mundo", UDim2.fromScale(0.5, 0.72), T.cores.amarelo)
+local ranking = T.painel(gui, "🏆 World's Top Clickers", UDim2.fromScale(0.5, 0.72), T.cores.amarelo)
 T.paineis.Ranking = ranking
 local listaR = T.novo("Frame", { Size = UDim2.new(1, 0, 1, -60), BackgroundTransparency = 1, ZIndex = 22, Parent = ranking.conteudo })
 local layR = Instance.new("UIListLayout")
@@ -233,7 +233,7 @@ local function desenharRanking()
 		T.novo("TextLabel", { Size = UDim2.new(0.32, 0, 0.7, 0), Position = UDim2.fromScale(0.66, 0.15), Text = e and ("👆 " .. Util.formatar(e.v)) or "", TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = T.cores.amarelo, ZIndex = 24, Parent = f })
 	end
 	local p = Estado.perfil
-	voce.Text = p and ("Você: 👆 " .. Util.formatar(p.stats.cliques) .. " cliques — clique mais para entrar no top!") or ""
+	voce.Text = p and ("You: 👆 " .. Util.formatar(p.stats.cliques) .. " clicks — click more to make the top list!") or ""
 end
 ranking.aoAbrir.Event:Connect(desenharRanking)
 RS:GetAttributeChangedSignal("RankingCliques"):Connect(function() if ranking.aberto then desenharRanking() end end)
@@ -314,12 +314,12 @@ Net.get("CliqueFx").OnClientEvent:Connect(function(moedas, crit, xp, combo)
 		comboL:SetAttribute("n", combo)
 		comboL.Text = "COMBO x" .. combo
 		local bonus = math.floor((Config.multCombo(combo) - 1) * 100 + 0.5)
-		comboB.Text = bonus > 0 and ("+" .. bonus .. "% 🪙") or "continue clicando!"
+		comboB.Text = bonus > 0 and ("+" .. bonus .. "% 🪙") or "keep clicking!"
 		escCombo.Scale = 1.25
 		T.tween(escCombo, 0.15, { Scale = 1 }, Enum.EasingStyle.Back)
 		if marcos[combo] then
 			T.som("sucesso", 0.6, 0.9 + math.min(combo, 200) / 200)
-			N.titulo("COMBO " .. combo .. "!", bonus > 0 and ("+" .. bonus .. "% de moedas") or nil, corCombo(combo), 1.2)
+			N.titulo("COMBO " .. combo .. "!", bonus > 0 and ("+" .. bonus .. "% coins") or nil, corCombo(combo), 1.2)
 			tremer = 0.25
 		end
 	end
@@ -331,7 +331,7 @@ end)
 local dica = T.novo("Frame", { Size = UDim2.fromOffset(200, 72), Position = UDim2.new(1, -52, 0, -12), AnchorPoint = Vector2.new(0.5, 1), BackgroundColor3 = T.cores.fundo, Visible = false, Parent = Hud.base })
 T.canto(dica, 16)
 T.borda(dica, T.cores.amarelo, 3)
-local dicaT = T.novo("TextLabel", { Size = UDim2.new(1, -16, 0.55, 0), Position = UDim2.fromOffset(8, 4), Text = "CLIQUE AQUI! 👇", TextColor3 = T.cores.amarelo, Parent = dica })
+local dicaT = T.novo("TextLabel", { Size = UDim2.new(1, -16, 0.55, 0), Position = UDim2.fromOffset(8, 4), Text = "CLICK HERE! 👇", TextColor3 = T.cores.amarelo, Parent = dica })
 local dicaS = T.novo("TextLabel", { Size = UDim2.new(1, -16, 0.38, 0), Position = UDim2.new(0, 8, 0.58, 0), Text = "", Parent = dica })
 local dicaBase = dica.Position
 local dicaLigada = false
@@ -341,7 +341,7 @@ local function atualizarDica(p)
 	local precisa = Config.BOAS_VINDAS_CLIQUES
 	local ligar = dicaLigada and not p.boasVindas and feitos < precisa
 	dica.Visible = ligar
-	if ligar then dicaS.Text = ("%d/%d cliques = 🎁 presente!"):format(feitos, precisa) end
+	if ligar then dicaS.Text = ("%d/%d clicks = 🎁 gift!"):format(feitos, precisa) end
 end
 Estado.mudou.Event:Connect(atualizarDica)
 RunService.RenderStepped:Connect(function()
@@ -363,8 +363,8 @@ local function oferta()
 	T.gradiente(f, Color3.fromRGB(110, 80, 20), T.cores.fundo, 0)
 	T.escala(f).Scale = Hud.area.escala or 1
 	T.novo("TextLabel", { Size = UDim2.fromOffset(70, 70), Position = UDim2.fromOffset(10, 15), Text = "👑", Parent = f })
-	T.novo("TextLabel", { Size = UDim2.new(1, -190, 0, 34), Position = UDim2.fromOffset(84, 12), Text = "Vire VIP!", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = T.cores.amarelo, Parent = f })
-	local d = T.novo("TextLabel", { Size = UDim2.new(1, -190, 0, 40), Position = UDim2.fromOffset(84, 48), Text = ("Só R$ %d! +50%% moedas, +25%% gemas e tag VIP"):format(vip.preco), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Parent = f })
+	T.novo("TextLabel", { Size = UDim2.new(1, -190, 0, 34), Position = UDim2.fromOffset(84, 12), Text = "Go VIP!", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = T.cores.amarelo, Parent = f })
+	local d = T.novo("TextLabel", { Size = UDim2.new(1, -190, 0, 40), Position = UDim2.fromOffset(84, 48), Text = ("Only R$ %d! +50%% coins, +25%% gems and VIP tag"):format(vip.preco), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, Parent = f })
 	T.limiteTexto(d, 16)
 	if vip.id and vip.id ~= 0 then
 		-- mostra o preço de verdade do Creator Hub (se for diferente do Config)
@@ -372,11 +372,11 @@ local function oferta()
 			local mps = game:GetService("MarketplaceService")
 			local ok, info = pcall(mps.GetProductInfo, mps, vip.id, Enum.InfoType.GamePass)
 			if ok and info and typeof(info.PriceInRobux) == "number" and d.Parent then
-				d.Text = ("Só R$ %d! +50%% moedas, +25%% gemas e tag VIP"):format(info.PriceInRobux)
+				d.Text = ("Only R$ %d! +50%% coins, +25%% gems and VIP tag"):format(info.PriceInRobux)
 			end
 		end)
 	end
-	local ver = T.botao({ Size = UDim2.fromOffset(90, 50), Position = UDim2.new(1, -100, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5), Text = "VER", Parent = f }, T.cores.verde, function()
+	local ver = T.botao({ Size = UDim2.fromOffset(90, 50), Position = UDim2.new(1, -100, 0.5, 0), AnchorPoint = Vector2.new(0, 0.5), Text = "VIEW", Parent = f }, T.cores.verde, function()
 		if T.paineis.Passes then T.paineis.Passes.abrir() end
 		f:Destroy()
 	end)
@@ -426,10 +426,10 @@ Net.get("Efeito").OnClientEvent:Connect(function(tipo, a, b)
 	if tipo ~= "BoasVindas" then return end
 	dica.Visible = false
 	T.som("sucesso", 0.8, 1)
-	N.titulo("🎉 PRESENTE DE BOAS-VINDAS!", "+" .. Util.formatar(a) .. " 🪙   +" .. Util.formatar(b) .. " 💎", T.cores.amarelo, 3)
+	N.titulo("🎉 WELCOME GIFT!", "+" .. Util.formatar(a) .. " 🪙   +" .. Util.formatar(b) .. " 💎", T.cores.amarelo, 3)
 	tremer = 0.3
 	task.delay(3.5, function()
-		N.mostrar("Abra os 🎁 Presentes grátis na direita e veja os 🎟️ Códigos!", "especial", 7)
+		N.mostrar("Open the free 🎁 Gifts on the right and check the 🎟️ Codes!", "especial", 7)
 	end)
 end)
 

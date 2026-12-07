@@ -37,7 +37,7 @@ end
 ---------------------------------------------------------------------
 -- LOJA
 ---------------------------------------------------------------------
-local loja = T.painel(gui, "🛒 Loja do Seu Clique", UDim2.fromScale(0.66, 0.74), T.cores.azul)
+local loja = T.painel(gui, "🛒 Clicker Shop", UDim2.fromScale(0.66, 0.74), T.cores.azul)
 T.paineis.Loja = loja
 local abas = T.novo("Frame", { Size = UDim2.new(1, 0, 0, 44), BackgroundTransparency = 1, ZIndex = 22, Parent = loja.conteudo })
 local corpo = T.novo("Frame", { Size = UDim2.new(1, 0, 1, -52), Position = UDim2.fromOffset(0, 52), BackgroundTransparency = 1, ZIndex = 22, Parent = loja.conteudo })
@@ -51,8 +51,8 @@ local function aba(nome, texto, x, cor)
 	return pg
 end
 local pgUp = aba("Upgrades", "⬆️ Upgrades", 0, T.cores.azul)
-local pgGemas = aba("Gemas", "💎 Gemas", 1, T.cores.gema)
-local pgRen = aba("Renascer", "♻️ Renascer", 2, T.cores.roxo)
+local pgGemas = aba("Gemas", "💎 Gems", 1, T.cores.gema)
+local pgRen = aba("Renascer", "♻️ Rebirth", 2, T.cores.roxo)
 pgUp.Visible = true
 
 -- upgrades
@@ -83,13 +83,13 @@ T.canto(linhaAsa, 12)
 T.borda(linhaAsa, T.cores.amarelo, 2)
 T.gradiente(linhaAsa, Color3.fromRGB(40, 90, 120), T.cores.fundo2, 0)
 T.novo("TextLabel", { Size = UDim2.fromOffset(60, 60), Position = UDim2.fromOffset(8, 7), Text = "🪂", ZIndex = 24, Parent = linhaAsa })
-T.novo("TextLabel", { Size = UDim2.new(1, -260, 0, 30), Position = UDim2.fromOffset(76, 6), Text = "Asa Delta", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 24, Parent = linhaAsa })
-local descAsa = T.novo("TextLabel", { Size = UDim2.new(1, -260, 0, 24), Position = UDim2.fromOffset(76, 40), Text = "Pule e aperte F (ou 🪂) no ar para planar entre as ilhas", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(210, 200, 240), ZIndex = 24, Parent = linhaAsa })
+T.novo("TextLabel", { Size = UDim2.new(1, -260, 0, 30), Position = UDim2.fromOffset(76, 6), Text = "Hang Glider", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 24, Parent = linhaAsa })
+local descAsa = T.novo("TextLabel", { Size = UDim2.new(1, -260, 0, 24), Position = UDim2.fromOffset(76, 40), Text = "Jump and press F (or 🪂) in the air to glide between islands", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = Color3.fromRGB(210, 200, 240), ZIndex = 24, Parent = linhaAsa })
 T.limiteTexto(descAsa, 18)
 local botaoAsa = T.botao({ Size = UDim2.fromOffset(170, 54), Position = UDim2.new(1, -180, 0, 10), Text = "🪙 " .. Util.formatar(Config.ASA_DELTA_PRECO), ZIndex = 24, Parent = linhaAsa }, T.cores.verde, function()
 	if invocar("ComprarAsaDelta") then
 		T.som("sucesso", 0.5, 1.4)
-		N.titulo("🪂 ASA DELTA!", "Pule e aperte F no ar", T.cores.azul, 3)
+		N.titulo("🪂 HANG GLIDER!", "Jump and press F in the air", T.cores.azul, 3)
 	end
 end)
 
@@ -101,7 +101,7 @@ for i, prod in ipairs(Config.PRODUTOS) do
 	T.borda(f, T.cores.gema, 2)
 	T.novo("TextLabel", { Size = UDim2.fromOffset(60, 60), Position = UDim2.fromOffset(8, 7), Text = prod.icone, ZIndex = 24, Parent = f })
 	T.novo("TextLabel", { Size = UDim2.new(1, -260, 0, 34), Position = UDim2.fromOffset(76, 6), Text = prod.nome, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 24, Parent = f })
-	T.novo("TextLabel", { Size = UDim2.new(1, -260, 0, 24), Position = UDim2.fromOffset(76, 42), Text = prod.gemas and ("+" .. prod.gemas .. " gemas") or "Dobra as moedas ganhas", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = T.cores.gema, ZIndex = 24, Parent = f })
+	T.novo("TextLabel", { Size = UDim2.new(1, -260, 0, 24), Position = UDim2.fromOffset(76, 42), Text = prod.gemas and ("+" .. prod.gemas .. " gems") or "Doubles the coins you earn", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = T.cores.gema, ZIndex = 24, Parent = f })
 	local bp = T.botao({ Size = UDim2.fromOffset(170, 54), Position = UDim2.new(1, -180, 0, 10), Text = "R$ " .. prod.preco, ZIndex = 24, Parent = f }, T.cores.verde, function()
 		invocar("ComprarProduto", prod.chave)
 	end)
@@ -111,15 +111,15 @@ end
 -- renascer
 local renTexto = T.novo("TextLabel", { Size = UDim2.new(1, -20, 0.5, 0), Position = UDim2.fromOffset(10, 10), Text = "", TextWrapped = true, ZIndex = 23, Parent = pgRen })
 T.limiteTexto(renTexto, 26)
-local renBotao = T.botao({ Size = UDim2.fromOffset(280, 70), Position = UDim2.new(0.5, 0, 0.75, 0), AnchorPoint = Vector2.new(0.5, 0.5), Text = "♻️ RENASCER", ZIndex = 23, Parent = pgRen }, T.cores.roxo, function()
+local renBotao = T.botao({ Size = UDim2.fromOffset(280, 70), Position = UDim2.new(0.5, 0, 0.75, 0), AnchorPoint = Vector2.new(0.5, 0.5), Text = "♻️ REBIRTH", ZIndex = 23, Parent = pgRen }, T.cores.roxo, function()
 	if invocar("Renascer") then
-		N.titulo("RENASCEU!", "Suas moedas agora rendem mais", T.cores.roxo, 3)
+		N.titulo("REBORN!", "Your coins are worth more now", T.cores.roxo, 3)
 	end
 end)
 
 local function atualizarLoja(p)
 	if p.asaDelta or player:GetAttribute("Passe_AsaDelta") then
-		botaoAsa.Text = "✅ JÁ É SUA"
+		botaoAsa.Text = "✅ YOU OWN IT"
 		botaoAsa.TextColor3 = T.cores.branco
 	else
 		botaoAsa.Text = "🪙 " .. Util.formatar(Config.ASA_DELTA_PRECO)
@@ -127,9 +127,9 @@ local function atualizarLoja(p)
 	end
 	for chave, l in pairs(linhasUp) do
 		local nivel = p.upgrades[chave] or 0
-		l.nome.Text = ("%s  (Nv. %d/%d)"):format(l.u.nome, nivel, l.u.max)
+		l.nome.Text = ("%s  (Lv. %d/%d)"):format(l.u.nome, nivel, l.u.max)
 		if nivel >= l.u.max then
-			l.botao.Text = "MÁXIMO"
+			l.botao.Text = "MAX"
 		else
 			local custo = Config.custoUpgrade(l.u, nivel)
 			local saldo = l.u.moeda == "Gemas" and p.gemas or p.moedas
@@ -138,7 +138,7 @@ local function atualizarLoja(p)
 		end
 	end
 	local custo = Config.custoRenascer(p.renascimentos)
-	renTexto.Text = ("Renascimentos: %d  (moedas +%d%%)\n\nRenascer zera suas moedas e upgrades de moedas, mas você ganha +%d%% de moedas para sempre e %d gemas.\nSeus monstros e gemas ficam com você!\n\nCusto: 🪙 %s"):format(
+	renTexto.Text = ("Rebirths: %d  (coins +%d%%)\n\nRebirth resets your coins and coin upgrades, but you get +%d%% coins forever and %d gems.\nYou keep your monsters and gems!\n\nCost: 🪙 %s"):format(
 		p.renascimentos, p.renascimentos * Config.RENASCER_BONUS * 100, Config.RENASCER_BONUS * 100, Config.gemasRenascer(p.renascimentos), Util.formatar(custo))
 	renBotao.TextColor3 = p.moedas >= custo and T.cores.branco or Color3.fromRGB(255, 170, 170)
 end
@@ -175,7 +175,7 @@ end
 local function atualizarPasses()
 	for chave, cp in pairs(cartoesP) do
 		if player:GetAttribute("Passe_" .. chave) then
-			cp.botao.Text = player:GetAttribute("Dono") and "👑 Grátis (dono)" or "✅ Você tem!"
+			cp.botao.Text = player:GetAttribute("Dono") and "👑 Free (owner)" or "✅ You own it!"
 			cp.botao.BackgroundColor3 = T.cores.fundo3
 		end
 	end
@@ -196,7 +196,7 @@ end)
 ---------------------------------------------------------------------
 -- DIÁRIO
 ---------------------------------------------------------------------
-local diario = T.painel(gui, "🎁 Recompensa Diária", UDim2.fromScale(0.62, 0.55), T.cores.roxo)
+local diario = T.painel(gui, "🎁 Daily Reward", UDim2.fromScale(0.62, 0.55), T.cores.roxo)
 T.paineis.Diario = diario
 local diasFrame = T.novo("Frame", { Size = UDim2.new(1, 0, 0.55, 0), BackgroundTransparency = 1, ZIndex = 22, Parent = diario.conteudo })
 local layoutD = Instance.new("UIListLayout")
@@ -209,19 +209,19 @@ for i, r in ipairs(Config.DIARIO) do
 	local f = T.novo("Frame", { Size = UDim2.new(1 / #Config.DIARIO, -6, 1, 0), BackgroundColor3 = T.cores.fundo2, ZIndex = 23, Parent = diasFrame })
 	T.canto(f, 10)
 	local borda = T.borda(f, T.cores.roxo, 2)
-	T.novo("TextLabel", { Size = UDim2.new(1, 0, 0.25, 0), Text = "Dia " .. i, ZIndex = 24, Parent = f })
+	T.novo("TextLabel", { Size = UDim2.new(1, 0, 0.25, 0), Text = "Day " .. i, ZIndex = 24, Parent = f })
 	T.novo("TextLabel", { Size = UDim2.new(1, -6, 0.3, 0), Position = UDim2.new(0, 3, 0.3, 0), Text = "🪙" .. Util.formatar(r.moedas), TextColor3 = T.cores.moeda, ZIndex = 24, Parent = f })
 	T.novo("TextLabel", { Size = UDim2.new(1, -6, 0.3, 0), Position = UDim2.new(0, 3, 0.62, 0), Text = "💎" .. r.gemas, TextColor3 = T.cores.gema, ZIndex = 24, Parent = f })
 	diasCartoes[i] = { f = f, borda = borda }
 end
 local diarioTexto = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 0.58, 0), Text = "", ZIndex = 22, Parent = diario.conteudo })
-T.botao({ Size = UDim2.fromOffset(260, 60), Position = UDim2.new(0.5, 0, 1, -36), AnchorPoint = Vector2.new(0.5, 0.5), Text = "PEGAR!", ZIndex = 22, Parent = diario.conteudo }, T.cores.verde, function()
+T.botao({ Size = UDim2.fromOffset(260, 60), Position = UDim2.new(0.5, 0, 1, -36), AnchorPoint = Vector2.new(0.5, 0.5), Text = "CLAIM!", ZIndex = 22, Parent = diario.conteudo }, T.cores.verde, function()
 	local r = invocar("PegarDiario")
 	if r and r.ok then
-		N.titulo("+" .. Util.formatar(r.moedas) .. " 🪙  +" .. r.gemas .. " 💎", "Dia " .. r.sequencia .. " seguido!", T.cores.amarelo, 2.5)
+		N.titulo("+" .. Util.formatar(r.moedas) .. " 🪙  +" .. r.gemas .. " 💎", "Day " .. r.sequencia .. " in a row!", T.cores.amarelo, 2.5)
 		T.som("sucesso", 0.6, 1.2)
 	elseif r then
-		N.mostrar("Volte em " .. Util.tempo(r.falta) .. " para a próxima recompensa!", "info")
+		N.mostrar("Come back in " .. Util.tempo(r.falta) .. " for the next reward!", "info")
 	end
 end)
 diario.aoAbrir.Event:Connect(function()
@@ -232,14 +232,14 @@ diario.aoAbrir.Event:Connect(function()
 		dc.borda.Color = (i <= seq) and T.cores.verde or T.cores.roxo
 		dc.f.BackgroundColor3 = (i == math.min(seq + 1, #Config.DIARIO)) and T.cores.fundo3 or T.cores.fundo2
 	end
-	diarioTexto.Text = "Sequência atual: " .. seq .. " dia(s). Volte todo dia para ganhar mais!"
+	diarioTexto.Text = "Current streak: " .. seq .. " day(s). Come back every day to earn more!"
 end)
 
 ---------------------------------------------------------------------
 -- MAPA (mundo visto de cima) + VIAGEM RÁPIDA
 ---------------------------------------------------------------------
 local Castelos = require(Shared.Castelos)
-local mapa = T.painel(gui, "🗺️ Mapa das Ilhas", UDim2.fromScale(0.72, 0.84), T.cores.verde)
+local mapa = T.painel(gui, "🗺️ Island Map", UDim2.fromScale(0.72, 0.84), T.cores.verde)
 T.paineis.Mapa = mapa
 -- esquerda: o mar visto de cima, com as ilhas em blocos quadrados
 local mar = T.novo("Frame", { Size = UDim2.new(0.6, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(40, 130, 200), ClipsDescendants = true, ZIndex = 22, Parent = mapa.conteudo })
@@ -280,11 +280,11 @@ end
 local cAviso = T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 20), Position = UDim2.new(0, 8, 1, -76), Text = "", Font = T.FONTE2, TextColor3 = T.cores.amarelo, ZIndex = 24, Parent = cartao })
 T.limiteTexto(cAviso, 15)
 local selecionada = "Prado"
-local bViajar = T.botao({ Size = UDim2.new(1, -16, 0, 46), Position = UDim2.new(0, 8, 1, -52), Text = "⛵ VIAJAR", ZIndex = 24, Parent = cartao }, T.cores.verde, function()
+local bViajar = T.botao({ Size = UDim2.new(1, -16, 0, 46), Position = UDim2.new(0, 8, 1, -52), Text = "⛵ TRAVEL", ZIndex = 24, Parent = cartao }, T.cores.verde, function()
 	local ilha = Ilhas.porId[selecionada]
 	if ilha and invocar("ViajarPara", ilha.id) then
 		mapa.fechar()
-		N.mostrar("Viajando para " .. ilha.nome .. "...", "info")
+		N.mostrar("Traveling to " .. ilha.nome .. "...", "info")
 	end
 end)
 local listaIlhas = T.lista(T.novo("Frame", { Size = UDim2.new(1, 0, 0.5, -4), Position = UDim2.new(0, 0, 0.5, 4), BackgroundTransparency = 1, ZIndex = 22, Parent = lado }), 5)
@@ -347,8 +347,8 @@ function atualizarMapa()
 		mk.nome.Text = visitada and ilha.nome or "???"
 		mk.borda.Color = (id == selecionada) and T.cores.amarelo or (ilha.flutuante and T.cores.branco or Color3.fromRGB(240, 220, 160))
 		mk.borda.Thickness = (id == selecionada) and 5 or 3
-		mk.tNome.Text = visitada and (ilha.icone .. " " .. ilha.nome) or "🔒 Ilha misteriosa"
-		mk.tSub.Text = ("Nv. %d%s"):format(ilha.nivel, id == aqui and " · 📍 você está aqui" or "")
+		mk.tNome.Text = visitada and (ilha.icone .. " " .. ilha.nome) or "🔒 Mystery island"
+		mk.tSub.Text = ("Lv. %d%s"):format(ilha.nivel, id == aqui and " · 📍 you are here" or "")
 		mk.tStatus.Text = (visitada and "✅" or "🔒") .. (chefe and "☠️" or "") .. (Castelos.TEMAS[id] and "🏰" or "")
 		mk.linha.BackgroundColor3 = (id == selecionada) and T.cores.fundo3 or T.cores.fundo2
 		mk.bLinha.Color = (id == selecionada) and T.cores.amarelo or T.cores.fundo3
@@ -360,26 +360,26 @@ function atualizarMapa()
 	faixaCor.BackgroundColor3 = ilha.cor
 	bordaCartao.Color = ilha.cor:Lerp(Color3.new(1, 1, 1), 0.3)
 	cIcone.Text = visitada and ilha.icone or "❓"
-	cNome.Text = visitada and ilha.nome or "Ilha misteriosa"
-	cNivel.Text = "Nível " .. ilha.nivel
+	cNome.Text = visitada and ilha.nome or "Mystery island"
+	cNivel.Text = "Level " .. ilha.nivel
 	cNivel.BackgroundColor3 = (nv >= ilha.nivel) and T.cores.verde or ((nv >= ilha.nivel - 8) and T.cores.laranja or T.cores.vermelho)
-	cDesc.Text = visitada and (ilha.desc or ("Monstros de " .. ilha.nome .. " esperam por você!")) or "Vá de barco (ou pelo lançador) para descobrir esta ilha."
+	cDesc.Text = visitada and (ilha.desc or ("Monsters of " .. ilha.nome .. " are waiting for you!")) or "Go by boat (or by launcher) to discover this island."
 	local tema = Castelos.TEMAS[ilha.id]
-	cInfos[1].Text = (chefe and "☠️ Chefe derrotado ✅" or "☠️ Chefe: ainda não derrotado")
-	cInfos[2].Text = tema and ("🏰 " .. tema[7] .. " (baú dourado no topo!)") or "🚀 Base espacial e parkour de asteroides"
-	cInfos[3].Text = ilha.id == aqui and "📍 Você está aqui agora" or (visitada and "✅ Ilha descoberta" or "🔒 Ainda não descoberta")
+	cInfos[1].Text = (chefe and "☠️ Boss defeated ✅" or "☠️ Boss: not defeated yet")
+	cInfos[2].Text = tema and ("🏰 " .. tema[7] .. " (golden chest at the top!)") or "🚀 Space base and asteroid parkour"
+	cInfos[3].Text = ilha.id == aqui and "📍 You are here now" or (visitada and "✅ Island discovered" or "🔒 Not discovered yet")
 	bViajar.Visible = visitada and L.podeViajar == true and ilha.id ~= aqui
 	if not visitada then
-		cAviso.Text = "Descubra primeiro: barco no porto ⚓"
+		cAviso.Text = "Discover it first: boat at the port ⚓"
 	elseif ilha.id == aqui then
 		cAviso.Text = ""
 	elseif not L.podeViajar then
-		cAviso.Text = "Fale com o barqueiro de um porto ⚓ para viajar"
+		cAviso.Text = "Talk to a port's boatman ⚓ to travel"
 	else
 		cAviso.Text = ""
 	end
 	if nv < ilha.nivel then
-		cAviso.Text = (cAviso.Text ~= "" and cAviso.Text .. "  ·  " or "") .. "⚠️ Monstros fortes!"
+		cAviso.Text = (cAviso.Text ~= "" and cAviso.Text .. "  ·  " or "") .. "⚠️ Strong monsters!"
 	end
 end
 mapa.aoAbrir.Event:Connect(function()

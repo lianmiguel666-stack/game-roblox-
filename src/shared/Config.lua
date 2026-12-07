@@ -35,12 +35,12 @@ Config.INVENTARIO_MAX = 150
 -- UPGRADES (custo no nível N = base * mult ^ N)
 ---------------------------------------------------------------------
 Config.UPGRADES = {
-	{ chave = "Forca",   nome = "Clique Forte",   icone = "👆", moeda = "Moedas", base = 25,  mult = 1.42, max = 60, desc = "+1 moeda base por clique" },
-	{ chave = "Treino",  nome = "Treino Pesado",  icone = "🏋️", moeda = "Moedas", base = 40,  mult = 1.45, max = 50, desc = "+1 XP por clique (evolui mais rápido)" },
-	{ chave = "Critico", nome = "Golpe Crítico",  icone = "💥", moeda = "Moedas", base = 120, mult = 1.55, max = 25, desc = "+1% de chance de clique 5x" },
-	{ chave = "Auto",    nome = "Auto-clique",    icone = "🤖", moeda = "Gemas",  base = 5,   mult = 1.6,  max = 15, desc = "+1 clique automático por segundo" },
-	{ chave = "Sorte",   nome = "Sorte",          icone = "🍀", moeda = "Gemas",  base = 8,   mult = 1.7,  max = 10, desc = "+5% de chance de captura e ovos melhores" },
-	{ chave = "Garra",   nome = "Garra de Batalha", icone = "⚔️", moeda = "Gemas", base = 6,  mult = 1.65, max = 20, desc = "+5% de dano nas batalhas" },
+	{ chave = "Forca",   nome = "Strong Click",   icone = "👆", moeda = "Moedas", base = 25,  mult = 1.42, max = 60, desc = "+1 base coin per click" },
+	{ chave = "Treino",  nome = "Heavy Training",  icone = "🏋️", moeda = "Moedas", base = 40,  mult = 1.45, max = 50, desc = "+1 XP per click (evolve faster)" },
+	{ chave = "Critico", nome = "Critical Hit",  icone = "💥", moeda = "Moedas", base = 120, mult = 1.55, max = 25, desc = "+1% chance of a 5x click" },
+	{ chave = "Auto",    nome = "Auto-click",    icone = "🤖", moeda = "Gemas",  base = 5,   mult = 1.6,  max = 15, desc = "+1 automatic click per second" },
+	{ chave = "Sorte",   nome = "Luck",          icone = "🍀", moeda = "Gemas",  base = 8,   mult = 1.7,  max = 10, desc = "+5% catch chance and better eggs" },
+	{ chave = "Garra",   nome = "Battle Claw", icone = "⚔️", moeda = "Gemas", base = 6,  mult = 1.65, max = 20, desc = "+5% damage in battles" },
 }
 
 function Config.upgrade(chave: string)
@@ -89,24 +89,24 @@ Config.CAPTURA_PADRAO = {        -- usado se o módulo Monstros não informar
 }
 
 Config.RARIDADES = {
-	Comum    = { nome = "Comum",    cor = Color3.fromRGB(190, 190, 200), ordem = 1 },
-	Incomum  = { nome = "Incomum",  cor = Color3.fromRGB(90, 220, 110),  ordem = 2 },
-	Raro     = { nome = "Raro",     cor = Color3.fromRGB(70, 160, 255),  ordem = 3 },
-	Epico    = { nome = "Épico",    cor = Color3.fromRGB(190, 90, 255),  ordem = 4 },
-	Lendario = { nome = "Lendário", cor = Color3.fromRGB(255, 190, 40),  ordem = 5 },
-	Mitico   = { nome = "Mítico",   cor = Color3.fromRGB(255, 70, 120),  ordem = 6 },
-	Secreto  = { nome = "Secreto",  cor = Color3.fromRGB(30, 30, 30),    ordem = 7 },
+	Comum    = { nome = "Common",    cor = Color3.fromRGB(190, 190, 200), ordem = 1 },
+	Incomum  = { nome = "Uncommon",  cor = Color3.fromRGB(90, 220, 110),  ordem = 2 },
+	Raro     = { nome = "Rare",     cor = Color3.fromRGB(70, 160, 255),  ordem = 3 },
+	Epico    = { nome = "Epic",    cor = Color3.fromRGB(190, 90, 255),  ordem = 4 },
+	Lendario = { nome = "Legendary", cor = Color3.fromRGB(255, 190, 40),  ordem = 5 },
+	Mitico   = { nome = "Mythic",   cor = Color3.fromRGB(255, 70, 120),  ordem = 6 },
+	Secreto  = { nome = "Secret",  cor = Color3.fromRGB(30, 30, 30),    ordem = 7 },
 }
 
 Config.ELEMENTOS = {
-	Fogo     = { icone = "🔥", cor = Color3.fromRGB(255, 110, 40) },
-	Agua     = { icone = "💧", cor = Color3.fromRGB(60, 160, 255) },
-	Planta   = { icone = "🌿", cor = Color3.fromRGB(80, 210, 90) },
-	Gelo     = { icone = "❄️", cor = Color3.fromRGB(150, 230, 255) },
-	Eletrico = { icone = "⚡", cor = Color3.fromRGB(255, 225, 50) },
-	Sombra   = { icone = "🌑", cor = Color3.fromRGB(140, 80, 200) },
-	Terra    = { icone = "🪨", cor = Color3.fromRGB(170, 120, 70) },
-	Normal   = { icone = "⭐", cor = Color3.fromRGB(230, 230, 230) },
+	Fogo     = { nome = "Fire", icone = "🔥", cor = Color3.fromRGB(255, 110, 40) },
+	Agua     = { nome = "Water", icone = "💧", cor = Color3.fromRGB(60, 160, 255) },
+	Planta   = { nome = "Plant", icone = "🌿", cor = Color3.fromRGB(80, 210, 90) },
+	Gelo     = { nome = "Ice", icone = "❄️", cor = Color3.fromRGB(150, 230, 255) },
+	Eletrico = { nome = "Electric", icone = "⚡", cor = Color3.fromRGB(255, 225, 50) },
+	Sombra   = { nome = "Shadow", icone = "🌑", cor = Color3.fromRGB(140, 80, 200) },
+	Terra    = { nome = "Earth", icone = "🪨", cor = Color3.fromRGB(170, 120, 70) },
+	Normal   = { nome = "Normal", icone = "⭐", cor = Color3.fromRGB(230, 230, 230) },
 }
 
 ---------------------------------------------------------------------
@@ -146,17 +146,17 @@ Config.BLOCOS = {
 }
 -- cores do Pincel (a última opção do jogo é a borracha, que devolve a cor original)
 Config.CORES_PINCEL = {
-	{ nome = "Vermelho", cor = Color3.fromRGB(240, 70, 70) },
-	{ nome = "Laranja",  cor = Color3.fromRGB(255, 150, 40) },
-	{ nome = "Amarelo",  cor = Color3.fromRGB(255, 215, 50) },
-	{ nome = "Verde",    cor = Color3.fromRGB(80, 205, 80) },
-	{ nome = "Ciano",    cor = Color3.fromRGB(70, 220, 230) },
-	{ nome = "Azul",     cor = Color3.fromRGB(60, 130, 255) },
-	{ nome = "Roxo",     cor = Color3.fromRGB(150, 90, 255) },
-	{ nome = "Rosa",     cor = Color3.fromRGB(255, 110, 190) },
-	{ nome = "Marrom",   cor = Color3.fromRGB(140, 90, 55) },
-	{ nome = "Branco",   cor = Color3.fromRGB(245, 245, 245) },
-	{ nome = "Preto",    cor = Color3.fromRGB(35, 30, 45) },
+	{ nome = "Red", cor = Color3.fromRGB(240, 70, 70) },
+	{ nome = "Orange",  cor = Color3.fromRGB(255, 150, 40) },
+	{ nome = "Yellow",  cor = Color3.fromRGB(255, 215, 50) },
+	{ nome = "Green",    cor = Color3.fromRGB(80, 205, 80) },
+	{ nome = "Cyan",    cor = Color3.fromRGB(70, 220, 230) },
+	{ nome = "Blue",     cor = Color3.fromRGB(60, 130, 255) },
+	{ nome = "Purple",     cor = Color3.fromRGB(150, 90, 255) },
+	{ nome = "Pink",     cor = Color3.fromRGB(255, 110, 190) },
+	{ nome = "Brown",   cor = Color3.fromRGB(140, 90, 55) },
+	{ nome = "White",   cor = Color3.fromRGB(245, 245, 245) },
+	{ nome = "Black",    cor = Color3.fromRGB(35, 30, 45) },
 }
 Config.DIARIO = { -- recompensa por dia seguido (repete o último)
 	{ moedas = 200,  gemas = 5 },
@@ -183,15 +183,15 @@ Config.BARCO_TEMPO_LONGE = 20   -- ...ou bem antes, se o dono já foi para longe
 -- Preços iguais aos que o Lian colocou no Creator Hub (dez/2026).
 ---------------------------------------------------------------------
 Config.PASSES = {
-	{ chave = "VIP",          id = 2107259973, nome = "VIP",             icone = "👑", preco = 169, desc = "+50% moedas, +25% gemas, barco turbo e tag VIP" },
-	{ chave = "Cliques2x",    id = 2109298511, nome = "2x Cliques",      icone = "✌️", preco = 85, desc = "Todo clique vale o dobro de moedas e XP" },
-	{ chave = "AutoClique",   id = 2107278020, nome = "Auto-clique Pro", icone = "🤖", preco = 115, desc = "+4 cliques automáticos por segundo" },
-	{ chave = "EquipeExtra",  id = 2107433587, nome = "+2 na Equipe",    icone = "🧩", preco = 139, desc = "Leve 5 monstros na equipe em vez de 3" },
-	{ chave = "CapturaFacil", id = 2108956690, nome = "Captura Fácil",   icone = "🎯", preco = 105, desc = "Alvos maiores e mais tempo na captura" },
-	{ chave = "SorteDupla",   id = 2105424041, nome = "Sorte Dupla",     icone = "🍀", preco = 129, desc = "2x chance de brilhante e raros nos ovos" },
-	{ chave = "AsaDelta",     id = 2109322969, nome = "Asa Delta Arco-íris", icone = "🪂", preco = 75, desc = "Ganha a asa delta na hora, colorida e 40% mais rápida" },
-	{ chave = "Apoiador",     id = 2109598914, nome = "Apoie os Criadores", icone = "💖", preco = 29, desc = "Ajuda quem faz o jogo! Tag 💖 Apoiador, +20% moedas e +10% gemas" },
-	{ chave = "Velocidade",   id = 2109364991, nome = "Tênis Turbo",     icone = "👟", preco = 59,  desc = "Corre 35% mais rápido e pula mais alto" },
+	{ chave = "VIP",          id = 2107259973, nome = "VIP",             icone = "👑", preco = 169, desc = "+50% coins, +25% gems, turbo boat and VIP tag" },
+	{ chave = "Cliques2x",    id = 2109298511, nome = "2x Clicks",      icone = "✌️", preco = 85, desc = "Every click gives double coins and XP" },
+	{ chave = "AutoClique",   id = 2107278020, nome = "Auto-click Pro", icone = "🤖", preco = 115, desc = "+4 automatic clicks per second" },
+	{ chave = "EquipeExtra",  id = 2107433587, nome = "+2 Team Slots",    icone = "🧩", preco = 139, desc = "Bring 5 monsters on your team instead of 3" },
+	{ chave = "CapturaFacil", id = 2108956690, nome = "Easy Catch",   icone = "🎯", preco = 105, desc = "Bigger targets and more time to catch" },
+	{ chave = "SorteDupla",   id = 2105424041, nome = "Double Luck",     icone = "🍀", preco = 129, desc = "2x chance of shiny and rare monsters from eggs" },
+	{ chave = "AsaDelta",     id = 2109322969, nome = "Rainbow Hang Glider", icone = "🪂", preco = 75, desc = "Get the hang glider right away, rainbow colored and 40% faster" },
+	{ chave = "Apoiador",     id = 2109598914, nome = "Support the Creators", icone = "💖", preco = 29, desc = "Help the people who make the game! 💖 Supporter tag, +20% coins and +10% gems" },
+	{ chave = "Velocidade",   id = 2109364991, nome = "Turbo Sneakers",     icone = "👟", preco = 59,  desc = "Run 35% faster and jump higher" },
 }
 
 -- Contas que ganham TODOS os passes de graça. O dono do jogo (game.CreatorId) já ganha
@@ -236,10 +236,10 @@ end
 -- (o preço também é definido no Creator Hub, igual aos passes)
 ---------------------------------------------------------------------
 Config.PRODUTOS = {
-	{ chave = "Gemas100",  id = 0, nome = "Punhado de Gemas", icone = "💎", gemas = 100,  preco = 19 },
-	{ chave = "Gemas550",  id = 0, nome = "Saco de Gemas",    icone = "💎", gemas = 550,  preco = 79 },
-	{ chave = "Gemas1500", id = 0, nome = "Baú de Gemas",     icone = "💎", gemas = 1500, preco = 179 },
-	{ chave = "Boost2x",   id = 0, nome = "2x Moedas (30 min)", icone = "⚡", boost = "Moedas2x", minutos = 30, preco = 29 },
+	{ chave = "Gemas100",  id = 0, nome = "Handful of Gems", icone = "💎", gemas = 100,  preco = 19 },
+	{ chave = "Gemas550",  id = 0, nome = "Bag of Gems",    icone = "💎", gemas = 550,  preco = 79 },
+	{ chave = "Gemas1500", id = 0, nome = "Chest of Gems",     icone = "💎", gemas = 1500, preco = 179 },
+	{ chave = "Boost2x",   id = 0, nome = "2x Coins (30 min)", icone = "⚡", boost = "Moedas2x", minutos = 30, preco = 29 },
 }
 
 function Config.produtoPorId(id: number)

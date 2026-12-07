@@ -24,7 +24,7 @@ local cabecalho = T.novo("Frame", { Size = UDim2.fromOffset(460, 90), Position =
 T.canto(cabecalho, 16)
 local bordaCab = T.borda(cabecalho, T.cores.rosa, 4)
 local nomeL = T.novo("TextLabel", { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.fromOffset(10, 4), Text = "", Parent = cabecalho })
-local dicaL = T.novo("TextLabel", { Size = UDim2.new(1, -20, 0, 22), Position = UDim2.fromOffset(10, 44), Text = "Clique nos pontos quando o anel encostar no círculo!", TextColor3 = Color3.fromRGB(220, 210, 255), Parent = cabecalho })
+local dicaL = T.novo("TextLabel", { Size = UDim2.new(1, -20, 0, 22), Position = UDim2.fromOffset(10, 44), Text = "Click the dots when the ring touches the circle!", TextColor3 = Color3.fromRGB(220, 210, 255), Parent = cabecalho })
 local bolinhas = T.novo("Frame", { Size = UDim2.new(1, -20, 0, 16), Position = UDim2.fromOffset(10, 68), BackgroundTransparency = 1, Parent = cabecalho })
 local layoutB = Instance.new("UIListLayout")
 layoutB.FillDirection = Enum.FillDirection.Horizontal
@@ -142,10 +142,10 @@ local function jogar(dados)
 	tela.Visible = true
 	vinheta.BackgroundTransparency = 1
 	T.tween(vinheta, 0.3, { BackgroundTransparency = 0.55 })
-	nomeL.Text = (dados.brilhante and "✨ " or "") .. dados.nome .. "  ·  Nv. " .. dados.nivel
+	nomeL.Text = (dados.brilhante and "✨ " or "") .. dados.nome .. "  ·  Lv. " .. dados.nivel
 	nomeL.TextColor3 = rar.cor
 	bordaCab.Color = rar.cor
-	dicaL.Text = ("Acerte %d de %d pontos! Clique quando o anel ficar VERDE (amarelo também vale)."):format(params.minimo, params.pontos)
+	dicaL.Text = ("Hit %d of %d dots! Click when the ring turns GREEN (yellow counts too)."):format(params.minimo, params.pontos)
 	for _, c in ipairs(bolinhas:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end
 	local marcas = {}
 	for i = 1, params.pontos do
@@ -234,7 +234,7 @@ local function jogar(dados)
 			acertos += 1
 			if resultado == "perfeito" then perfeitos += 1 end
 			marcas[i].BackgroundColor3 = resultado == "perfeito" and T.cores.amarelo or T.cores.verde
-			N.flutuante(resultado == "perfeito" and "PERFEITO!" or "BOM!", UDim2.fromOffset(pos.X, pos.Y - 40), resultado == "perfeito" and T.cores.amarelo or T.cores.verde, 180)
+			N.flutuante(resultado == "perfeito" and "PERFECT!" or "GOOD!", UDim2.fromOffset(pos.X, pos.Y - 40), resultado == "perfeito" and T.cores.amarelo or T.cores.verde, 180)
 			T.som("sucesso", 0.4, resultado == "perfeito" and 1.6 or 1.2)
 			if modelo and modelo.PrimaryPart then
 				Monstros.efeitoCapturaClique(modelo, resultado, posMundo(os.clock() - inicio) or modelo.PrimaryPart.Position)
@@ -244,7 +244,7 @@ local function jogar(dados)
 		else
 			marcas[i].BackgroundColor3 = T.cores.vermelho
 			Monstros.efeitoCapturaClique(modelo, "errou", nil)
-			N.flutuante("ERROU", UDim2.fromOffset(pos.X, pos.Y - 40), T.cores.vermelho, 150)
+			N.flutuante("MISS", UDim2.fromOffset(pos.X, pos.Y - 40), T.cores.vermelho, 150)
 			T.som("erro", 0.4, 0.6)
 			T.tween(escAlvo, 0.15, { Scale = 0 })
 		end
@@ -261,11 +261,11 @@ local function jogar(dados)
 	cabecalho.Visible = false
 	cuboCaptura(modelo, r.sucesso)
 	if r.sucesso then
-		N.titulo(r.brilhante and "✨ CAPTUROU UM BRILHANTE! ✨" or "CAPTUROU!", r.nome .. (r.novo and "  ·  NOVO NA COLEÇÃO!" or ""), (Config.RARIDADES[r.raridade] or rar).cor, 2.8)
-		N.mostrar(("+%s moedas%s"):format(Util.formatar(r.moedas or 0), (r.gemas or 0) > 0 and ("  +" .. r.gemas .. " gemas") or ""), "sucesso")
+		N.titulo(r.brilhante and "✨ CAUGHT A SHINY! ✨" or "CAUGHT!", r.nome .. (r.novo and "  ·  NEW IN COLLECTION!" or ""), (Config.RARIDADES[r.raridade] or rar).cor, 2.8)
+		N.mostrar(("+%s coins%s"):format(Util.formatar(r.moedas or 0), (r.gemas or 0) > 0 and ("  +" .. r.gemas .. " gems") or ""), "sucesso")
 	else
-		local msg = r.motivo == "fugiu" and "O monstro fugiu!" or (r.motivo == "cheio" and "Inventário cheio!" or "Escapou! Tente de novo")
-		N.titulo(msg, r.acertos and ("Você acertou " .. r.acertos .. " de " .. (r.minimo or "?") .. " necessários") or nil, T.cores.vermelho, 2.2)
+		local msg = r.motivo == "fugiu" and "The monster ran away!" or (r.motivo == "cheio" and "Inventory full!" or "It escaped! Try again")
+		N.titulo(msg, r.acertos and ("You hit " .. r.acertos .. " of " .. (r.minimo or "?") .. " needed") or nil, T.cores.vermelho, 2.2)
 	end
 	task.wait(0.6)
 	camera.CameraType = (camAntes == Enum.CameraType.Scriptable) and Enum.CameraType.Custom or camAntes

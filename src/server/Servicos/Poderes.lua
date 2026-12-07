@@ -49,18 +49,18 @@ end
 function Servico.iniciar()
 	Net.get("UsarPoder").OnServerInvoke = function(player, poderId)
 		if type(poderId) ~= "string" or not Poderes.LISTA[poderId] then return false, "?" end
-		if player:GetAttribute("EmBatalha") then return false, "Não dá para usar poderes na batalha." end
+		if player:GetAttribute("EmBatalha") then return false, "You can't use powers in battle." end
 		local char = player.Character
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		if not hum or hum.Health <= 0 then return false, "" end
 		local mon = Servico.melhorMonstro(player, poderId)
-		if not mon then return false, "Nenhum monstro da sua equipe tem esse poder." end
+		if not mon then return false, "No monster on your team has that power." end
 		local v = Poderes.valores(poderId, mon.estagio)
 		recargas[player] = recargas[player] or {}
 		local agora = os.clock()
 		local libera = recargas[player][poderId] or 0
 		if agora < libera - 0.3 then -- 0.3s de folga para o atraso da internet
-			return false, ("Recarregando... %ds"):format(math.ceil(libera - agora))
+			return false, ("Recharging... %ds"):format(math.ceil(libera - agora))
 		end
 		recargas[player][poderId] = agora + v.duracao + v.recarga
 		local fim = workspace:GetServerTimeNow() + math.max(v.duracao, 1.2)

@@ -32,15 +32,15 @@ function Captura.tentar(player, modelo)
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
 	if not p or not hrp or not modelo.PrimaryPart then return end
 	if (hrp.Position - modelo.PrimaryPart.Position).Magnitude > Config.CAPTURA_DISTANCIA + 8 then
-		Economia.aviso(player, "Chegue mais perto do monstro!", "erro")
+		Economia.aviso(player, "Get closer to the monster!", "erro")
 		return
 	end
 	if modelo:GetAttribute("EmCaptura") then
-		Economia.aviso(player, "Alguém já está capturando esse monstro!", "erro")
+		Economia.aviso(player, "Someone is already catching that monster!", "erro")
 		return
 	end
 	if Equipe.contar(p) >= Config.INVENTARIO_MAX then
-		Economia.aviso(player, "Inventário cheio! Solte alguns monstros.", "erro")
+		Economia.aviso(player, "Inventory full! Release some monsters.", "erro")
 		return
 	end
 	local id = modelo:GetAttribute("Especie")

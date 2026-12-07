@@ -96,7 +96,7 @@ local function pegarBarco(player, ilhaId)
 			if not hrp or (hrp.Position - barco:GetPivot().Position).Magnitude > 150 then longe = true end
 			if vazio >= PARADO or (longe and vazio >= LONGE) then
 				removerBarco(player)
-				pcall(Economia.aviso, player, "⛵ Seu barco voltou para o porto.", "info")
+				pcall(Economia.aviso, player, "⛵ Your boat went back to the port.", "info")
 				break
 			end
 		end
@@ -164,7 +164,7 @@ function Transporte.iniciar()
 		if not p or not ilha then return false end
 		if player:GetAttribute("EmBatalha") then return false end
 		if not p.ilhasVisitadas[ilhaId] then
-			Economia.aviso(player, "Você ainda não descobriu essa ilha! Vá de barco primeiro.", "erro")
+			Economia.aviso(player, "You haven't discovered that island yet! Go by boat first.", "erro")
 			return false
 		end
 		removerBarco(player)

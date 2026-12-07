@@ -97,12 +97,12 @@ local function botaoMenu(icone, texto, cor, painel, ordem)
 	Hud.botoesPorPainel[painel] = b
 	return b
 end
-botaoMenu("🐾", "Monstros", T.cores.rosa, "Inventario", 1)
-botaoMenu("🛒", "Loja", T.cores.azul, "Loja", 2)
+botaoMenu("🐾", "Monsters", T.cores.rosa, "Inventario", 1)
+botaoMenu("🛒", "Shop", T.cores.azul, "Loja", 2)
 botaoMenu("👑", "Passes", T.cores.amarelo, "Passes", 3)
-botaoMenu("🗺️", "Mapa", T.cores.verde, "Mapa", 4)
-botaoMenu("🎁", "Diário", T.cores.roxo, "Diario", 5)
-botaoMenu("📖", "Coleção", T.cores.laranja, "Colecao", 6)
+botaoMenu("🗺️", "Map", T.cores.verde, "Mapa", 4)
+botaoMenu("🎁", "Daily", T.cores.roxo, "Diario", 5)
+botaoMenu("📖", "Collection", T.cores.laranja, "Colecao", 6)
 
 function Hud.marcar(painel, ligado)
 	if bolinhas[painel] then bolinhas[painel].Visible = ligado end
@@ -142,7 +142,7 @@ T.gradiente(botaoTreinar, Color3.fromRGB(255, 140, 200), Color3.fromRGB(220, 40,
 local vidro = T.novo("Frame", { Size = UDim2.fromScale(0.7, 0.32), Position = UDim2.fromScale(0.5, 0.08), AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = T.cores.branco, BackgroundTransparency = 0.82, Parent = botaoTreinar })
 T.canto(vidro, UDim.new(0.5, 0))
 local maoTreinar = T.novo("TextLabel", { Size = UDim2.fromScale(0.56, 0.4), Position = UDim2.fromScale(0.22, 0.13), Text = "👆", TextStrokeTransparency = 1, Parent = botaoTreinar })
-T.novo("TextLabel", { Size = UDim2.fromScale(0.78, 0.22), Position = UDim2.fromScale(0.11, 0.58), Text = "TREINAR", Parent = botaoTreinar })
+T.novo("TextLabel", { Size = UDim2.fromScale(0.78, 0.22), Position = UDim2.fromScale(0.11, 0.58), Text = "TRAIN", Parent = botaoTreinar })
 local escTreinar = T.escala(botaoTreinar)
 Hud.botaoTreinar, Hud.base, Hud.cartao = botaoTreinar, base, cartao
 local anel = T.novo("Frame", { Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Parent = botaoTreinar })
@@ -260,7 +260,7 @@ Net.get("CliqueFx").OnClientEvent:Connect(function(moedas, crit, xp)
 	end
 	local e = Hud.area.escala or 1
 	if crit then
-		N.flutuante("CRÍTICO! +" .. Util.formatar(moedas), alvo, T.cores.laranja, 200 * e)
+		N.flutuante("CRITICAL! +" .. Util.formatar(moedas), alvo, T.cores.laranja, 200 * e)
 	else
 		N.flutuante("+" .. Util.formatar(moedas) .. " 🪙", alvo, T.cores.amarelo, 130 * e)
 	end
@@ -284,23 +284,23 @@ local function atualizar(p)
 		local el = Config.ELEMENTOS[info.elemento]
 		nomeLider.Text = (m.brilhante and "✨ " or "") .. (m.apelido or Monstros.nome(m.id, m.estagio))
 		nomeLider.TextColor3 = m.brilhante and T.cores.amarelo or T.cores.branco
-		infoLider.Text = ("%s %s · %s · Nv. %d · %s"):format(el.icone, info.elemento, rar.nome, m.nivel, string.rep("★", m.estagio))
+		infoLider.Text = ("%s %s · %s · Lv. %d · %s"):format(el.icone, el.nome or info.elemento, rar.nome, m.nivel, string.rep("★", m.estagio))
 		bordaCartao.Color = rar.cor
 		local precisa = Config.xpParaNivel(m.nivel)
 		local frac = m.nivel >= Config.NIVEL_MAX and 1 or math.clamp(m.xp / precisa, 0, 1)
 		T.tween(barra, 0.2, { Size = UDim2.fromScale(frac, 1) })
-		textoXP.Text = m.nivel >= Config.NIVEL_MAX and "NÍVEL MÁX." or ("XP %s/%s"):format(Util.formatar(m.xp), Util.formatar(precisa))
+		textoXP.Text = m.nivel >= Config.NIVEL_MAX and "MAX LEVEL" or ("XP %s/%s"):format(Util.formatar(m.xp), Util.formatar(precisa))
 		local proximo
 		for est = m.estagio + 1, Monstros.ESTAGIO_MAX do
 			if Monstros.NIVEL_EVOLUCAO[est] then proximo = Monstros.NIVEL_EVOLUCAO[est] break end
 		end
-		evoLabel.Text = proximo and ("⚡ evolui Nv. " .. proximo) or "🌟 forma final"
+		evoLabel.Text = proximo and ("⚡ evolves at Lv. " .. proximo) or "🌟 final form"
 	end
 
 	local textos = {}
 	for nome, fim in pairs(p.boosts or {}) do
 		local resta = fim - Estado.agora()
-		if resta > 0 then table.insert(textos, (nome == "Moedas2x" and "⚡ 2x Moedas " or nome .. " ") .. Util.tempo(resta)) end
+		if resta > 0 then table.insert(textos, (nome == "Moedas2x" and "⚡ 2x Coins " or nome .. " ") .. Util.tempo(resta)) end
 	end
 	boostLabel.Text = table.concat(textos, "   ")
 
@@ -318,7 +318,7 @@ task.spawn(function()
 			local textos = {}
 			for nome, fim in pairs(p.boosts or {}) do
 				local resta = fim - Estado.agora()
-				if resta > 0 then table.insert(textos, (nome == "Moedas2x" and "⚡ 2x Moedas " or nome .. " ") .. Util.tempo(resta)) end
+				if resta > 0 then table.insert(textos, (nome == "Moedas2x" and "⚡ 2x Coins " or nome .. " ") .. Util.tempo(resta)) end
 			end
 			boostLabel.Text = table.concat(textos, "   ")
 		end
@@ -430,7 +430,7 @@ Net.get("SubiuNivel").OnClientEvent:Connect(function(uid, nivel)
 	local m = p and p.monstros[uid]
 	if p and uid == p.lider then
 		local cp, ct = cartao.AbsolutePosition, cartao.AbsoluteSize
-		N.flutuante("NÍVEL " .. nivel .. "!", UDim2.fromOffset(cp.X + ct.X / 2, cp.Y - 24), T.cores.verde, 190 * (Hud.area.escala or 1))
+		N.flutuante("LEVEL " .. nivel .. "!", UDim2.fromOffset(cp.X + ct.X / 2, cp.Y - 24), T.cores.verde, 190 * (Hud.area.escala or 1))
 		T.som("sucesso", 0.4, 1.5)
 	end
 end)

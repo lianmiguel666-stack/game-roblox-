@@ -69,7 +69,7 @@ local function clicarMundo(posTela)
 			if hrp and a.PrimaryPart and (hrp.Position - a.PrimaryPart.Position).Magnitude <= Config.CAPTURA_DISTANCIA + 6 then
 				Net.get("TentarCaptura"):FireServer(a)
 			else
-				N.mostrar("Chegue mais perto para capturar!", "info", 2)
+				N.mostrar("Get closer to catch it!", "info", 2)
 			end
 			return
 		end
@@ -92,7 +92,7 @@ Net.get("PvPConvite").OnClientEvent:Connect(function(de)
 	local f = T.novo("Frame", { Size = UDim2.fromOffset(380, 150), Position = UDim2.new(0.5, 0, 0, 120), AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = T.cores.fundo, ZIndex = 40, Parent = gui })
 	T.canto(f, 16)
 	T.borda(f, T.cores.vermelho, 4)
-	T.novo("TextLabel", { Size = UDim2.new(1, -20, 0, 44), Position = UDim2.fromOffset(10, 8), Text = "⚔️ " .. de.DisplayName .. " te desafiou!", ZIndex = 41, Parent = f })
+	T.novo("TextLabel", { Size = UDim2.new(1, -20, 0, 44), Position = UDim2.fromOffset(10, 8), Text = "⚔️ " .. de.DisplayName .. " challenged you!", ZIndex = 41, Parent = f })
 	local tempo = T.novo("TextLabel", { Size = UDim2.new(1, -20, 0, 24), Position = UDim2.fromOffset(10, 52), Text = "", TextColor3 = Color3.fromRGB(220, 210, 255), ZIndex = 41, Parent = f })
 	local respondeu = false
 	local function responder(sim)
@@ -101,14 +101,14 @@ Net.get("PvPConvite").OnClientEvent:Connect(function(de)
 		Net.get("PvPResposta"):FireServer(sim)
 		f:Destroy()
 	end
-	T.botao({ Size = UDim2.new(0.5, -15, 0, 50), Position = UDim2.new(0, 10, 1, -60), Text = "Aceitar", ZIndex = 41, Parent = f }, T.cores.verde, function() responder(true) end)
-	T.botao({ Size = UDim2.new(0.5, -15, 0, 50), Position = UDim2.new(0.5, 5, 1, -60), Text = "Recusar", ZIndex = 41, Parent = f }, T.cores.vermelho, function() responder(false) end)
+	T.botao({ Size = UDim2.new(0.5, -15, 0, 50), Position = UDim2.new(0, 10, 1, -60), Text = "Accept", ZIndex = 41, Parent = f }, T.cores.verde, function() responder(true) end)
+	T.botao({ Size = UDim2.new(0.5, -15, 0, 50), Position = UDim2.new(0.5, 5, 1, -60), Text = "Decline", ZIndex = 41, Parent = f }, T.cores.vermelho, function() responder(false) end)
 	local esc = T.escala(f)
 	esc.Scale = 0.4
 	T.tween(esc, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
 	for s = Config.BATALHA.CONVITE_PVP_TEMPO, 1, -1 do
 		if respondeu then return end
-		tempo.Text = "Responda em " .. s .. "s"
+		tempo.Text = "Answer in " .. s .. "s"
 		task.wait(1)
 	end
 	if not respondeu then

@@ -31,10 +31,10 @@ end
 ---------------------------------------------------------------------
 -- MERCADO
 ---------------------------------------------------------------------
-local mercado = T.painel(Hud.gui, "🛒 Mercado de Ovos", UDim2.fromScale(0.62, 0.72), T.cores.laranja)
+local mercado = T.painel(Hud.gui, "🛒 Egg Market", UDim2.fromScale(0.62, 0.72), T.cores.laranja)
 T.paineis = T.paineis or {}
 T.paineis.MercadoOvos = mercado
-local infoM = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 26), Text = "Compre aqui e leve para a 🐣 Chocadeira (ovos chocados lá têm mais sorte!)", ZIndex = 22, Parent = mercado.conteudo })
+local infoM = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 26), Text = "Buy here and take them to the 🐣 Incubator (eggs hatched there are luckier!)", ZIndex = 22, Parent = mercado.conteudo })
 local areaM = T.novo("Frame", { Size = UDim2.new(1, 0, 1, -34), Position = UDim2.fromOffset(0, 32), BackgroundTransparency = 1, ZIndex = 22, Parent = mercado.conteudo })
 
 local function totalGuardados(p)
@@ -47,7 +47,7 @@ local function desenharMercado()
 	for _, c in ipairs(areaM:GetChildren()) do c:Destroy() end
 	local p = Estado.perfil
 	if not p then return end
-	infoM.Text = ("Bolsa de ovos: %d/%d — compre aqui e choque na 🐣 Chocadeira (mais sorte!)"):format(totalGuardados(p), MD.OVOS_GUARDADOS_MAX)
+	infoM.Text = ("Egg bag: %d/%d — buy here and hatch at the 🐣 Incubator (more luck!)"):format(totalGuardados(p), MD.OVOS_GUARDADOS_MAX)
 	local lista = T.lista(areaM, 8)
 	for i, ilha in ipairs(Ilhas.lista) do
 		local liberado = p.ilhasVisitadas and p.ilhasVisitadas[ilha.id]
@@ -56,15 +56,15 @@ local function desenharMercado()
 		local ovo = T.novo("Frame", { Size = UDim2.fromOffset(36, 46), Position = UDim2.fromOffset(10, 6), BackgroundColor3 = liberado and ilha.cor:Lerp(Color3.new(1, 1, 1), 0.3) or Color3.fromRGB(70, 60, 90), ZIndex = 24, Parent = f })
 		T.canto(ovo, UDim.new(0.5, 0))
 		T.borda(ovo, T.cores.escuro, 3)
-		local nome = T.novo("TextLabel", { Size = UDim2.new(1, -330, 0, 26), Position = UDim2.fromOffset(56, 4), Text = liberado and (ilha.icone .. " Ovo " .. ilha.nome) or ("🔒 Visite " .. ilha.nome), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 24, Parent = f })
+		local nome = T.novo("TextLabel", { Size = UDim2.new(1, -330, 0, 26), Position = UDim2.fromOffset(56, 4), Text = liberado and (ilha.icone .. " " .. ilha.nome .. " Egg") or ("🔒 Visit " .. ilha.nome), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 24, Parent = f })
 		T.limiteTexto(nome, 18)
 		local tem = (p.ovosGuardados and p.ovosGuardados[ilha.id]) or 0
-		T.novo("TextLabel", { Size = UDim2.new(1, -330, 0, 20), Position = UDim2.fromOffset(56, 32), Text = ("💰 %s  ·  na bolsa: %d"):format(Util.formatar(custoOvo(ilha)), tem), TextColor3 = T.cores.amarelo, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 24, Parent = f })
+		T.novo("TextLabel", { Size = UDim2.new(1, -330, 0, 20), Position = UDim2.fromOffset(56, 32), Text = ("💰 %s  ·  in bag: %d"):format(Util.formatar(custoOvo(ilha)), tem), TextColor3 = T.cores.amarelo, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 24, Parent = f })
 		if liberado then
-			T.botao({ Size = UDim2.fromOffset(120, 44), Position = UDim2.new(1, -262, 0, 7), Text = "Comprar 1", ZIndex = 24, Parent = f }, T.cores.verde, function()
+			T.botao({ Size = UDim2.fromOffset(120, 44), Position = UDim2.new(1, -262, 0, 7), Text = "Buy 1", ZIndex = 24, Parent = f }, T.cores.verde, function()
 				if invocar("ComprarOvoGuardar", ilha.id, 1) then task.delay(0.3, desenharMercado) end
 			end)
-			T.botao({ Size = UDim2.fromOffset(120, 44), Position = UDim2.new(1, -132, 0, 7), Text = "Comprar 3", ZIndex = 24, Parent = f }, T.cores.roxo, function()
+			T.botao({ Size = UDim2.fromOffset(120, 44), Position = UDim2.new(1, -132, 0, 7), Text = "Buy 3", ZIndex = 24, Parent = f }, T.cores.roxo, function()
 				if invocar("ComprarOvoGuardar", ilha.id, 3) then task.delay(0.3, desenharMercado) end
 			end)
 		end
@@ -75,7 +75,7 @@ mercado.aoAbrir.Event:Connect(desenharMercado)
 ---------------------------------------------------------------------
 -- ESCOLHER O OVO PARA O NINHO
 ---------------------------------------------------------------------
-local ninhoP = T.painel(Hud.gui, "🐣 Escolha um ovo para chocar", UDim2.fromScale(0.55, 0.62), T.cores.verde)
+local ninhoP = T.painel(Hud.gui, "🐣 Pick an egg to hatch", UDim2.fromScale(0.55, 0.62), T.cores.verde)
 T.paineis.Ninho = ninhoP
 local slotAtual = 1
 local areaN = T.novo("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 22, Parent = ninhoP.conteudo })
@@ -93,14 +93,14 @@ local function desenharNinho()
 			T.canto(f, 12)
 			local ovo = T.novo("Frame", { Size = UDim2.fromOffset(34, 44), Position = UDim2.fromOffset(10, 6), BackgroundColor3 = ilha.cor:Lerp(Color3.new(1, 1, 1), 0.3), ZIndex = 24, Parent = f })
 			T.canto(ovo, UDim.new(0.5, 0))
-			T.novo("TextLabel", { Size = UDim2.new(1, -200, 0, 40), Position = UDim2.fromOffset(54, 8), Text = ("%s Ovo %s  x%d"):format(ilha.icone, ilha.nome, q), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 24, Parent = f })
-			T.botao({ Size = UDim2.fromOffset(120, 44), Position = UDim2.new(1, -130, 0, 6), Text = "Chocar!", ZIndex = 24, Parent = f }, T.cores.verde, function()
+			T.novo("TextLabel", { Size = UDim2.new(1, -200, 0, 40), Position = UDim2.fromOffset(54, 8), Text = ("%s %s Egg  x%d"):format(ilha.icone, ilha.nome, q), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 24, Parent = f })
+			T.botao({ Size = UDim2.fromOffset(120, 44), Position = UDim2.new(1, -130, 0, 6), Text = "Hatch!", ZIndex = 24, Parent = f }, T.cores.verde, function()
 				if invocar("ColocarNoNinho", slotAtual, ilha.id) then ninhoP.fechar() end
 			end)
 		end
 	end
 	if not algum then
-		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 60), TextWrapped = true, Text = "Você não tem ovos guardados. Compre no 🛒 Mercado de Ovos (a tenda laranja aqui perto)!", LayoutOrder = 1, ZIndex = 23, Parent = lista })
+		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 60), TextWrapped = true, Text = "You don't have any saved eggs. Buy some at the 🛒 Egg Market (the orange tent nearby)!", LayoutOrder = 1, ZIndex = 23, Parent = lista })
 	end
 end
 
@@ -161,7 +161,7 @@ RunService.RenderStepped:Connect(function(dt)
 			local slot = ovo:GetAttribute("Slot")
 			local n = p and p.ninhos and p.ninhos["n" .. tostring(slot)]
 			if not n then
-				info.l.Text = "Ninho vazio (E)"
+				info.l.Text = "Empty nest (E)"
 				info.l.TextColor3 = T.cores.branco
 				ovo.LocalTransparencyModifier = 0.6
 				ovo.CFrame = info.cf
@@ -175,7 +175,7 @@ RunService.RenderStepped:Connect(function(dt)
 					info.l.TextColor3 = T.cores.amarelo
 					ovo.CFrame = info.cf * CFrame.Angles(0, 0, math.sin(os.clock() * 6) * 0.06)
 				else
-					info.l.Text = "✅ Pronto! Aperte E"
+					info.l.Text = "✅ Ready! Press E"
 					info.l.TextColor3 = T.cores.verde
 					ovo.CFrame = info.cf * CFrame.Angles(0, 0, math.sin(os.clock() * 18) * 0.15)
 				end

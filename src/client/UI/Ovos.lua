@@ -13,13 +13,13 @@ local N = require(script.Parent.Notificacoes)
 
 local Ovos = {}
 local gui = Hud.gui
-local painel = T.painel(gui, "🥚 Ovo", UDim2.fromScale(0.6, 0.66), T.cores.amarelo)
+local painel = T.painel(gui, "🥚 Egg", UDim2.fromScale(0.6, 0.66), T.cores.amarelo)
 local titulo = painel.barra:FindFirstChildOfClass("TextLabel")
 local info = T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 28), Text = "", ZIndex = 22, Parent = painel.conteudo })
 local area = T.novo("Frame", { Size = UDim2.new(1, 0, 1, -110), Position = UDim2.fromOffset(0, 34), BackgroundTransparency = 1, ZIndex = 22, Parent = painel.conteudo })
 local grade = T.grade(area, UDim2.fromOffset(120, 96))
 local ilhaAtual
-local CHANCE_TEXTO = { Comum = "Comum", Incomum = "Incomum", Raro = "Raro", Epico = "Épico", Lendario = "Lendário", Mitico = "Mítico" }
+local CHANCE_TEXTO = { Comum = "Common", Incomum = "Uncommon", Raro = "Rare", Epico = "Epic", Lendario = "Legendary", Mitico = "Mythic" }
 
 local overlay = T.novo("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, Visible = false, ZIndex = 60, Parent = gui })
 
@@ -92,20 +92,20 @@ local function chocar(resultados, ilha)
 			while card.Parent do vp.girar(RunService.RenderStepped:Wait()) end
 		end)
 		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 32), Position = UDim2.fromOffset(8, 164), Text = (r.brilhante and "✨ " or "") .. r.nome, TextColor3 = r.brilhante and T.cores.amarelo or T.cores.branco, ZIndex = 62, Parent = card })
-		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 26), Position = UDim2.fromOffset(8, 198), Text = rar.nome .. " · Nv. " .. r.nivel, TextColor3 = rar.cor, ZIndex = 62, Parent = card })
+		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 26), Position = UDim2.fromOffset(8, 198), Text = rar.nome .. " · Lv. " .. r.nivel, TextColor3 = rar.cor, ZIndex = 62, Parent = card })
 		if r.novo then
-			local novo = T.novo("TextLabel", { Size = UDim2.fromOffset(90, 34), Position = UDim2.new(1, -20, 0, -10), Rotation = 15, Text = "NOVO!", TextColor3 = T.cores.amarelo, BackgroundTransparency = 0, BackgroundColor3 = T.cores.vermelho, ZIndex = 64, Parent = card })
+			local novo = T.novo("TextLabel", { Size = UDim2.fromOffset(90, 34), Position = UDim2.new(1, -20, 0, -10), Rotation = 15, Text = "NEW!", TextColor3 = T.cores.amarelo, BackgroundTransparency = 0, BackgroundColor3 = T.cores.vermelho, ZIndex = 64, Parent = card })
 			T.canto(novo, 8)
 		end
 		local esc = T.escala(card)
 		esc.Scale = 0
 		T.tween(esc, 0.5, { Scale = 1 }, Enum.EasingStyle.Back)
 		if rar.ordem >= 4 or r.brilhante then
-			N.titulo(r.brilhante and "✨ BRILHANTE! ✨" or (rar.nome:upper() .. "!"), r.nome, rar.cor, 2.5)
+			N.titulo(r.brilhante and "✨ SHINY! ✨" or (rar.nome:upper() .. "!"), r.nome, rar.cor, 2.5)
 		end
 	end
 	T.som("sucesso", 0.6, 1.1)
-	local fechar = T.botao({ Size = UDim2.fromOffset(220, 56), Position = UDim2.new(0.5, 0, 0.85, 0), AnchorPoint = Vector2.new(0.5, 0.5), Text = "Legal!", ZIndex = 65, Parent = overlay }, T.cores.verde)
+	local fechar = T.botao({ Size = UDim2.fromOffset(220, 56), Position = UDim2.new(0.5, 0, 0.85, 0), AnchorPoint = Vector2.new(0.5, 0.5), Text = "Cool!", ZIndex = 65, Parent = overlay }, T.cores.verde)
 	local fechou = false
 	fechar.Activated:Connect(function() fechou = true end)
 	local t = 0
@@ -115,11 +115,11 @@ local function chocar(resultados, ilha)
 	Hud.mostrar(true)
 end
 
-local bUm = T.botao({ Size = UDim2.new(0.5, -8, 0, 60), Position = UDim2.new(0, 0, 1, -64), Text = "Abrir 1", ZIndex = 22, Parent = painel.conteudo }, T.cores.verde, function()
+local bUm = T.botao({ Size = UDim2.new(0.5, -8, 0, 60), Position = UDim2.new(0, 0, 1, -64), Text = "Open 1", ZIndex = 22, Parent = painel.conteudo }, T.cores.verde, function()
 	local r = invocar("ComprarOvo", ilhaAtual, 1)
 	if r and #r > 0 then chocar(r, Ilhas.porId[ilhaAtual]) end
 end)
-local bTres = T.botao({ Size = UDim2.new(0.5, -8, 0, 60), Position = UDim2.new(0.5, 8, 1, -64), Text = "Abrir 3", ZIndex = 22, Parent = painel.conteudo }, T.cores.roxo, function()
+local bTres = T.botao({ Size = UDim2.new(0.5, -8, 0, 60), Position = UDim2.new(0.5, 8, 1, -64), Text = "Open 3", ZIndex = 22, Parent = painel.conteudo }, T.cores.roxo, function()
 	local r = invocar("ComprarOvo", ilhaAtual, 3)
 	if r and #r > 0 then chocar(r, Ilhas.porId[ilhaAtual]) end
 end)
@@ -129,11 +129,11 @@ function Ovos.abrir(ilhaId)
 	local ilha = Ilhas.porId[ilhaId]
 	if not ilha then return end
 	ilhaAtual = ilhaId
-	titulo.Text = "🥚 Ovo " .. ilha.nome
+	titulo.Text = "🥚 " .. ilha.nome .. " Egg"
 	local custo = math.floor(Config.OVO_CUSTO_BASE * Config.OVO_CUSTO_MULT ^ (ilha.indice - 1))
-	bUm.Text = "Abrir 1  ·  🪙 " .. Util.formatar(custo)
-	bTres.Text = "Abrir 3  ·  🪙 " .. Util.formatar(custo * 3)
-	info.Text = "Monstros que podem nascer deste ovo:"
+	bUm.Text = "Open 1  ·  🪙 " .. Util.formatar(custo)
+	bTres.Text = "Open 3  ·  🪙 " .. Util.formatar(custo * 3)
+	info.Text = "Monsters that can hatch from this egg:"
 	for _, c in ipairs(cartoes) do c:Destroy() end
 	table.clear(cartoes)
 	local ids = Monstros.porArea(ilhaId)

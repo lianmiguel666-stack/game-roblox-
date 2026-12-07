@@ -568,13 +568,13 @@ local function lerEquipe()
 			conhecidos[d.id] = true
 			if not primeiraVez then
 				local def = Poderes.LISTA[d.id]
-				N.titulo(def.icone .. " Novo poder: " .. def.nome, Monstros.nome(d.monstroId, d.estagio) .. " · " .. def.texto, def.cor, 4)
+				N.titulo(def.icone .. " New power: " .. def.nome, Monstros.nome(d.monstroId, d.estagio) .. " · " .. def.texto, def.cor, 4)
 			end
 		end
 	end
 	if primeiraVez and #disponiveis > 0 then
 		task.delay(8, function()
-			N.mostrar("Seus monstros têm poderes! Use os botões acima do cartão" .. (mobile and "." or " (Z, X, C...)."), "info", 5)
+			N.mostrar("Your monsters have powers! Use the buttons above the card" .. (mobile and "." or " (Z, X, C...)."), "info", 5)
 		end)
 	end
 	primeiraVez = false

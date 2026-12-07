@@ -20,18 +20,18 @@ local M = Enum.Material
 
 -- pedra, pedra escura, telhado, bandeira, material da pedra, material do telhado, nome
 Castelos.TEMAS = {
-	Prado = { rgb(175, 175, 185), rgb(120, 120, 135), rgb(210, 60, 55), rgb(255, 205, 60), M.Cobblestone, M.Slate, "Castelo do Rei Queijo" },
-	Praia = { rgb(235, 210, 150), rgb(200, 165, 105), rgb(60, 160, 240), rgb(255, 120, 80), M.Sandstone, M.SmoothPlastic, "Castelo de Areia Gigante" },
-	Floresta = { rgb(120, 135, 105), rgb(80, 95, 70), rgb(55, 130, 60), rgb(240, 220, 90), M.Cobblestone, M.Grass, "Fortaleza da Copa" },
-	Pantano = { rgb(95, 100, 80), rgb(60, 65, 50), rgb(130, 70, 170), rgb(150, 240, 90), M.Slate, M.Slate, "Castelo da Bruxa Lodo" },
-	Deserto = { rgb(225, 180, 110), rgb(185, 140, 80), rgb(255, 200, 60), rgb(70, 160, 230), M.Sandstone, M.Metal, "Palácio das Dunas" },
-	Vulcao = { rgb(70, 60, 60), rgb(40, 35, 35), rgb(255, 100, 30), rgb(255, 210, 60), M.Basalt, M.Neon, "Forte Brasa" },
-	Gelo = { rgb(200, 235, 255), rgb(150, 200, 235), rgb(250, 250, 255), rgb(90, 170, 255), M.Glacier, M.Snow, "Castelo de Gelo" },
-	Cidade = { rgb(110, 115, 135), rgb(70, 72, 90), rgb(0, 230, 220), rgb(255, 60, 200), M.Concrete, M.Neon, "Torre Neon" },
-	Ceu = { rgb(250, 248, 240), rgb(220, 215, 205), rgb(255, 205, 60), rgb(120, 200, 255), M.Marble, M.Neon, "Castelo nas Nuvens" },
-	Abismo = { rgb(60, 50, 75), rgb(35, 28, 45), rgb(150, 60, 255), rgb(200, 120, 255), M.Slate, M.Neon, "Cidadela Sombria" },
-	Pirata = { rgb(150, 140, 125), rgb(105, 75, 50), rgb(40, 35, 40), rgb(230, 40, 50), M.Cobblestone, M.WoodPlanks, "Forte Caveira" },
-	Doce = { rgb(205, 140, 80), rgb(150, 95, 55), rgb(255, 130, 180), rgb(130, 230, 200), M.SmoothPlastic, M.SmoothPlastic, "Castelo de Biscoito" },
+	Prado = { rgb(175, 175, 185), rgb(120, 120, 135), rgb(210, 60, 55), rgb(255, 205, 60), M.Cobblestone, M.Slate, "Cheese King Castle" },
+	Praia = { rgb(235, 210, 150), rgb(200, 165, 105), rgb(60, 160, 240), rgb(255, 120, 80), M.Sandstone, M.SmoothPlastic, "Giant Sandcastle" },
+	Floresta = { rgb(120, 135, 105), rgb(80, 95, 70), rgb(55, 130, 60), rgb(240, 220, 90), M.Cobblestone, M.Grass, "Treetop Fortress" },
+	Pantano = { rgb(95, 100, 80), rgb(60, 65, 50), rgb(130, 70, 170), rgb(150, 240, 90), M.Slate, M.Slate, "Sludge Witch Castle" },
+	Deserto = { rgb(225, 180, 110), rgb(185, 140, 80), rgb(255, 200, 60), rgb(70, 160, 230), M.Sandstone, M.Metal, "Dune Palace" },
+	Vulcao = { rgb(70, 60, 60), rgb(40, 35, 35), rgb(255, 100, 30), rgb(255, 210, 60), M.Basalt, M.Neon, "Ember Fort" },
+	Gelo = { rgb(200, 235, 255), rgb(150, 200, 235), rgb(250, 250, 255), rgb(90, 170, 255), M.Glacier, M.Snow, "Ice Castle" },
+	Cidade = { rgb(110, 115, 135), rgb(70, 72, 90), rgb(0, 230, 220), rgb(255, 60, 200), M.Concrete, M.Neon, "Neon Tower" },
+	Ceu = { rgb(250, 248, 240), rgb(220, 215, 205), rgb(255, 205, 60), rgb(120, 200, 255), M.Marble, M.Neon, "Castle in the Clouds" },
+	Abismo = { rgb(60, 50, 75), rgb(35, 28, 45), rgb(150, 60, 255), rgb(200, 120, 255), M.Slate, M.Neon, "Shadow Citadel" },
+	Pirata = { rgb(150, 140, 125), rgb(105, 75, 50), rgb(40, 35, 40), rgb(230, 40, 50), M.Cobblestone, M.WoodPlanks, "Skull Fort" },
+	Doce = { rgb(205, 140, 80), rgb(150, 95, 55), rgb(255, 130, 180), rgb(130, 230, 200), M.SmoothPlastic, M.SmoothPlastic, "Cookie Castle" },
 }
 
 local function modelo(pai, nome)

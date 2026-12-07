@@ -31,7 +31,7 @@ end)
 cartao.BackgroundTransparency = 0.1
 local escCartao = Instance.new("UIScale")
 escCartao.Parent = cartao
-local cab = T.novo("TextLabel", { Size = UDim2.new(1, -46, 0, 18), Position = UDim2.fromOffset(10, 4), Text = "🧭 DESTINO", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = T.cores.amarelo, Parent = cartao })
+local cab = T.novo("TextLabel", { Size = UDim2.new(1, -46, 0, 18), Position = UDim2.fromOffset(10, 4), Text = "🧭 QUEST", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = T.cores.amarelo, Parent = cartao })
 local txt = T.novo("TextLabel", { Size = UDim2.new(1, -52, 0, 30), Position = UDim2.fromOffset(10, 22), Text = "", TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, Parent = cartao })
 T.limiteTexto(txt, 15)
 local barraFundo = T.novo("Frame", { Size = UDim2.new(1, -60, 0, 10), Position = UDim2.fromOffset(10, 57), BackgroundColor3 = T.cores.escuro, Parent = cartao })
@@ -81,7 +81,7 @@ T.flutuar(bbIcone, 6, 2)
 ---------------------------------------------------------------------
 -- PAINEL
 ---------------------------------------------------------------------
-local painel = T.painel(Hud.gui, "📜 Missões e Conquistas", UDim2.fromScale(0.62, 0.72), T.cores.amarelo)
+local painel = T.painel(Hud.gui, "📜 Quests and Achievements", UDim2.fromScale(0.62, 0.72), T.cores.amarelo)
 T.paineis = T.paineis or {}
 T.paineis.Missoes = painel
 local abas = T.novo("Frame", { Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1, ZIndex = 22, Parent = painel.conteudo })
@@ -101,10 +101,10 @@ local function botaoAba(nome, texto, cor)
 	end)
 	return b
 end
-botaoAba("Jornada", "🧭 Destino", T.cores.azul)
-botaoAba("Dia", "📅 Do dia", T.cores.verde)
-botaoAba("Conquistas", "🏅 Conquistas", T.cores.roxo)
-botaoAba("Segredos", "🔍 Segredos", T.cores.laranja)
+botaoAba("Jornada", "🧭 Quest", T.cores.azul)
+botaoAba("Dia", "📅 Daily", T.cores.verde)
+botaoAba("Conquistas", "🏅 Achievements", T.cores.roxo)
+botaoAba("Segredos", "🔍 Secrets", T.cores.laranja)
 
 local function linha(pai, ordem, texto, feito, qtd, cor, direita)
 	local f = T.novo("Frame", { Size = UDim2.new(1, -16, 0, 56), BackgroundColor3 = T.cores.fundo3, LayoutOrder = ordem, ZIndex = 23, Parent = pai })
@@ -127,22 +127,22 @@ end
 desenhar = function()
 	limpar()
 	if not estado then
-		T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 40), Text = "Carregando...", ZIndex = 23, Parent = corpo })
+		T.novo("TextLabel", { Size = UDim2.new(1, 0, 0, 40), Text = "Loading...", ZIndex = 23, Parent = corpo })
 		return
 	end
 	local lista = T.lista(corpo, 8)
 	if abaAtual == "Jornada" then
 		local j = estado.jornada
-		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 30), Text = ("Seu destino: passo %d de %d"):format(math.min(j.passo, j.total), j.total), TextColor3 = T.cores.amarelo, LayoutOrder = 0, ZIndex = 23, Parent = lista })
+		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 30), Text = ("Your quest: step %d of %d"):format(math.min(j.passo, j.total), j.total), TextColor3 = T.cores.amarelo, LayoutOrder = 0, ZIndex = 23, Parent = lista })
 		if j.texto then
 			linha(lista, 1, "➡️ " .. j.texto, j.feito or 0, j.qtd or 1, T.cores.amarelo)
 			if j.dica then
 				T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 24), Text = "💡 " .. j.dica, TextColor3 = T.cores.gema, LayoutOrder = 2, ZIndex = 23, Parent = lista })
 			end
 		else
-			T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 40), Text = "🌟 Você cumpriu todo o destino! Lenda!", LayoutOrder = 1, ZIndex = 23, Parent = lista })
+			T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 40), Text = "🌟 You finished the whole quest! Legend!", LayoutOrder = 1, ZIndex = 23, Parent = lista })
 		end
-		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 24), Text = "Próximos passos:", TextColor3 = T.cores.branco, LayoutOrder = 3, ZIndex = 23, Parent = lista })
+		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 24), Text = "Next steps:", TextColor3 = T.cores.branco, LayoutOrder = 3, ZIndex = 23, Parent = lista })
 		for k = 1, 4 do
 			local passo = MD.JORNADA[j.passo + k]
 			if passo then
@@ -159,11 +159,11 @@ desenhar = function()
 		end
 	elseif abaAtual == "Dia" then
 		local falta = math.max(0, (estado.fimDia or 0) - (os.time()))
-		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 28), Text = ("Novas missões em %dh %02dmin"):format(falta // 3600, (falta % 3600) // 60), TextColor3 = T.cores.amarelo, LayoutOrder = 0, ZIndex = 23, Parent = lista })
+		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 28), Text = ("New quests in %dh %02dmin"):format(falta // 3600, (falta % 3600) // 60), TextColor3 = T.cores.amarelo, LayoutOrder = 0, ZIndex = 23, Parent = lista })
 		for i, d in ipairs(estado.diarias or {}) do
 			linha(lista, i, (d.ok and "✅ " or "📅 ") .. d.texto .. "  (+" .. d.gemas .. " 💎)", d.feito, d.qtd, d.ok and T.cores.verde or T.cores.azul)
 		end
-		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 30), Text = estado.bonusDia and "🎉 Bônus do dia já ganho!" or ("🎁 Faça as 3 e ganhe +" .. MD.BONUS_DIA.gemas .. " 💎"), TextColor3 = T.cores.gema, LayoutOrder = 10, ZIndex = 23, Parent = lista })
+		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 30), Text = estado.bonusDia and "🎉 Daily bonus already earned!" or ("🎁 Do all 3 and get +" .. MD.BONUS_DIA.gemas .. " 💎"), TextColor3 = T.cores.gema, LayoutOrder = 10, ZIndex = 23, Parent = lista })
 	elseif abaAtual == "Conquistas" then
 		for i, c in ipairs(estado.conquistas or {}) do
 			local info
@@ -178,7 +178,7 @@ desenhar = function()
 				else
 					txtDir = Util.formatar(math.min(v, alvo)) .. "/" .. Util.formatar(alvo)
 				end
-				if not prox then txtDir = "COMPLETA" end
+				if not prox then txtDir = "DONE" end
 				linha(lista, i, info.icone .. " " .. info.nome .. "  " .. estrelas, math.min(v, alvo), alvo, prox and T.cores.roxo or T.cores.amarelo, txtDir)
 			end
 		end
@@ -194,7 +194,7 @@ desenhar = function()
 				linha(lista, i + 1, ilha.icone .. " " .. ilha.nome, s.achados, s.total, T.cores.laranja)
 			end
 		end
-		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 50), TextWrapped = true, Text = ("Achados: %d de %d. Dicas: suba nos mirantes, procure paredes com rachadura e cave no X com o Pincel (tecla G)!"):format(achados, total), TextColor3 = T.cores.amarelo, LayoutOrder = 0, ZIndex = 23, Parent = lista })
+		T.novo("TextLabel", { Size = UDim2.new(1, -16, 0, 50), TextWrapped = true, Text = ("Found: %d of %d. Tips: climb the lookouts, look for cracked walls and dig at the X with the Brush (G key)!"):format(achados, total), TextColor3 = T.cores.amarelo, LayoutOrder = 0, ZIndex = 23, Parent = lista })
 	end
 end
 
@@ -217,12 +217,12 @@ local function atualizarCartao()
 	local j = estado and estado.jornada
 	if not j then return end
 	if j.texto then
-		cab.Text = ("🧭 DESTINO %d/%d"):format(j.passo, j.total)
+		cab.Text = ("🧭 QUEST %d/%d"):format(j.passo, j.total)
 		txt.Text = j.dica and (j.dica .. " → " .. j.texto) or j.texto
 		barra.Size = UDim2.fromScale(math.clamp((j.feito or 0) / math.max(1, j.qtd or 1), 0, 1), 1)
 	else
-		cab.Text = "🌟 DESTINO CUMPRIDO"
-		txt.Text = "Veja as missões do dia e as conquistas!"
+		cab.Text = "🌟 QUEST COMPLETE"
+		txt.Text = "Check the daily quests and achievements!"
 		barra.Size = UDim2.fromScale(1, 1)
 	end
 	if j.alvo then
@@ -255,13 +255,13 @@ end)
 
 end)
 
-local NOMES_TIPO = { jornada = "🧭 DESTINO CUMPRIDO!", diaria = "📅 MISSÃO DO DIA!", bonus = "🎉 BÔNUS DO DIA!", conquista = "🏅 CONQUISTA!" }
+local NOMES_TIPO = { jornada = "🧭 QUEST COMPLETE!", diaria = "📅 DAILY QUEST!", bonus = "🎉 DAILY BONUS!", conquista = "🏅 ACHIEVEMENT!" }
 task.spawn(function()
 remotes:WaitForChild("MissaoFeita").OnClientEvent:Connect(function(tipo, texto, moedas, gemas, icone)
 	local premio = {}
 	if moedas and moedas > 0 then table.insert(premio, "+" .. Util.formatar(moedas) .. " 💰") end
 	if gemas and gemas > 0 then table.insert(premio, "+" .. Util.formatar(gemas) .. " 💎") end
-	N.titulo((icone or "") .. " " .. (NOMES_TIPO[tipo] or "COMPLETO!"), texto .. "   " .. table.concat(premio, "  "), T.cores.amarelo, 3.5)
+	N.titulo((icone or "") .. " " .. (NOMES_TIPO[tipo] or "COMPLETE!"), texto .. "   " .. table.concat(premio, "  "), T.cores.amarelo, 3.5)
 	T.som("sucesso", 0.5, 1.3)
 	if tipo == "conquista" and not painel.aberto then bolinha.Visible = true end
 end)
@@ -269,7 +269,7 @@ end)
 
 task.spawn(function()
 remotes:WaitForChild("SegredoAchado").OnClientEvent:Connect(function(id, nome, moedas, gemas, n, total)
-	N.titulo("🔍 SEGREDO ENCONTRADO!", ("%s  (%d/%d)   +%s 💰  +%d 💎"):format(nome, n, total, Util.formatar(moedas), gemas), T.cores.laranja, 4)
+	N.titulo("🔍 SECRET FOUND!", ("%s  (%d/%d)   +%s 💰  +%d 💎"):format(nome, n, total, Util.formatar(moedas), gemas), T.cores.laranja, 4)
 	T.som("sucesso", 0.6, 0.9)
 end)
 end)

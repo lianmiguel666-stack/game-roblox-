@@ -56,7 +56,7 @@ local function cenaEvolucao(d)
 	end
 	local vpH = T.novo("Frame", { Size = UDim2.fromOffset(420, 420), Position = UDim2.fromScale(0.5, 0.45), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, ZIndex = 82, Parent = tela })
 	local vp = T.viewport(vpH, nil, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 82 })
-	local texto = T.novo("TextLabel", { Size = UDim2.new(0.8, 0, 0, 60), Position = UDim2.fromScale(0.5, 0.82), AnchorPoint = Vector2.new(0.5, 0.5), Text = "O quê? " .. d.nomeAntigo .. " está evoluindo!", ZIndex = 83, Parent = tela })
+	local texto = T.novo("TextLabel", { Size = UDim2.new(0.8, 0, 0, 60), Position = UDim2.fromScale(0.5, 0.82), AnchorPoint = Vector2.new(0.5, 0.5), Text = "What? " .. d.nomeAntigo .. " is evolving!", ZIndex = 83, Parent = tela })
 	local ok, antigo = pcall(Monstros.construir, d.id, d.de, CFrame.new(), { brilhante = d.brilhante })
 	vp.definir(ok and antigo or nil)
 	local girando = true
@@ -84,13 +84,13 @@ local function cenaEvolucao(d)
 	local ok2, novo = pcall(Monstros.construir, d.id, d.para, CFrame.new(), { brilhante = d.brilhante })
 	vp.definir(ok2 and novo or nil)
 	vp.velocidadeExtra = 0
-	texto.Text = "Parabéns! Evoluiu para " .. d.nome .. "!"
+	texto.Text = "Congrats! It evolved into " .. d.nome .. "!"
 	texto.TextColor3 = T.cores.amarelo
 	local esc = T.escala(vpH)
 	esc.Scale = 0.5
 	T.tween(esc, 0.6, { Scale = 1 }, Enum.EasingStyle.Elastic)
 	T.som("sucesso", 0.7, 1)
-	N.mostrar("+" .. (5 * d.para) .. " gemas pela evolução! 💎", "especial")
+	N.mostrar("+" .. (5 * d.para) .. " gems for evolving! 💎", "especial")
 	local char = player.Character
 	local hrp = char and char:FindFirstChild("HumanoidRootPart")
 	if hrp then burst(hrp.Position + Vector3.new(0, 3, 0), { T.cores.amarelo, T.cores.rosa }, 60, 20) end

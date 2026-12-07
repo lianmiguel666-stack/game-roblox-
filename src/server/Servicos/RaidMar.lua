@@ -307,7 +307,7 @@ local function clicou(player)
 	if fase ~= atual.fase then
 		atual.fase = fase
 		ChefesMar.aplicarFase(atual.modelo, fase)
-		avisarTodos(fase == 3 and ("🔥 " .. atual.def.nome .. " está FURIOSO!") or ("💢 " .. atual.def.nome .. " ficou bravo!"), "erro")
+		avisarTodos(fase == 3 and ("🔥 " .. atual.def.nome .. " is FURIOUS!") or ("💢 " .. atual.def.nome .. " got angry!"), "erro")
 	end
 	atualizarBarra()
 	if atual.vida <= 0 then RaidMar._derrotado() end
@@ -334,9 +334,9 @@ function RaidMar._estado()
 end
 
 function RaidMar.invocar(id)
-	if atual then return false, "Já tem um chefe do mar no mapa." end
+	if atual then return false, "There's already a sea boss on the map." end
 	local def = id and ChefesMar.get(id) or ChefesMar.LISTA[math.random(1, #ChefesMar.LISTA)]
-	if not def then return false, "Chefe do mar inexistente." end
+	if not def then return false, "That sea boss doesn't exist." end
 	local pos = RaidMar.escolherPonto()
 	local cfFinal = CFrame.new(pos) * CFrame.Angles(0, math.rad(math.random(0, 359)), 0)
 	local modelo = ChefesMar.construir(def.id, cfFinal * CFrame.new(0, -12 * def.escala, 0), { pai = pasta, ancorado = true })
@@ -359,7 +359,7 @@ function RaidMar.invocar(id)
 	moverRaiz(modelo, cfFinal, 4)
 	efeito("splash", pos + Vector3.new(0, 2, 0), 6)
 	task.delay(1.5, function() animar(modelo, "Attack", "grito") end)
-	avisarTodos("🌊 " .. def.nome .. " apareceu no meio do mar! Vá até lá e clique nele para ganhar um OVO DO MAR!", "sucesso")
+	avisarTodos("🌊 " .. def.nome .. " appeared in the middle of the sea! Go there and click it to win a SEA EGG!", "sucesso")
 	-- marca no mapa para outros scripts (bússola, mapa, setas)
 	workspace:SetAttribute("ChefeMarAtivo", def.id)
 	workspace:SetAttribute("ChefeMarPosicao", pos)
@@ -401,7 +401,7 @@ end
 
 function RaidMar._fugiu()
 	if not atual then return end
-	avisarTodos("💨 " .. atual.def.nome .. " mergulhou e fugiu! Fiquem atentos, ele volta...", "erro")
+	avisarTodos("💨 " .. atual.def.nome .. " dove down and escaped! Stay alert, it'll be back...", "erro")
 	sumir(atual.modelo, 4)
 	limpar()
 end
@@ -421,7 +421,7 @@ function RaidMar._derrotado()
 	table.sort(lista, function(a, b) return a.dano > b.dano end)
 	local nomes = {}
 	for i = 1, math.min(3, #lista) do table.insert(nomes, i .. "º " .. lista[i].pl.DisplayName) end
-	avisarTodos("🏆 " .. r.def.nome .. " foi derrotado! " .. table.concat(nomes, "  "), "sucesso")
+	avisarTodos("🏆 " .. r.def.nome .. " was defeated! " .. table.concat(nomes, "  "), "sucesso")
 	local rec = r.def.recompensas
 	for i, it in ipairs(lista) do
 		local parte = it.dano / r.vidaMax
@@ -443,18 +443,18 @@ function RaidMar._derrotado()
 			local uid, novo = Equipe.adicionar(pl, id, RaidMar.NIVEL_OVO, brilhante)
 			local nome = MonstrosAdapter.nome(id, MonstrosAdapter.estagioPorNivel(RaidMar.NIVEL_OVO))
 			if uid then
-				Economia.aviso(pl, string.format("🥚 O Ovo do Mar chocou: %s%s%s!  +%d moedas  +%d gemas", brilhante and "✨ " or "", nome, novo and " (NOVO!)" or "", m, g), "sucesso")
+				Economia.aviso(pl, string.format("🥚 The Sea Egg hatched: %s%s%s!  +%d coins  +%d gems", brilhante and "✨ " or "", nome, novo and " (NEW!)" or "", m, g), "sucesso")
 				Net.get("Efeito"):FireClient(pl, "Confete", r.centro)
 				if p then p.stats.ovos = (p.stats.ovos or 0) + 1 end
 			else
-				Economia.aviso(pl, string.format("+%d moedas  +%d gemas (inventário cheio: o ovo não coube!)", m, g), "erro")
+				Economia.aviso(pl, string.format("+%d coins  +%d gems (inventory full: the egg didn't fit!)", m, g), "erro")
 			end
 			if p then
 				p.stats.chefesMar = (p.stats.chefesMar or 0) + 1
 				Dados.sujo(pl)
 			end
 		else
-			Economia.aviso(it.pl, "Bata mais no chefe do mar da próxima vez para ganhar o ovo!", "info")
+			Economia.aviso(it.pl, "Hit the sea boss more next time to win the egg!", "info")
 		end
 	end
 end

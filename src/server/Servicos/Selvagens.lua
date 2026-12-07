@@ -44,7 +44,7 @@ local function etiqueta(m, info, nivel, brilhante)
 	rar.Font = Enum.Font.FredokaOne
 	rar.TextScaled = true
 	local el = Config.ELEMENTOS[info.elemento]
-	rar.Text = ("%s %s · Nv. %d"):format(el and el.icone or "", Config.RARIDADES[info.raridade].nome, nivel)
+	rar.Text = ("%s %s · Lv. %d"):format(el and el.icone or "", Config.RARIDADES[info.raridade].nome, nivel)
 	rar.TextColor3 = Config.RARIDADES[info.raridade].cor
 	rar.TextStrokeTransparency = 0
 	rar.Parent = bb
@@ -156,7 +156,7 @@ local function nascer(ilha)
 	end
 	etiqueta(m, info, nivel, brilhante)
 	local pp = Instance.new("ProximityPrompt")
-	pp.ActionText = "Capturar"
+	pp.ActionText = "Catch"
 	pp.ObjectText = Monstros.nome(id, estagio)
 	pp.MaxActivationDistance = Config.CAPTURA_DISTANCIA
 	pp.RequiresLineOfSight = false
