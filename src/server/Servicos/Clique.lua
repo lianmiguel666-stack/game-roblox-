@@ -7,6 +7,8 @@ local Net = require(Shared.Net)
 local Dados = require(script.Parent.Dados)
 local Economia = require(script.Parent.Economia)
 local Equipe = require(script.Parent.Equipe)
+local BonusEquipe = require(Shared.BonusEquipe)
+local Monstros = require(Shared.MonstrosAdapter)
 
 local Clique = {}
 local janela = {} -- [player] = {inicio, contagem}
@@ -22,7 +24,9 @@ function Clique.aplicar(player, n, mostrar, combo)
 	if not p or n <= 0 then return end
 	if player:GetAttribute("EmBatalha") then return end
 	local mult2x = Economia.temPasse(player, "Cliques2x") and 2 or 1
-	local base = (Config.MOEDAS_BASE_CLIQUE + nivelUp(p, "Forca")) * Equipe.poderLider(player)
+	-- bônus da equipe: cada monstro equipado (além do líder) e equipe do mesmo elemento
+	local bonusEquipe = BonusEquipe.calcular(p, Monstros.info)
+	local base = (Config.MOEDAS_BASE_CLIQUE + nivelUp(p, "Forca")) * Equipe.poderLider(player) * bonusEquipe
 	local chanceCrit = Config.CRITICO_BASE + nivelUp(p, "Critico") * 0.01
 	local totalMoedas, crit = 0, false
 	for _ = 1, n do
