@@ -3,7 +3,8 @@
 -- as MISSÕES DO DIA (3 por dia, trocam à meia-noite) e as CONQUISTAS (medalhas que ficam para sempre).
 --
 -- Tipos de objetivo (o que conta):
---   cliques, capturas, vitorias, ovos, chocados, segredos, parkours, desafios, moedasParkour  -> contadores
+--   cliques, capturas, vitorias, ovos, chocados, segredos, parkours, desafios, moedasParkour,
+--   andares (andares da Torre vencidos), giros (giros da Roda da Sorte)  -> contadores
 --   ilha = "Praia"      -> visitar a ilha
 --   chefe = "Prado"     -> derrotar o chefe da ilha
 --   renascer            -> número de renascimentos
@@ -73,6 +74,8 @@ M.DIARIAS = {
 	{ id = "desafio", texto = "Complete %d parkour challenge", tipo = "desafios", qtd = 1, gemas = 10 },
 	{ id = "parkour", texto = "Climb %d parkour tower", tipo = "parkours", qtd = 1, gemas = 8 },
 	{ id = "segredo", texto = "Find %d new secret", tipo = "segredos", qtd = 1, gemas = 12 },
+	{ id = "torre", texto = "Clear %d Trial Tower floors", tipo = "andares", qtd = 5, gemas = 10 },
+	{ id = "roda", texto = "Spin the Lucky Wheel %d time", tipo = "giros", qtd = 1, gemas = 5 },
 }
 M.BONUS_DIA = { gemas = 15 } -- fez as 3 do dia? ganha um bônus
 

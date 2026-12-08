@@ -40,7 +40,7 @@ Missoes.remote = remote
 ---------------------------------------------------------------------
 -- PERFIL
 ---------------------------------------------------------------------
-local CONTADORES = { chocados = true, segredos = true, parkours = true, desafios = true, moedasParkour = true }
+local CONTADORES = { chocados = true, segredos = true, parkours = true, desafios = true, moedasParkour = true, andares = true, giros = true }
 
 local function dadosDe(p)
 	local m = p.missoes

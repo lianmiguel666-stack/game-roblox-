@@ -9,6 +9,7 @@ local Net = require(Shared.Net)
 local Dados = require(script.Parent.Dados)
 local Economia = require(script.Parent.Economia)
 local Equipe = require(script.Parent.Equipe)
+local Missoes = require(script.Parent.Missoes)
 
 local CFG = Config.RODA
 local Roda = {}
@@ -78,6 +79,7 @@ function Roda.girar(player, pago)
 	if not resultado then
 		local i = Roda.sortear()
 		r.giros += 1
+		Missoes.contar(player, "giros")
 		resultado = { ok = true, indice = i, premio = entregar(player, p, CFG.PREMIOS[i]), gratisEm = Roda.faltaGratis(p) }
 		if CFG.PREMIOS[i].nome == "JACKPOT" then
 			Net.get("Aviso"):FireAllClients("🎰 " .. player.DisplayName .. " hit the JACKPOT on the Lucky Wheel!", "sucesso")

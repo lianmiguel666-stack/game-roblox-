@@ -17,6 +17,7 @@ local Equipe = require(script.Parent.Equipe)
 local Batalha = require(script.Parent.Batalha)
 local Interacoes = require(script.Parent.Interacoes)
 local Estruturas = require(script.Parent.Estruturas)
+local Missoes = require(script.Parent.Missoes)
 
 local CFG = Config.TORRE
 local Torre = {}
@@ -136,6 +137,7 @@ local function aoVencer(b, r)
 	if gemas > 0 then r.gemas = Economia.dar(player, "Gemas", gemas) end
 	r.xp = math.floor(CFG.XP_POR_NIVEL * Torre.nivelDoAndar(andar))
 	if recorde then t.melhor = andar end
+	Missoes.contar(player, "andares")
 	c.moedas += r.moedas or 0
 	c.gemas += r.gemas or 0
 	r.torre = { andar = andar, melhor = t.melhor, recorde = recorde }

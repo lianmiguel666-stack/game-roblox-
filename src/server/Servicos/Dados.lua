@@ -182,9 +182,11 @@ local function atualizarLeaderstats(player)
 	local p = perfis[player]
 	local ls = player:FindFirstChild("leaderstats")
 	if not p or not ls then return end
-	ls.Moedas.Value = Util.formatar(p.moedas)
-	ls.Gemas.Value = Util.formatar(p.gemas)
-	ls.Renascer.Value = p.renascimentos
+	-- nomes em inglês: é o que aparece na lista de jogadores (Tab)
+	ls.Coins.Value = Util.formatar(p.moedas)
+	ls.Gems.Value = Util.formatar(p.gemas)
+	ls.Rebirths.Value = p.renascimentos
+	ls.Tower.Value = type(p.torre) == "table" and tonumber(p.torre.melhor) or 0
 	player:SetAttribute("Moedas", p.moedas)
 	player:SetAttribute("Gemas", p.gemas)
 end
@@ -268,9 +270,10 @@ function Dados.iniciar()
 		local function val(classe, nome)
 			local v = Instance.new(classe); v.Name = nome; v.Parent = ls; return v
 		end
-		val("StringValue", "Moedas")
-		val("StringValue", "Gemas")
-		val("IntValue", "Renascer")
+		val("StringValue", "Coins")
+		val("StringValue", "Gems")
+		val("IntValue", "Rebirths")
+		val("IntValue", "Tower") -- andar mais alto da Torre dos Desafios
 		ls.Parent = player
 
 		local dados = carregar(player)

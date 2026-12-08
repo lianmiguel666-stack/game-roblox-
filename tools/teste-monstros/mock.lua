@@ -78,7 +78,7 @@ C.__index = {
     return h, (mx==0) and 0 or d/mx, mx end,
 }
 Color3 = {}
-Color3.new=function(r,g,b) return setmetatable({R=r,G=g,B=b},C) end
+Color3.new=function(r,g,b) return setmetatable({R=r or 0,G=g or 0,B=b or 0},C) end
 Color3.fromRGB=function(r,g,b) return Color3.new(r/255,g/255,b/255) end
 Color3.fromHSV=function(h,s,v)
   local i=math.floor(h*6) local f=h*6-i local p,q,t=v*(1-s),v*(1-f*s),v*(1-(1-f)*s) i=i%6
