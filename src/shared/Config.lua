@@ -191,6 +191,46 @@ Config.FUSAO = {
 }
 
 ---------------------------------------------------------------------
+-- TORRE DOS DESAFIOS (Servicos/Torre.lua): masmorra de andares no Prado
+---------------------------------------------------------------------
+Config.TORRE = {
+	RECARGA = 30,             -- segundos de espera depois que a corrida acaba
+	PAUSA = 4.2,              -- segundos entre um andar e outro
+	CURA = 0.35,              -- entre andares cada monstro recupera 35% da vida (desmaiado volta também)
+	GUARDIAO_CADA = 5,        -- andar 5, 10, 15... tem um Guardião
+	GUARDIAO_VIDA = 2.0,      -- vida do Guardião (x)
+	GUARDIAO_ATAQUE = 1.2,    -- ataque do Guardião (x)
+	NIVEL_BASE = 2,           -- nível dos inimigos = NIVEL_BASE + andar x NIVEL_POR_ANDAR
+	NIVEL_POR_ANDAR = 1.6,
+	ANDAR_NIVEL_MAX = 62,     -- depois deste andar o nível não sobe mais, mas a força sim:
+	FORCA_EXTRA_POR_ANDAR = 0.04,
+	IA_CPS_BASE = 1.5, IA_CPS_POR_ANDAR = 0.12, IA_CPS_MAX = 8, -- cliques por segundo do inimigo
+	MOEDAS_BASE = 80, MOEDAS_MULT = 1.13, ANDAR_MAX_PREMIO = 80, -- moedas por andar vencido
+	GEMAS_MAX = 30,           -- gemas do Guardião = 2 + 2 a cada 5 andares (até 30)
+	BONUS_RECORDE = 2,        -- andar vencido pela 1ª vez = prêmio em dobro
+	XP_POR_NIVEL = 12,        -- XP para cada monstro da equipe = isto x nível do andar
+}
+
+---------------------------------------------------------------------
+-- RODA DA SORTE (Servicos/Roda.lua): 1 giro grátis a cada X horas, giro extra com gemas
+-- "peso" = chance relativa. "moedasMin" = valor em minutos de cliques (cresce com o jogador).
+---------------------------------------------------------------------
+Config.RODA = {
+	HORAS_GRATIS = 4,
+	PRECO_GEMAS = 25,
+	PREMIOS = {
+		{ nome = "Coins",      icone = "🪙", cor = Color3.fromRGB(255, 205, 60),  peso = 30, moedasMin = 3 },
+		{ nome = "Gems",       icone = "💎", cor = Color3.fromRGB(80, 200, 255),  peso = 22, gemas = 15 },
+		{ nome = "Big Coins",  icone = "💰", cor = Color3.fromRGB(255, 150, 40),  peso = 14, moedasMin = 10 },
+		{ nome = "2x Coins",   icone = "⚡", cor = Color3.fromRGB(255, 240, 90),  peso = 12, boost = "Moedas2x", minutos = 15 },
+		{ nome = "Gem Pile",   icone = "💎", cor = Color3.fromRGB(150, 110, 255), peso = 9,  gemas = 50 },
+		{ nome = "2x Luck",    icone = "🍀", cor = Color3.fromRGB(90, 220, 110),  peso = 8,  boost = "Sorte2x", minutos = 15 },
+		{ nome = "Mega Coins", icone = "👑", cor = Color3.fromRGB(255, 90, 140),  peso = 4,  moedasMin = 40 },
+		{ nome = "JACKPOT",    icone = "🎰", cor = Color3.fromRGB(255, 60, 60),   peso = 1,  gemas = 250 },
+	},
+}
+
+---------------------------------------------------------------------
 -- BARCO
 ---------------------------------------------------------------------
 Config.BARCO_VELOCIDADE = 90

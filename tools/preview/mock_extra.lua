@@ -162,6 +162,11 @@ Random = { new = function(seed)
 	local function nxt() s = (s * 1103515245 + 12345) % 2147483648 return s / 2147483648 end
 	function o:NextNumber(a, b) local v = nxt() if a then return a + v * (b - a) end return v end
 	function o:NextInteger(a, b) return a + math.floor(nxt() * (b - a + 1)) end
+	function o:NextUnitVector()
+		local x, y, z = nxt() - 0.5, nxt() - 0.5, nxt() - 0.5
+		local m = math.sqrt(x * x + y * y + z * z) + 1e-6
+		return Vector3.new(x / m, y / m, z / m)
+	end
 	return o
 end }
 PhysicalProperties = PhysicalProperties or { new = function(...) return { ... } end }

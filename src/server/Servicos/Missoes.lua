@@ -71,6 +71,8 @@ local function valor(p, tipo)
 	if tipo == "renascer" then return p.renascimentos or 0 end
 	if tipo == "ilhas" then return contar(p.ilhasVisitadas) end
 	if tipo == "chefes" then return contar(p.chefesDerrotados) end
+	if tipo == "colecao" then return contar(p.colecao) end
+	if tipo == "torre" then return (p.torre and p.torre.melhor) or 0 end
 	if tipo == "jornada" then return m.passo - 1 end
 	return (p.stats and p.stats[tipo]) or 0
 end

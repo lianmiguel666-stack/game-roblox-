@@ -39,6 +39,8 @@ local PADRAO = {
 	passesPresente = {}, -- passes dados de presente pelo admin: [chave] = true
 	codigos = {},        -- códigos já usados: [CODIGO] = true
 	boasVindas = false,  -- já ganhou o presente de boas-vindas
+	torre = { melhor = 0, corridas = 0 }, -- Torre dos Desafios: andar mais alto vencido
+	roda = { gratis = 0, giros = 0 },     -- Roda da Sorte: os.time() do último giro grátis
 }
 
 local store

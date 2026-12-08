@@ -741,6 +741,9 @@ end
 ---------------------------------------------------------------------
 function E.ilha(pai, ilha, rng, topo)
 	local livres = angulosLivres(ilha, 3)
+	-- guarda as direções usadas (a Torre dos Desafios do Prado procura outra livre depois)
+	USADOS_EXTRA[ilha.id] = USADOS_EXTRA[ilha.id] or {}
+	for _, a in ipairs(livres) do table.insert(USADOS_EXTRA[ilha.id], math.deg(a)) end
 	-- marco grande (uma construção diferente em cada ilha) + sala secreta atrás dele
 	local fazer = MARCOS[ilha.id]
 	if fazer then
@@ -1016,6 +1019,94 @@ function E.prado(pai, ilha, topo)
 
 	-- PÉ DE FEIJÃO GIGANTE: escada (dá para escalar) até o Céu de Algodão
 	E.peDeFeijao(pai, ilha, topo)
+
+	-- TORRE DOS DESAFIOS (masmorra de andares)
+	local okT, errT = pcall(E.torreDesafios, pai, ilha, topo)
+	if not okT then warn("[Estruturas] torre dos desafios: " .. tostring(errT)) end
+end
+
+---------------------------------------------------------------------
+-- TORRE DOS DESAFIOS: o jogador sobe andar por andar lutando com a equipe
+-- (o serviço Torre.lua faz as batalhas; aqui é só a construção e o prompt "Torre")
+---------------------------------------------------------------------
+local CORES_ANDAR = { rgb(120, 200, 110), rgb(90, 170, 255), rgb(190, 110, 255), rgb(255, 170, 60), rgb(255, 80, 90) }
+function E.torreDesafios(pai, ilha, topo)
+	local ang = angulosLivres(ilha, 1)[1]
+	local c = ilha.centro
+	local dist = 115
+	local x, z = c.X + math.cos(ang) * dist, c.Z + math.sin(ang) * dist
+	aplainar(ilha, x, z, 26, topo)
+	local base = V3(x, topo, z)
+	local cf = viradoPraca(ilha, base)
+	-- pátio de batalha na frente do portão (plano, sem árvores)
+	local pPatio = (cf * CFrame.new(0, 0, -42)).Position
+	aplainar(ilha, pPatio.X, pPatio.Z, 24, topo)
+	local m = modelo(pai, "TorreDesafios")
+	-- calçada em volta
+	piso(36, 1, 36, cf * CFrame.new(0, 0.5, 0), PEDRA, M.Cobblestone, "PisoTorre")
+	-- 5 andares, cada um menor e de uma cor (a cor mostra a dificuldade)
+	local y = 1
+	for i = 1, 5 do
+		local lado = 24 - (i - 1) * 3
+		local alt = 9
+		local cfA = cf * CFrame.new(0, y + alt / 2, 0)
+		B(m, lado, alt, lado, cfA, i % 2 == 1 and PEDRA or PEDRA_ESC, M.Brick, "Andar" .. i)
+		-- faixa colorida e ameias
+		local cor = CORES_ANDAR[i]
+		B(m, lado + 0.6, 1, lado + 0.6, cf * CFrame.new(0, y + alt - 0.5, 0), cor, M.Neon, "FaixaAndar")
+		for k = -1, 1, 2 do
+			for _, eixo in ipairs({ "x", "z" }) do
+				for j = -2, 2 do
+					local px = eixo == "x" and j * (lado / 5) or k * (lado / 2)
+					local pz = eixo == "x" and k * (lado / 2) or j * (lado / 5)
+					B(m, 1.6, 1.4, 1.6, cf * CFrame.new(px, y + alt + 0.7, pz), i % 2 == 1 and PEDRA_ESC or PEDRA, M.Brick, "Ameia")
+				end
+			end
+		end
+		-- janelas brilhando nos 4 lados
+		for q = 0, 3 do
+			local cfL = cf * CFrame.Angles(0, q * PI / 2, 0)
+			for _, jx in ipairs({ -lado / 4, lado / 4 }) do
+				B(m, 1.8, 3, 0.4, cfL * CFrame.new(jx, y + alt / 2, -lado / 2 - 0.1), cor:Lerp(BRANCO, 0.3), M.Neon, "Janela")
+			end
+		end
+		-- número do andar na frente
+		local placaN = B(m, 3, 3, 0.4, cf * CFrame.new(0, y + alt / 2 + 1.5, -lado / 2 - 0.3), cor, M.SmoothPlastic, "NumeroAndar")
+		ctx.placa(placaN, tostring(i * 10), BRANCO, UDim2.fromOffset(80, 60), V3(0, 0, -0.6), 120)
+		y += alt + 1.4
+	end
+	-- cristal no topo
+	local cristal = B(m, 4, 6, 4, cf * CFrame.new(0, y + 4, 0) * CFrame.Angles(0, PI / 4, 0), rgb(255, 90, 120), M.Neon, "CristalTorre")
+	semColisao(cristal)
+	CollectionService:AddTag(cristal, "Girar")
+	ctx.luz(cristal, rgb(255, 110, 140), 40, 2.5)
+	ctx.particulas(cristal, { Rate = 10, Lifetime = NumberRange.new(1, 2), Speed = NumberRange.new(2, 4), Size = NumberSequence.new(0.8, 0),
+		LightEmission = 1, Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(rgb(255, 150, 180)) })
+	-- portão com bandeiras
+	local cfP = cf * CFrame.new(0, 0, -12.5)
+	B(m, 8, 10, 1.2, cfP * CFrame.new(0, 6, 0), MADEIRA_ESC, M.WoodPlanks, "Portao")
+	for _, px in ipairs({ -2, 2 }) do
+		B(m, 0.3, 9, 1.4, cfP * CFrame.new(px, 5.5, 0), rgb(70, 70, 80), M.Metal, "Ferragem")
+	end
+	B(m, 0.8, 0.8, 0.4, cfP * CFrame.new(1, 5, -0.7), OURO, M.Metal, "Argola")
+	B(m, 9.5, 1.4, 1.6, cfP * CFrame.new(0, 11.5, 0), OURO, M.Metal, "ArcoPortao")
+	for _, sx in ipairs({ -6.5, 6.5 }) do
+		B(m, 0.4, 14, 0.4, cfP * CFrame.new(sx, 8, -2), MADEIRA_ESC, M.Wood, "MastroBandeira")
+		B(m, 0.2, 4, 3, cfP * CFrame.new(sx, 12.5, -3.5), rgb(220, 50, 60), M.Fabric, "Bandeira")
+		local tocha = B(m, 0.8, 0.8, 0.8, cfP * CFrame.new(sx * 0.75, 7, -0.9), rgb(255, 170, 60), M.Neon, "Tocha")
+		ctx.luz(tocha, rgb(255, 170, 70), 14, 1.6)
+	end
+	local placaT = B(m, 12, 2.4, 0.5, cfP * CFrame.new(0, 13.4, -0.4), MADEIRA, M.WoodPlanks, "PlacaTorre")
+	ctx.placa(placaT, "🗼 TRIAL TOWER — how high can you climb?", rgb(255, 220, 120), UDim2.fromOffset(440, 50), V3(0, 3.2, 0), 220)
+	-- guardião e prompt
+	local cfG = cfP * CFrame.new(5, 1, -4) * CFrame.Angles(0, PI, 0)
+	pcall(ctx.npc, m, cfG, "Tower Keeper")
+	local pp = ctx.prompt(m.Portao, "Torre", "Trial Tower", "Enter the tower")
+	pp.MaxActivationDistance = 16
+	E.pontos.torre = base
+	-- origem da batalha: o monstro inimigo fica do lado da torre (aparece atrás dele na câmera)
+	E.torre = { base = base, cf = cf, arena = CFrame.new(pPatio) * (cf - cf.Position) * CFrame.Angles(0, PI, 0) }
+	return m
 end
 
 -- lugar do pé de feijão: numa ilhota no mar entre o Prado e o Céu, embaixo da beira do Céu

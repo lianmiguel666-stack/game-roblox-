@@ -35,9 +35,9 @@ local function textoPremio(r)
 end
 
 ---------------------------------------------------------------------
--- COLUNA DA DIREITA: 🎁 Presentes, 🎟️ Códigos, 🏆 Ranking
+-- COLUNA DA DIREITA: 🎁 Presentes, 🎟️ Códigos, 🏆 Ranking, 🎡 Roda da Sorte (UI/Roda.lua)
 ---------------------------------------------------------------------
-local coluna = T.novo("Frame", { Size = UDim2.fromOffset(64, 64 * 3 + 8 * 2), Position = UDim2.new(1, -10, 0.45, 0), AnchorPoint = Vector2.new(1, 0.5), BackgroundTransparency = 1, Parent = gui })
+local coluna = T.novo("Frame", { Size = UDim2.fromOffset(64, 64 * 4 + 8 * 3), Position = UDim2.new(1, -10, 0.45, 0), AnchorPoint = Vector2.new(1, 0.5), BackgroundTransparency = 1, Parent = gui })
 local layoutCol = Instance.new("UIListLayout")
 layoutCol.Padding = UDim.new(0, 8)
 layoutCol.VerticalAlignment = Enum.VerticalAlignment.Center
@@ -72,6 +72,8 @@ end
 local bPresentes, lPresentes, dotPresentes, icPresentes = botaoCol("🎁", "Gifts", T.cores.verde, "Presentes", 1)
 botaoCol("🎟️", "Codes", T.cores.rosa, "Codigos", 2)
 botaoCol("🏆", "Ranking", T.cores.amarelo, "Ranking", 3)
+local bRoda, _, dotRoda = botaoCol("🎡", "Spin", T.cores.roxo, "Roda", 4)
+Extras.botaoRoda, Extras.dotRoda = bRoda, dotRoda
 T.brilho(bPresentes, 3)
 
 Hud.aoMostrar.Event:Connect(function(v) coluna.Visible = v end)

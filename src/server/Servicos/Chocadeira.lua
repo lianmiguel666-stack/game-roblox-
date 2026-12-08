@@ -40,7 +40,7 @@ local function nascer(player, p, slot)
 	local ninho = p.ninhos["n" .. slot]
 	local area = ninho.area
 	local sorte = (1 + (p.upgrades.Sorte or 0) * 0.05) * MD.CHOCAR_SORTE
-	local dupla = Economia.temPasse(player, "SorteDupla")
+	local dupla = Economia.temPasse(player, "SorteDupla") or Economia.boostAtivo(player, "Sorte2x")
 	if dupla then sorte *= 2 end
 	local id = Monstros.sortearSpawn(area, sorte)
 	local brilhante = Monstros.brilhante((dupla and 2 or 1) * 3 * MD.CHOCAR_BRILHANTE)

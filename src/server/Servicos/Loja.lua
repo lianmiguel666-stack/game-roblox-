@@ -51,7 +51,7 @@ function Loja.iniciar()
 			return nil
 		end
 		local sorte = 1 + (p.upgrades.Sorte or 0) * 0.05
-		local dupla = Economia.temPasse(player, "SorteDupla")
+		local dupla = Economia.temPasse(player, "SorteDupla") or Economia.boostAtivo(player, "Sorte2x")
 		if dupla then sorte *= 2 end
 		local ilha = Ilhas.porId[area]
 		local resultados = {}

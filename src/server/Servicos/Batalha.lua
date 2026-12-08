@@ -71,6 +71,10 @@ end
 local function ladoIA(nome, lista, cps)
 	return { nome = nome, monstros = lista, ativo = 1, energia = 0, ia = { cps = cps, acc = 0 } }
 end
+-- usados pela Torre dos Desafios (Torre.lua)
+Batalha.monstroDeBatalha = monstroDeBatalha
+Batalha.ladoJogador = ladoJogador
+Batalha.ladoIA = ladoIA
 
 local function resumoLado(l)
 	local ms = {}
@@ -160,6 +164,10 @@ local function finalizar(b, vencedor, motivo)
 				r.moedas = Economia.dar(pl, "Moedas", 150 * (1 + nivelMedio))
 				r.gemas = Economia.dar(pl, "Gemas", 4)
 				r.xp = 40 * nivelMedio
+			elseif b.aoVencer then
+				-- outros modos (Torre dos Desafios) calculam o próprio prêmio
+				local ok, err = pcall(b.aoVencer, b, r)
+				if not ok then warn("[Batalha] prêmio de " .. tostring(b.tipo) .. ": " .. tostring(err)) end
 			end
 			if r.xp then
 				for _, m in ipairs(ladoV.monstros) do
@@ -169,14 +177,21 @@ local function finalizar(b, vencedor, motivo)
 			Dados.sujo(pl)
 		end
 	end
-	enviar(b, "fim", { vencedor = vencedor, motivo = motivo, recompensas = recompensas })
+	if b.aoTerminar then
+		-- a Torre decide aqui se a corrida continua (b.continua = true) e põe o resumo em recompensas
+		local ok, err = pcall(b.aoTerminar, b, vencedor, motivo, recompensas)
+		if not ok then warn("[Batalha] fim de " .. tostring(b.tipo) .. ": " .. tostring(err)) end
+	end
+	enviar(b, "fim", { vencedor = vencedor, motivo = motivo, recompensas = recompensas, continua = b.continua })
 	for _, chave in ipairs({ "A", "B" }) do
 		local pl = b[chave].jogador
 		if pl then
 			doJogador[pl] = nil
-			task.delay(3, function()
-				if pl.Parent and not doJogador[pl] then descongelar(pl) end
-			end)
+			if not b.continua then
+				task.delay(3, function()
+					if pl.Parent and not doJogador[pl] then descongelar(pl) end
+				end)
+			end
 		end
 	end
 end
@@ -307,8 +322,11 @@ function Batalha.ocupado(player)
 	return doJogador[player] ~= nil or player:GetAttribute("EmBatalha")
 end
 
-function Batalha.comecar(tipo, ladoA, ladoB, origem, area)
+function Batalha.comecar(tipo, ladoA, ladoB, origem, area, extra)
 	local b = { id = HttpService:GenerateGUID(false), tipo = tipo, A = ladoA, B = ladoB, origem = origem, area = area }
+	if extra then
+		b.aoVencer, b.aoTerminar, b.info = extra.aoVencer, extra.aoTerminar, extra.info
+	end
 	for _, chave in ipairs({ "A", "B" }) do
 		local pl = b[chave].jogador
 		if pl then
@@ -319,7 +337,7 @@ function Batalha.comecar(tipo, ladoA, ladoB, origem, area)
 			congelar(pl, CFrame.lookAt(pos, origem.Position + Vector3.new(0, 3, 0)))
 		end
 	end
-	enviar(b, "inicio", { id = b.id, tipo = tipo, origem = origem, area = area, A = resumoLado(b.A), B = resumoLado(b.B) })
+	enviar(b, "inicio", { id = b.id, tipo = tipo, origem = origem, area = area, A = resumoLado(b.A), B = resumoLado(b.B), info = b.info })
 	task.spawn(loop, b)
 	return b
 end
@@ -334,6 +352,9 @@ local function podeBatalhar(player)
 	if not hum or hum.Health <= 0 then return false end
 	return true
 end
+
+Batalha.podeBatalhar = function(player) return podeBatalhar(player) end
+Batalha.descongelar = descongelar
 
 function Batalha.treinador(player, area, indice)
 	if not podeBatalhar(player) then return end
