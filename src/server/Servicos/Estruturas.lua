@@ -1031,7 +1031,9 @@ end
 ---------------------------------------------------------------------
 local CORES_ANDAR = { rgb(120, 200, 110), rgb(90, 170, 255), rgb(190, 110, 255), rgb(255, 170, 60), rgb(255, 80, 90) }
 function E.torreDesafios(pai, ilha, topo)
-	local ang = angulosLivres(ilha, 1)[1]
+	-- lugar escolhido olhando o Prado de cima: área vazia entre a estrada do porto e as árvores,
+	-- longe da Zona dos Ovos, da vila, do foguete e do lançador
+	local ang = math.rad(335)
 	local c = ilha.centro
 	local dist = 115
 	local x, z = c.X + math.cos(ang) * dist, c.Z + math.sin(ang) * dist

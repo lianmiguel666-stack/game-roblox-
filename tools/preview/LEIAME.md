@@ -66,3 +66,10 @@ python3 tools/preview/cena.py tools/preview/cenas_estruturas.lua /tmp/est.json
 node tools/preview/render.js /tmp/est.json /tmp/prev-est 1
 # só algumas cenas: printf 'SO_CENAS = { ["prado-zona-ovos"]=true }\n' > /tmp/pre.lua; CENA_PRE=/tmp/pre.lua python3 ...
 ```
+
+## Torre dos Desafios (Prado) e Guardião
+
+```bash
+python3 tools/preview/cena.py tools/preview/cenas_torre.lua /tmp/torre.json && node tools/preview/render.js /tmp/torre.json /tmp/prev-torre 2
+```
+(se o three novo reclamar de "exports", passe THREE_JS=caminho/para/three/build/three.min.js)

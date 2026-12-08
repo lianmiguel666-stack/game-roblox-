@@ -46,8 +46,10 @@ local roda = T.novo("Frame", { Size = UDim2.fromScale(0.88, 0.88), Position = UD
 T.canto(roda, 999)
 for i, pr in ipairs(PREMIOS) do
 	local ang = (i - 1) * FATIA
-	-- "pétala" colorida do centro até a beira, girada para o lado da fatia
-	local petala = T.novo("Frame", { Size = UDim2.fromScale(0.36, 0.5), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 1), Rotation = ang, BackgroundColor3 = pr.cor, ZIndex = 23, Parent = roda })
+	-- "pétala" colorida do centro até a beira. O Roblox gira cada peça em volta do PRÓPRIO meio,
+	-- então a pétala fica dentro de um quadro do tamanho da roda, e é o quadro que gira.
+	local giro = T.novo("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Rotation = ang, ZIndex = 23, Parent = roda })
+	local petala = T.novo("Frame", { Size = UDim2.fromScale(0.36, 0.5), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 1), BackgroundColor3 = pr.cor, ZIndex = 23, Parent = giro })
 	T.canto(petala, 14)
 	T.gradiente(petala, Color3.new(1, 1, 1), Color3.fromRGB(170, 170, 170), 90)
 	local icone = T.novo("TextLabel", { Size = UDim2.fromScale(0.9, 0.3), Position = UDim2.fromScale(0.05, 0.06), Text = pr.icone, ZIndex = 24, Parent = petala })
