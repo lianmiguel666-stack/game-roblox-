@@ -45,6 +45,7 @@ function desenharNo(n, pai, x, y, w, h, z) {
   const el = document.createElement('div'); el.className = 'g';
   el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = w + 'px'; el.style.height = h + 'px';
   el.style.zIndex = n.z || 1;
+  if (n.gr) { el.style.transform = `rotate(${n.gr}deg)`; el.style.transformOrigin = 'center center'; }
   const cnt = filho(n, 'UICorner');
   if (cnt) { const r = cnt.rad || [0, 8]; el.style.borderRadius = Math.min(r[0] * Math.min(w, h) + r[1], Math.min(w, h) / 2) + 'px'; }
   const bgt = n.bgt === undefined ? 0 : n.bgt;

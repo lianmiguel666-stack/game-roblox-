@@ -323,6 +323,17 @@ function CHAPEUS.mineiro(ctx, cor)
 	ctx.add("Cabeca", V3(0.4, 0.35, 0.05), rgb(255, 250, 200), V3(0, t + 0.25, -d.Z / 2 - 0.34), nil, M.Neon, "Luz")
 end
 
+-- elmo de cavaleiro (Guardião da Torre dos Desafios)
+function CHAPEUS.elmo(ctx, cor, cor2)
+	local d, t = topoCabeca(ctx)
+	cor = cor or rgb(190, 195, 210)
+	cor2 = cor2 or rgb(220, 50, 60)
+	ctx.add("Cabeca", V3(d.X + 0.25, 0.9, d.Z + 0.25), cor, V3(0, t + 0.2, 0), nil, M.Metal, "Elmo")
+	ctx.add("Cabeca", V3(0.35, d.Y * 0.9, 0.2), cor, V3(0, -0.05, -d.Z / 2 - 0.12), nil, M.Metal, "Nasal")
+	ctx.add("Cabeca", V3(0.3, 0.9, 1.6), cor2, V3(0, t + 1.0, 0.1), nil, M.Fabric, "Pluma")
+	ctx.add("Cabeca", V3(0.3, 0.5, 0.6), cor2, V3(0, t + 0.85, 0.95), CFrame.Angles(0.5, 0, 0), M.Fabric, "PontaPluma")
+end
+
 ---------------------------------------------------------------------
 -- ROUPAS (camisa, calça, sapatos e estilos)
 ---------------------------------------------------------------------
@@ -627,6 +638,12 @@ end
 function ITENS.luneta(ctx)
 	naMao(ctx, V3(0.35, 0.35, 2.0), rgb(160, 110, 60), V3(0, -0.2, -0.9), nil, M.Wood, "Luneta")
 	naMao(ctx, V3(0.45, 0.45, 0.4), OURO, V3(0, -0.2, -1.8), nil, M.Metal, "Ponta")
+end
+function ITENS.espada(ctx)
+	naMao(ctx, V3(0.25, 0.7, 0.25), rgb(110, 70, 40), V3(0, -0.3, -0.3), nil, M.Wood, "Cabo")
+	naMao(ctx, V3(1.2, 0.2, 0.3), OURO, V3(0, 0.1, -0.3), nil, M.Metal, "Guarda")
+	naMao(ctx, V3(0.3, 3.2, 0.12), rgb(220, 230, 245), V3(0, 1.8, -0.3), nil, M.Metal, "Lamina")
+	naMao(ctx, V3(0.12, 3.0, 0.05), rgb(150, 220, 255), V3(0, 1.8, -0.38), nil, M.Neon, "Brilho")
 end
 function ITENS.bandeira(ctx)
 	naMao(ctx, V3(0.15, 3.5, 0.15), rgb(220, 220, 230), V3(0, 1.1, -0.3), nil, M.Metal, "Mastro")

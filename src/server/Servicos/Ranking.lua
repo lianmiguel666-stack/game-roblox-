@@ -14,8 +14,9 @@ local Ranking = {}
 local TOP = 10
 local nomes = {} -- cache UserId -> nome
 
-local store
+local store, storeTorre
 pcall(function() store = DataStoreService:GetOrderedDataStore("MonsterClick_RankCliques") end)
+pcall(function() storeTorre = DataStoreService:GetOrderedDataStore("MonsterClick_RankTorre") end)
 
 local function nomeDe(userId)
 	if nomes[userId] then return nomes[userId] end
@@ -69,21 +70,20 @@ local function desenharPlacar(lista)
 	end
 end
 
-local function atualizar()
-	-- 1) grava os cliques de quem está no servidor
-	if store then
+-- grava o valor de quem está online e lê o top 10 de um placar
+-- (sem DataStore, como no Studio sem API, usa só quem está online)
+local function topDe(st, valorDe)
+	if st then
 		for _, pl in ipairs(Players:GetPlayers()) do
 			local p = Dados.perfil(pl)
-			if p and p.stats.cliques > 0 then
-				pcall(store.SetAsync, store, tostring(pl.UserId), math.floor(p.stats.cliques))
-			end
+			local v = p and valorDe(p) or 0
+			if v > 0 then pcall(st.SetAsync, st, tostring(pl.UserId), math.floor(v)) end
 		end
 	end
-	-- 2) lê o top 10 (sem DataStore, como no Studio sem API, usa só quem está online)
 	local lista = {}
 	local okLeitura = false
-	if store then
-		local ok, paginas = pcall(store.GetSortedAsync, store, false, TOP)
+	if st then
+		local ok, paginas = pcall(st.GetSortedAsync, st, false, TOP)
 		if ok and paginas then
 			okLeitura = true
 			for _, item in ipairs(paginas:GetCurrentPage()) do
@@ -95,13 +95,22 @@ local function atualizar()
 	if not okLeitura then
 		for _, pl in ipairs(Players:GetPlayers()) do
 			local p = Dados.perfil(pl)
-			if p then table.insert(lista, { n = pl.DisplayName, v = p.stats.cliques }) end
+			local v = p and valorDe(p) or 0
+			if v > 0 then table.insert(lista, { n = pl.DisplayName, v = v }) end
 		end
 		table.sort(lista, function(a, b) return a.v > b.v end)
 		while #lista > TOP do table.remove(lista) end
 	end
+	return lista
+end
+
+local function atualizar()
+	local lista = topDe(store, function(p) return p.stats.cliques or 0 end)
 	RS:SetAttribute("RankingCliques", HttpService:JSONEncode(lista))
 	desenharPlacar(lista)
+	-- Torre dos Desafios: andar mais alto
+	local torre = topDe(storeTorre, function(p) return type(p.torre) == "table" and tonumber(p.torre.melhor) or 0 end)
+	RS:SetAttribute("RankingTorre", HttpService:JSONEncode(torre))
 end
 
 function Ranking.iniciar()

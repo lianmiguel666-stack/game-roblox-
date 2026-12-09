@@ -6,6 +6,7 @@ local Config = require(Shared.Config)
 local Util = require(Shared.Util)
 local Net = require(Shared.Net)
 local Monstros = require(Shared.MonstrosAdapter)
+local BonusEquipe = require(Shared.BonusEquipe)
 local T = require(script.Parent.Tema)
 local Hud = require(script.Parent.Hud)
 local Estado = require(script.Parent.Parent.Estado)
@@ -147,6 +148,9 @@ local function mostrarDetalhe(uid)
 	local est = tonumber(m.estrelas) or 0
 	if est > 0 then
 		detStats.Text ..= ("\n🧬 Fusion +%d: +%d%% click coins as leader"):format(est, math.floor(est * F.BONUS_ESTRELA * 100 + 0.5))
+	elseif p.lider ~= uid then
+		local pct = (BonusEquipe.POR_RARIDADE[info.raridade] or 0.02) * (m.brilhante and BonusEquipe.MULT_BRILHANTE or 1)
+		detStats.Text ..= ("\n🐾 On your team: +%d%% click coins"):format(math.floor(pct * 100 + 0.5))
 	end
 	atualizarFundir(p, uid)
 	detBorda.Color = rar.cor
@@ -211,7 +215,7 @@ local function recarregar()
 		table.insert(cartoes, b)
 	end
 	local maxEquipe = (game.Players.LocalPlayer:GetAttribute("Passe_EquipeExtra") and Config.EQUIPE_MAX_PASSE or Config.EQUIPE_MAX)
-	topoInfo.Text = ("Monsters: %d/%d   ·   Team: %d/%d   ·   ⭐ = leader (gets more XP and powers your click)"):format(n, Config.INVENTARIO_MAX, #p.equipe, maxEquipe)
+	topoInfo.Text = ("Monsters: %d/%d   ·   Team: %d/%d   ·   ⭐ = leader   ·   %s"):format(n, Config.INVENTARIO_MAX, #p.equipe, maxEquipe, BonusEquipe.texto(p, Monstros.info))
 	if selecionado and not p.monstros[selecionado] then selecionado = nil end
 	mostrarDetalhe(selecionado or p.lider)
 	selecionado = selecionado or p.lider

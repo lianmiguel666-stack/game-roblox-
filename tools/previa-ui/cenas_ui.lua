@@ -119,6 +119,8 @@ local function no(o)
 		d.z = prop(o, "ZIndex") d.lo = prop(o, "LayoutOrder")
 		d.bg = cor(prop(o, "BackgroundColor3")) d.bgt = prop(o, "BackgroundTransparency")
 		d.auto = en(prop(o, "AutomaticSize"))
+		local r = prop(o, "Rotation")
+		if type(r) == "number" and r ~= 0 then d.gr = r end
 		if c:match("Text") then
 			d.tx = prop(o, "Text") d.ph = prop(o, "PlaceholderText") d.tc = cor(prop(o, "TextColor3")) d.tt = prop(o, "TextTransparency")
 			d.ts = prop(o, "TextSize") d.sc = prop(o, "TextScaled") d.wr = prop(o, "TextWrapped")

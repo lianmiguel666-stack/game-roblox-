@@ -247,9 +247,22 @@ end
 -- EVENTOS DO SERVIDOR
 ---------------------------------------------------------------------
 local cliquesVisiveis = 0
+-- tira da tela os modelos de uma batalha que já acabou (a Torre emenda uma batalha na outra)
+local function limparBatalha(velha)
+	if not velha then return end
+	for _, chave in ipairs({ "A", "B" }) do
+		if velha[chave] and velha[chave].modelo then velha[chave].modelo:Destroy() end
+		if velha[chave] and velha[chave].anim then pcall(function() velha[chave].anim:Destroy() end) end
+	end
+	for _, e in ipairs(velha.escondidos or {}) do
+		if e.pai and e.pai.Parent then e.m.Parent = e.pai end
+	end
+end
+
 local function aoEvento(tipo, dados, meuLado)
 	if tipo == "inicio" then
-		b = { meuLado = meuLado, origem = dados.origem, tipo = dados.tipo, A = dados.A, B = dados.B, area = dados.area }
+		limparBatalha(b)
+		b = { meuLado = meuLado, origem = dados.origem, tipo = dados.tipo, A = dados.A, B = dados.B, area = dados.area, info = dados.info }
 		b.base = meuLado == "A" and dados.origem or dados.origem * CFrame.Angles(0, math.pi, 0)
 		local outro = meuLado == "A" and "B" or "A"
 		b.outro = outro
@@ -265,7 +278,8 @@ local function aoEvento(tipo, dados, meuLado)
 			end
 		end
 		uiMeu.borda.Color = T.cores.azul
-		uiOutro.borda.Color = b.tipo == "Chefe" and T.cores.roxo or T.cores.vermelho
+		local guardiao = b.tipo == "Torre" and b.info and b.info.guardiao
+		uiOutro.borda.Color = (b.tipo == "Chefe" or guardiao) and T.cores.roxo or T.cores.vermelho
 		criarModelo("A", b.A.ativo)
 		criarModelo("B", b.B.ativo)
 		atualizarBarra("A", true)
@@ -274,7 +288,12 @@ local function aoEvento(tipo, dados, meuLado)
 		botaoFugir.Visible = b.tipo ~= "PvP"
 		camera.CameraType = Enum.CameraType.Scriptable
 		local tituloTxt = b.tipo == "Chefe" and "☠️ BOSS!" or (b.tipo == "PvP" and "⚔️ DUEL!" or "BATTLE!")
-		N.titulo(tituloTxt, b[outro].nome, b.tipo == "Chefe" and T.cores.roxo or T.cores.amarelo, 2)
+		local subTxt = b[outro].nome
+		if b.tipo == "Torre" and b.info then
+			tituloTxt = guardiao and ("🛡️ GUARDIAN · FLOOR " .. b.info.andar) or ("🗼 FLOOR " .. b.info.andar)
+			subTxt = (b.info.melhor or 0) > 0 and ("Your best: floor " .. b.info.melhor) or "How high can you climb?"
+		end
+		N.titulo(tituloTxt, subTxt, (b.tipo == "Chefe" or guardiao) and T.cores.roxo or T.cores.amarelo, 2)
 		b.t0 = os.clock()
 	elseif not b then
 		return
@@ -379,20 +398,29 @@ local function aoEvento(tipo, dados, meuLado)
 		else
 			sub = dados.motivo == "fugiu" and "You ran from the battle" or "Train your monsters more by clicking!"
 		end
-		N.titulo(venceu and "VICTORY!" or "DEFEAT...", sub, venceu and T.cores.amarelo or T.cores.vermelho, 3)
+		local tituloFim = venceu and "VICTORY!" or "DEFEAT..."
+		local tr = r.torre
+		if b.tipo == "Torre" and tr then
+			if venceu and dados.continua then
+				tituloFim = (tr.recorde and "🏅 NEW RECORD! " or "✅ ") .. "FLOOR " .. tr.andar .. " CLEARED!"
+				sub = (sub ~= "" and (sub .. "   ") or "") .. "Next: floor " .. (tr.proximo or (tr.andar + 1)) .. "..."
+			else
+				tituloFim = "🗼 TOWER RUN OVER"
+				sub = ("You cleared %d floor%s · Best: %d   +%s 🪙"):format(tr.alcancado or 0, (tr.alcancado == 1) and "" or "s", tr.melhor or 0, Util.formatar(tr.totalMoedas or 0))
+				if (tr.totalGemas or 0) > 0 then sub ..= "  +" .. tr.totalGemas .. " 💎" end
+			end
+		end
+		N.titulo(tituloFim, sub, venceu and T.cores.amarelo or T.cores.vermelho, 3)
 		T.som(venceu and "sucesso" or "erro", 0.7, venceu and 1 or 0.6)
 		local meu = b[b.meuLado]
 		if venceu and meu.anim then pcall(function() meu.anim:Celebrate() end) end
 		local atual = b
-		task.delay(3.2, function()
+		b.fimLocal = true
+		-- na Torre o próximo andar chega sozinho (a tela fica); se não chegar, fecha mesmo assim
+		local espera = dados.continua and ((Config.TORRE and Config.TORRE.PAUSA or 4) + 5) or 3.2
+		task.delay(espera, function()
 			if b ~= atual then return end
-			for _, chave in ipairs({ "A", "B" }) do
-				if b[chave].modelo then b[chave].modelo:Destroy() end
-				if b[chave].anim then pcall(function() b[chave].anim:Destroy() end) end
-			end
-			for _, e in ipairs(b.escondidos or {}) do
-				if e.pai and e.pai.Parent then e.m.Parent = e.pai end
-			end
+			limparBatalha(b)
 			b = nil
 			gui.Enabled = false
 			camera.CameraType = Enum.CameraType.Custom

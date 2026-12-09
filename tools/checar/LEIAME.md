@@ -31,3 +31,8 @@ Comandos de admin, itens de admin e o botão TREINAR sumindo com menus: acrescen
 `teste_colunas.lua` acusa ilha no alto em cima de outra ilha (a grade de blocos tem 1 coluna
 por quadradinho, então as duas viram um paredão). Tem que dar 0.
 `toque_mock.lua` faz o evento Touched funcionar no teste.
+
+## 4) Torre dos Desafios e Roda da Sorte
+
+Acrescente `tools/checar/teste_torre.lua` antes do `fim.lua` (depois do `smoke_srv.lua`).
+Sobe 6 andares com uma equipe superforte, foge, confere recorde/moedas/gemas/recarga e testa os giros da roda.

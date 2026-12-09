@@ -300,7 +300,7 @@ local function atualizar(p)
 	local textos = {}
 	for nome, fim in pairs(p.boosts or {}) do
 		local resta = fim - Estado.agora()
-		if resta > 0 then table.insert(textos, (nome == "Moedas2x" and "⚡ 2x Coins " or nome .. " ") .. Util.tempo(resta)) end
+		if resta > 0 then table.insert(textos, (nome == "Moedas2x" and "⚡ 2x Coins " or (nome == "Sorte2x" and "🍀 2x Luck " or nome .. " ")) .. Util.tempo(resta)) end
 	end
 	boostLabel.Text = table.concat(textos, "   ")
 
@@ -318,7 +318,7 @@ task.spawn(function()
 			local textos = {}
 			for nome, fim in pairs(p.boosts or {}) do
 				local resta = fim - Estado.agora()
-				if resta > 0 then table.insert(textos, (nome == "Moedas2x" and "⚡ 2x Coins " or nome .. " ") .. Util.tempo(resta)) end
+				if resta > 0 then table.insert(textos, (nome == "Moedas2x" and "⚡ 2x Coins " or (nome == "Sorte2x" and "🍀 2x Luck " or nome .. " ")) .. Util.tempo(resta)) end
 			end
 			boostLabel.Text = table.concat(textos, "   ")
 		end

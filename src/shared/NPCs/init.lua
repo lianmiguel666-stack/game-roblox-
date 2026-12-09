@@ -244,6 +244,7 @@ NPCs.APELIDOS = {
 	["Clicker Shop"] = "DonaMoeda",
 	["Rebirth Altar"] = "VovoEvolucio",
 	["VIP Stand"] = "MadameVip",
+	["Tower Keeper"] = "GuardiaoTorre",
 }
 table.insert(NPCs.LISTA, {
 	id = "MadameVip", nome = "Madame VIP", funcao = "passes", ilha = "Prado",
@@ -254,6 +255,15 @@ table.insert(NPCs.LISTA, {
 	fala = "VIP pass? I've got them all. Even one that doesn't exist yet.",
 })
 NPCs.porId.MadameVip = NPCs.LISTA[#NPCs.LISTA]
+table.insert(NPCs.LISTA, {
+	id = "GuardiaoTorre", nome = "Tower Keeper", funcao = "torre", ilha = "Prado",
+	pele = PELE.media, rosto = "serio", olhos = rgb(60, 90, 160),
+	cabelo = { estilo = "curto", cor = rgb(90, 60, 35) }, chapeu = { tipo = "elmo", cor = rgb(190, 195, 210), cor2 = rgb(220, 50, 60) },
+	roupa = { estilo = "jaqueta", camisa = rgb(160, 165, 180), camisa2 = rgb(220, 50, 60), calca = rgb(60, 60, 75), sapato = rgb(80, 60, 45) },
+	extras = { { "capa", rgb(200, 40, 55) }, "medalha" }, item = "espada",
+	fala = "Every floor is harder than the last. How high can YOU climb?",
+})
+NPCs.porId.GuardiaoTorre = NPCs.LISTA[#NPCs.LISTA]
 
 -- NPC gerado a partir do nome (quando não tem um modelo feito à mão)
 local ESTILOS_CABELO = { "curto", "franja", "espetado", "rabo", "coque", "longo", "moicano" }

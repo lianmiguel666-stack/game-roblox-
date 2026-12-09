@@ -35,9 +35,9 @@ local function textoPremio(r)
 end
 
 ---------------------------------------------------------------------
--- COLUNA DA DIREITA: 🎁 Presentes, 🎟️ Códigos, 🏆 Ranking
+-- COLUNA DA DIREITA: 🎁 Presentes, 🎟️ Códigos, 🏆 Ranking, 🎡 Roda da Sorte (UI/Roda.lua)
 ---------------------------------------------------------------------
-local coluna = T.novo("Frame", { Size = UDim2.fromOffset(64, 64 * 3 + 8 * 2), Position = UDim2.new(1, -10, 0.45, 0), AnchorPoint = Vector2.new(1, 0.5), BackgroundTransparency = 1, Parent = gui })
+local coluna = T.novo("Frame", { Size = UDim2.fromOffset(64, 64 * 4 + 8 * 3), Position = UDim2.new(1, -10, 0.45, 0), AnchorPoint = Vector2.new(1, 0.5), BackgroundTransparency = 1, Parent = gui })
 local layoutCol = Instance.new("UIListLayout")
 layoutCol.Padding = UDim.new(0, 8)
 layoutCol.VerticalAlignment = Enum.VerticalAlignment.Center
@@ -72,6 +72,8 @@ end
 local bPresentes, lPresentes, dotPresentes, icPresentes = botaoCol("🎁", "Gifts", T.cores.verde, "Presentes", 1)
 botaoCol("🎟️", "Codes", T.cores.rosa, "Codigos", 2)
 botaoCol("🏆", "Ranking", T.cores.amarelo, "Ranking", 3)
+local bRoda, _, dotRoda = botaoCol("🎡", "Spin", T.cores.roxo, "Roda", 4)
+Extras.botaoRoda, Extras.dotRoda = bRoda, dotRoda
 T.brilho(bPresentes, 3)
 
 Hud.aoMostrar.Event:Connect(function(v) coluna.Visible = v end)
@@ -205,9 +207,20 @@ caixaC.FocusLost:Connect(function(enter) if enter then resgatar() end end)
 ---------------------------------------------------------------------
 -- RANKING
 ---------------------------------------------------------------------
-local ranking = T.painel(gui, "🏆 World's Top Clickers", UDim2.fromScale(0.5, 0.72), T.cores.amarelo)
+local ranking = T.painel(gui, "🏆 World Ranking", UDim2.fromScale(0.5, 0.72), T.cores.amarelo)
 T.paineis.Ranking = ranking
-local listaR = T.novo("Frame", { Size = UDim2.new(1, 0, 1, -60), BackgroundTransparency = 1, ZIndex = 22, Parent = ranking.conteudo })
+local abaRank = "Cliques" -- "Cliques" ou "Torre"
+local desenharRanking
+local abasR = {}
+local function abaR(chave, texto, x)
+	abasR[chave] = T.botao({ Size = UDim2.new(0.5, -4, 0, 34), Position = UDim2.new(x, x > 0 and 4 or 0, 0, 0), Text = texto, ZIndex = 23, Parent = ranking.conteudo }, T.cores.fundo3, function()
+		abaRank = chave
+		desenharRanking()
+	end)
+end
+abaR("Cliques", "👆 Top Clickers", 0)
+abaR("Torre", "🗼 Trial Tower", 0.5)
+local listaR = T.novo("Frame", { Size = UDim2.new(1, 0, 1, -100), Position = UDim2.fromOffset(0, 40), BackgroundTransparency = 1, ZIndex = 22, Parent = ranking.conteudo })
 local layR = Instance.new("UIListLayout")
 layR.Padding = UDim.new(0, 5)
 layR.SortOrder = Enum.SortOrder.LayoutOrder
@@ -217,11 +230,13 @@ T.canto(voce, 12)
 T.borda(voce, T.cores.rosa, 2)
 local MEDALHAS = { "🥇", "🥈", "🥉" }
 local CORES_R = { T.cores.amarelo, Color3.fromRGB(210, 220, 235), Color3.fromRGB(230, 140, 70) }
-local function desenharRanking()
+desenharRanking = function()
 	for _, f in ipairs(listaR:GetChildren()) do
 		if f:IsA("Frame") then f:Destroy() end
 	end
-	local ok, lista = pcall(HttpService.JSONDecode, HttpService, RS:GetAttribute("RankingCliques") or "[]")
+	local torre = abaRank == "Torre"
+	for chave, b in pairs(abasR) do b.BackgroundColor3 = chave == abaRank and T.cores.amarelo or T.cores.fundo3 end
+	local ok, lista = pcall(HttpService.JSONDecode, HttpService, RS:GetAttribute(torre and "RankingTorre" or "RankingCliques") or "[]")
 	if not ok then lista = {} end
 	for i = 1, 10 do
 		local e = lista[i]
@@ -230,13 +245,19 @@ local function desenharRanking()
 		local cor = CORES_R[i] or T.cores.branco
 		T.novo("TextLabel", { Size = UDim2.new(0.14, 0, 0.8, 0), Position = UDim2.fromScale(0.01, 0.1), Text = MEDALHAS[i] or ("#" .. i), TextColor3 = cor, ZIndex = 24, Parent = f })
 		T.novo("TextLabel", { Size = UDim2.new(0.5, 0, 0.7, 0), Position = UDim2.fromScale(0.16, 0.15), Text = e and e.n or "—", TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = cor, ZIndex = 24, Parent = f })
-		T.novo("TextLabel", { Size = UDim2.new(0.32, 0, 0.7, 0), Position = UDim2.fromScale(0.66, 0.15), Text = e and ("👆 " .. Util.formatar(e.v)) or "", TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = T.cores.amarelo, ZIndex = 24, Parent = f })
+		T.novo("TextLabel", { Size = UDim2.new(0.32, 0, 0.7, 0), Position = UDim2.fromScale(0.66, 0.15), Text = e and ((torre and "🗼 Floor " or "👆 ") .. Util.formatar(e.v)) or "", TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = T.cores.amarelo, ZIndex = 24, Parent = f })
 	end
 	local p = Estado.perfil
-	voce.Text = p and ("You: 👆 " .. Util.formatar(p.stats.cliques) .. " clicks — click more to make the top list!") or ""
+	if torre then
+		local melhor = p and p.torre and p.torre.melhor or 0
+		voce.Text = melhor > 0 and ("You: 🗼 best floor " .. melhor .. " — climb higher at the Trial Tower!") or "Enter the 🗼 Trial Tower in the Meadow to get on this list!"
+	else
+		voce.Text = p and ("You: 👆 " .. Util.formatar(p.stats.cliques) .. " clicks — click more to make the top list!") or ""
+	end
 end
 ranking.aoAbrir.Event:Connect(desenharRanking)
 RS:GetAttributeChangedSignal("RankingCliques"):Connect(function() if ranking.aberto then desenharRanking() end end)
+RS:GetAttributeChangedSignal("RankingTorre"):Connect(function() if ranking.aberto then desenharRanking() end end)
 
 ---------------------------------------------------------------------
 -- COMBO DE CLIQUES + MOEDAS VOANDO + TREMIDA NO CRÍTICO

@@ -3,10 +3,13 @@
 -- as MISSÕES DO DIA (3 por dia, trocam à meia-noite) e as CONQUISTAS (medalhas que ficam para sempre).
 --
 -- Tipos de objetivo (o que conta):
---   cliques, capturas, vitorias, ovos, chocados, segredos, parkours, desafios, moedasParkour  -> contadores
+--   cliques, capturas, vitorias, ovos, chocados, segredos, parkours, desafios, moedasParkour,
+--   andares (andares da Torre vencidos), giros (giros da Roda da Sorte)  -> contadores
 --   ilha = "Praia"      -> visitar a ilha
 --   chefe = "Prado"     -> derrotar o chefe da ilha
 --   renascer            -> número de renascimentos
+--   colecao             -> espécies diferentes que o jogador já teve
+--   torre               -> andar mais alto vencido na Torre dos Desafios
 --   ilhas, chefes       -> quantas ilhas visitadas / chefes derrotados (no total)
 --
 -- "onde" diz para onde a seta aponta (o servidor acha a posição):
@@ -71,6 +74,8 @@ M.DIARIAS = {
 	{ id = "desafio", texto = "Complete %d parkour challenge", tipo = "desafios", qtd = 1, gemas = 10 },
 	{ id = "parkour", texto = "Climb %d parkour tower", tipo = "parkours", qtd = 1, gemas = 8 },
 	{ id = "segredo", texto = "Find %d new secret", tipo = "segredos", qtd = 1, gemas = 12 },
+	{ id = "torre", texto = "Clear %d Trial Tower floors", tipo = "andares", qtd = 5, gemas = 10 },
+	{ id = "roda", texto = "Spin the Lucky Wheel %d time", tipo = "giros", qtd = 1, gemas = 5 },
 }
 M.BONUS_DIA = { gemas = 15 } -- fez as 3 do dia? ganha um bônus
 
@@ -86,6 +91,8 @@ M.CONQUISTAS = {
 	{ id = "segredos", nome = "Secret Hunter", icone = "🔍", tipo = "segredos", niveis = { 1, 5, 15, 30 }, gemas = { 10, 25, 60, 150 } },
 	{ id = "parkour", nome = "Parkour King", icone = "🧗", tipo = "parkours", niveis = { 1, 5, 20 }, gemas = { 8, 20, 60 } },
 	{ id = "desafios", nome = "Challenge Ninja", icone = "🏃", tipo = "desafios", niveis = { 1, 5, 10, 25 }, gemas = { 8, 20, 40, 100 } },
+	{ id = "colecao", nome = "Monster Index", icone = "📖", tipo = "colecao", niveis = { 5, 15, 30, 60, 100 }, gemas = { 10, 25, 50, 120, 300 } },
+	{ id = "torre", nome = "Tower Climber", icone = "🗼", tipo = "torre", niveis = { 5, 10, 25, 50, 100 }, gemas = { 10, 25, 60, 150, 400 } },
 	{ id = "renascer", nome = "Phoenix", icone = "🔥", tipo = "renascer", niveis = { 1, 5, 20 }, gemas = { 20, 60, 200 } },
 	{ id = "tempo", nome = "Click Addict", icone = "⏰", tipo = "tempo", niveis = { 3600, 36000, 180000 }, gemas = { 10, 40, 150 }, emHoras = true },
 	{ id = "jornada", nome = "Quest Complete", icone = "🌟", tipo = "jornada", niveis = { 8, 20, #M.JORNADA }, gemas = { 15, 50, 250 } },
