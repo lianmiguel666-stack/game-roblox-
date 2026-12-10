@@ -1,5 +1,8 @@
 # 👆 Monster CLICK
 
+> 🆕 Jogo novo neste repositório: **Aura Guardians** (simulador de guardiões espirituais) fica na pasta
+> [`aura-guardians/`](aura-guardians/README.md), com projeto Rojo próprio.
+
 Jogo de Roblox de **clicar, capturar, evoluir e batalhar com monstros quadradões e malucos**, num mundo
 de ilhas para explorar de barco. Todo o código fica aqui no GitHub e vai para o Roblox Studio pelo **Rojo**.
 
